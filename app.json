@@ -3,6 +3,7 @@
     "name": "PathDev",
     "slug": "PathDev",
     "version": "1.0.0",
+    "scheme": "pathdev",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
