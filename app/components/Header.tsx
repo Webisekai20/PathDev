@@ -6,8 +6,11 @@ import {
   Pressable,
 } from "react-native";
 import { useState } from "react";
+import { useClerk } from '@clerk/clerk-expo'
+import { UserAvatar, SignInButton } from '@clerk/clerk-expo/web'
 
 export default function Header(props) {
+  const { isSignedIn, signOut } = useClerk()
   const [active, setActive] = useState(props.pageName);
   const [focused, setFocused] = useState(null);
 
@@ -17,6 +20,20 @@ export default function Header(props) {
     <View style={styles.container}>
       <View style={styles.headingContainer}>
         <Text style={styles.heading}>PathDev</Text>
+        {isSignedIn ? 
+            <View style={styles.userSignOut}>
+              <TouchableOpacity
+                style={[styles.linkButton, { backgroundColor: '#00000031' }]}
+                onPress={() => signOut()}
+              >
+                <Text style={styles.linkButtonText}>Sign Out</Text>
+              </TouchableOpacity>
+              <UserAvatar />
+            </View> : 
+            <View>
+              <SignInButton />
+            </View>
+          }
       </View>
       <View style={styles.nav}>
         <Pressable
@@ -94,6 +111,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   headingContainer: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
     backgroundColor: "#171260",
     padding: 14,
   },
@@ -101,6 +121,24 @@ const styles = StyleSheet.create({
     fontFamily: "monospace, sans-serif",
     color: "#fff",
     fontSize: 24,
+  },
+  linkButton: {
+    backgroundColor: '#007AFF',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  linkButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  userSignOut: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    gap: 12,
   },
   active: {
     boxShadow: "inset 0px -55px 12px -50px #478dcf",

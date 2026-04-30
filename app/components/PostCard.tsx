@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Image } from "expo-image";
 
 export default function PostCard({ post }) {
   return (
@@ -13,7 +14,7 @@ export default function PostCard({ post }) {
         ></Image>
         <View>
           <Text style={styles.author}>{post.author}</Text>
-          <Text style={styles.timestamp}>- {post.timestamp}</Text>
+          <Text>- {post.timestamp}</Text>
         </View>
         <View>
           <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
@@ -21,7 +22,7 @@ export default function PostCard({ post }) {
           </TouchableOpacity>
         </View>
       </View>
-      <View style={styles.contentContainer}>
+      <View>
         <Text style={styles.content}>{post.content}</Text>
       </View>
     </View>

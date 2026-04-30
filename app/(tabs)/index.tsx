@@ -11,7 +11,8 @@ import { Image } from "expo-image";
 import PostCard from "../components/PostCard";
 import { router } from "expo-router";
 import { useState, useEffect } from "react";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth, useUser, useClerk} from "@clerk/clerk-expo";
+
 
 function PostForm() {
   const [focused, setFocused] = useState(null);
@@ -43,16 +44,28 @@ function PostForm() {
   );
 }
 
-export default function HomeScreen() {
-  const { isSignedIn, isLoaded } = useAuth();
+export default function Home() {
+  const { isSignedIn, isLoaded } = useAuth({ treatPendingAsSignedOut: false })
 
-  useEffect(() => {
-    if (isLoaded && !isSignedIn) {
-      router.replace("/SignIn");
-    }
-  }, [isLoaded, isSignedIn]);
+  if (!isLoaded) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" />
+      </View>
+    )
+  }
 
-  if (!isLoaded) return null;
+  if (!isLoaded) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" />
+      </View>
+    )
+  }
+
+  if (!isSignedIn) {
+    router.replace("/sign-in");
+  }
 
   return (
     <ScrollView>
@@ -100,6 +113,13 @@ const styles = StyleSheet.create({
   },
   focused: {
     backgroundColor: "#0509124e",
+  },
+   centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 40,
   },
 });
 const postFormStyles = StyleSheet.create({
