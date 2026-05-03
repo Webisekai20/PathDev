@@ -2,20 +2,18 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
-  ScrollView,
-  Pressable,
   ActivityIndicator,
+  Pressable,
+  Animated,
 } from "react-native";
 import { Image } from "expo-image";
 import PostCard from "../components/PostCard";
-import { router } from "expo-router";
-import { useState, useEffect } from "react";
-import { useAuth, useUser, useClerk} from "@clerk/clerk-expo";
-
+import { Redirect } from "expo-router";
+import { useRef } from "react";
+import { useAuth } from "@clerk/clerk-expo";
+import Header from "../components/Header";
 
 function PostForm() {
-  const [focused, setFocused] = useState(null);
   return (
     <View style={postFormStyles.postForm}>
       <Image
@@ -26,18 +24,9 @@ function PostForm() {
         transition={1000}
       ></Image>
       <View style={postFormStyles.actionPost}>
-        <Text>What's on your mind</Text>
+        <Text>What's on your mind?</Text>
       </View>
-      <Pressable
-        onPress={() => {
-          setFocused("Story");
-          console.log(focused);
-        }}
-        style={[
-          postFormStyles.actionStory,
-          focused === "Story" ? styles.focused : null,
-        ]}
-      >
+      <Pressable onPress={() => {}} style={postFormStyles.actionStory}>
         <Text>+</Text>
       </Pressable>
     </View>
@@ -45,86 +34,141 @@ function PostForm() {
 }
 
 export default function Home() {
-  const { isSignedIn, isLoaded } = useAuth({ treatPendingAsSignedOut: false })
+  const { isSignedIn, isLoaded } = useAuth({ treatPendingAsSignedOut: false });
+  const lastOffset = useRef(0);
+  const translateY = useRef(new Animated.Value(0)).current;
+
+  const handleScroll = (event: {
+    nativeEvent: { contentOffset: { y: number } };
+  }) => {
+    const currentOffset = event.nativeEvent.contentOffset.y;
+
+    const diff = currentOffset - lastOffset.current;
+
+    if (diff > 5) {
+      Animated.timing(translateY, {
+        toValue: -120,
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    }
+
+    if (diff < -5) {
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+    }
+
+    lastOffset.current = currentOffset;
+  };
 
   if (!isLoaded) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" />
       </View>
-    )
-  }
-
-  if (!isLoaded) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" />
-      </View>
-    )
+    );
   }
 
   if (!isSignedIn) {
-    router.replace("/sign-in");
+    return <Redirect href="/sign-in" />;
   }
 
   return (
-    <ScrollView>
+    <>
       <View style={styles.container}>
-        <View style={bannerStyles.mainBannerContainer}>
-          <Image
-            style={bannerStyles.mainBanner}
-            source={require("../../assets/img/Banner_Gif.jpg")}
-            placeholder={"banner"}
-            contentFit="cover"
-            transition={1000}
-          ></Image>
-        </View>
-        <PostForm />
-        <View style={styles.feedContainer}>
-          <PostCard
-            post={{
-              author: "John Doe",
-              timestamp: "2hrs",
-              content:
-                "Fsdadskk ajwadsaj gawasda aodaojjajsjg adad ariaaadass dads",
-            }}
-          />
-        </View>
+        <Animated.View
+          style={{
+            transform: [{ translateY }],
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 100,
+          }}
+        >
+          <Header pageName="Home" />
+        </Animated.View>
+        <Animated.ScrollView
+          style={{ paddingTop: 64 }}
+          onScroll={handleScroll}
+          scrollEventThrottle={200}
+        >
+          <View style={bannerStyles.mainBannerContainer}>
+            <Image
+              style={bannerStyles.mainBanner}
+              source={require("../../assets/img/Banner_Gif.jpg")}
+              placeholder={"banner"}
+              contentFit="cover"
+              transition={1000}
+            ></Image>
+          </View>
+          <View style={styles.mainSection}>
+            <PostForm />
+            <View style={styles.feedContainer}>
+              {Array.from({ length: 10 }, (_, i) => (
+                <PostCard
+                  key={i}
+                  post={{
+                    id: 1,
+                    userId: "1",
+                    title: "Hello World",
+                    subject: "General",
+                    author: "John Doe",
+                    timestamp: new Date(),
+                    content:
+                      "Fsdadskk ajwadsaj gawasda aodaojjajsjg adad ariaaadass dads",
+                    tags: ["general"],
+                    status: "published",
+                  }}
+                />
+              ))}
+            </View>
+          </View>
+        </Animated.ScrollView>
       </View>
-    </ScrollView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    overflow: "scroll",
     backgroundColor: "#fff",
+  },
+  mainSection: {
+    flex: 1,
+    backgroundColor: "#ebebeb",
+    borderTopWidth: 24,
+    borderColor: "#4a7ad9",
   },
   page: {
     justifyContent: "center",
     alignItems: "center",
   },
   feedContainer: {
-    display: "flex",
+    flex: 1,
     backgroundColor: "#ebebeb",
     flexDirection: "column",
     paddingVertical: 14,
     gap: 12,
   },
   focused: {
-    backgroundColor: "#0509124e",
+    backgroundColor: "#0000001a",
   },
-   centered: {
+  centered: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
     padding: 40,
   },
 });
 const postFormStyles = StyleSheet.create({
   postForm: {
-    display: "flex",
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -142,10 +186,10 @@ const postFormStyles = StyleSheet.create({
   },
   actionStory: {
     display: "flex",
+    height: 32,
+    width: 32,
     justifyContent: "center",
     alignItems: "center",
-    height: 24,
-    width: 24,
     padding: 5,
     borderWidth: 1,
     borderColor: "#000",
@@ -153,7 +197,7 @@ const postFormStyles = StyleSheet.create({
   profilePicture: {
     width: 48,
     height: 48,
-    borderRadius: "50%",
+    borderRadius: 24,
     backgroundColor: "#000",
   },
 });

@@ -1,20 +1,23 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
+import Post from "../types/post";
 
-export default function PostCard({ post }) {
+export default function PostCard({ post }: { post: Post }) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Image
-          style={styles.profilePicture}
-          source={require("../../assets/img/JVJ1mcx9ljQK35RatLqGxl2X.png")}
-          placeholder={"banner"}
-          contentFit="cover"
-          transition={1000}
-        ></Image>
+        <View style={styles.profilePictureContainer}>
+          <Image
+            style={styles.profilePicture}
+            source={require("../../assets/img/JVJ1mcx9ljQK35RatLqGxl2X.png")}
+            placeholder={"banner"}
+            contentFit="cover"
+            transition={1000}
+          />
+        </View>
         <View>
           <Text style={styles.author}>{post.author}</Text>
-          <Text>- {post.timestamp}</Text>
+          <Text>- {post.timestamp.toLocaleDateString()}</Text>
         </View>
         <View>
           <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
@@ -50,7 +53,12 @@ const styles = StyleSheet.create({
   profilePicture: {
     width: 48,
     height: 48,
-    borderRadius: "50%",
+    borderRadius: 50,
     backgroundColor: "#000",
+  },
+  profilePictureContainer: {
+    borderColor: "#9cb6fe",
+    borderWidth: 2,
+    borderRadius: 50,
   },
 });

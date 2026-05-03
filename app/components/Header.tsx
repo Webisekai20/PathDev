@@ -4,36 +4,44 @@ import {
   View,
   TouchableOpacity,
   Pressable,
+  Button,
 } from "react-native";
+import { Image } from "expo-image";
 import { useState } from "react";
-import { useClerk } from '@clerk/clerk-expo'
-import { UserAvatar, SignInButton } from '@clerk/clerk-expo/web'
+import { router } from "expo-router";
+import { useClerk } from "@clerk/clerk-expo";
+import Icons from "@expo/vector-icons/Feather";
+import UserAvatar from "./UserAvatar";
 
-export default function Header(props) {
-  const { isSignedIn, signOut } = useClerk()
-  const [active, setActive] = useState(props.pageName);
-  const [focused, setFocused] = useState(null);
-
-  console.log(active);
+interface HeaderProps {
+  pageName: string;
+}
+export default function Header(header: HeaderProps) {
+  const { isSignedIn, signOut } = useClerk();
+  const active = header.pageName;
+  const [focused, setFocused] = useState<string | null>(null);
 
   return (
     <View style={styles.container}>
       <View style={styles.headingContainer}>
         <Text style={styles.heading}>PathDev</Text>
-        {isSignedIn ? 
-            <View style={styles.userSignOut}>
-              <TouchableOpacity
-                style={[styles.linkButton, { backgroundColor: '#00000031' }]}
-                onPress={() => signOut()}
-              >
-                <Text style={styles.linkButtonText}>Sign Out</Text>
-              </TouchableOpacity>
-              <UserAvatar />
-            </View> : 
-            <View>
-              <SignInButton />
-            </View>
-          }
+        {isSignedIn ? (
+          <View style={styles.userSignOut}>
+            <TouchableOpacity
+              style={[styles.linkButton, { backgroundColor: "#00000031" }]}
+              onPress={() => signOut()}
+            >
+              <Text style={styles.linkButtonText}>Sign Out</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View>
+            <Button
+              title="Sign In"
+              onPress={() => router.replace("/sign-in")}
+            />
+          </View>
+        )}
       </View>
       <View style={styles.nav}>
         <Pressable
@@ -46,7 +54,7 @@ export default function Header(props) {
             focused === "Home" ? styles.focused : null,
           ]}
         >
-          <Text style={styles.icons}>Home</Text>
+          <Icons name="home" size={24} color="#fff" />
         </Pressable>
         <Pressable
           onPress={() => {
@@ -58,7 +66,7 @@ export default function Header(props) {
             focused === "Explore" ? styles.focused : null,
           ]}
         >
-          <Text style={styles.icons}>Explore</Text>
+          <Icons name="search" size={24} color="#fff" />
         </Pressable>
         <Pressable
           onPress={() => {
@@ -70,7 +78,31 @@ export default function Header(props) {
             focused === "Friends" ? styles.focused : null,
           ]}
         >
-          <Text style={styles.icons}>Friends</Text>
+          <Icons name="users" size={24} color="#fff" />
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            setFocused("Notification");
+          }}
+          style={[
+            styles.tabBtn,
+            active === "Notification" ? styles.active : null,
+            focused === "Notification" ? styles.focused : null,
+          ]}
+        >
+          <Icons name="bell" size={24} color="#fff" />
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            setFocused("User");
+          }}
+          style={[
+            styles.tabBtn,
+            active === "User" ? styles.active : null,
+            focused === "User" ? styles.focused : null,
+          ]}
+        >
+          <UserAvatar borderColor="#ffffff47" borderWidth={2} />
         </Pressable>
         <Pressable
           onPress={() => {
@@ -82,7 +114,7 @@ export default function Header(props) {
             focused === "Settings" ? styles.focused : null,
           ]}
         >
-          <Text style={styles.icons}>Groups</Text>
+          <Icons name="settings" size={24} color="#fff" />
         </Pressable>
       </View>
     </View>
@@ -90,32 +122,30 @@ export default function Header(props) {
 }
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: "#000",
+    position: "absolute",
+    backgroundColor: "#284387",
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingTop: 12,
   },
   nav: {
-    flex: 1,
-    justifyContent: "space-evenly",
+    display: "flex",
     flexDirection: "row",
-    backgroundColor: "#181e47",
   },
   tabBtn: {
     flex: 1,
     justifyContent: "center",
-    height: "100%",
-  },
-  icons: {
-    fontFamily: "monospace, sans-serif",
-    textAlign: "center",
-    color: "#fff",
-    paddingVertical: 12,
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
   headingContainer: {
-    flex: 1,
+    display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: "#171260",
-    padding: 14,
+    alignItems: "center",
+    padding: 12,
   },
   heading: {
     fontFamily: "monospace, sans-serif",
@@ -123,15 +153,15 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   linkButton: {
-    backgroundColor: '#007AFF',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
+    backgroundColor: "#007AFF",
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    alignItems: "center",
   },
   linkButtonText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   userSignOut: {
     flex: 1,
@@ -140,10 +170,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
-  active: {
+  focused: {
     boxShadow: "inset 0px -55px 12px -50px #478dcf",
   },
-  focused: {
-    backgroundColor: "#ffffff4f",
+  active: {
+    backgroundColor: "#0000004f",
   },
 });
