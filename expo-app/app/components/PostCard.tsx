@@ -1,8 +1,14 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
 import Post from "../types/post";
+import { useState, useEffect } from "react";
 
 export default function PostCard({ post }: { post: Post }) {
+  const [postData, setPostData] = useState<Post | null>(null);
+  useEffect(() => {
+    setPostData(postData);
+  }, [post]);
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>

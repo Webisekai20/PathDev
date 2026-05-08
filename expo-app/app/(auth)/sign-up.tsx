@@ -2,6 +2,7 @@ import { View, TextInput, Button, Text, TouchableOpacity } from "react-native";
 import { useSignUp } from "@clerk/clerk-expo";
 import { useState } from "react";
 import { useRouter } from "expo-router";
+import { getUserByEmail } from "../lib/api";
 
 export default function SignUpScreen() {
   const signUpCtx = useSignUp();
@@ -11,6 +12,7 @@ export default function SignUpScreen() {
   const setActive = signUpCtx?.setActive;
   const isLoaded = signUpCtx?.isLoaded;
 
+  const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -23,9 +25,18 @@ export default function SignUpScreen() {
     setError("");
 
     try {
+      await getUserByEmail(email);
+      setError("User with this email already exists");
+      return;
+    } catch (err) {
+      // User not found, proceed with sign up
+    }
+
+    try {
       const res = await signUp.create({
         emailAddress: email,
         password,
+        username: userName,
       });
 
       if (res.status === "missing_requirements") {
@@ -81,6 +92,7 @@ export default function SignUpScreen() {
       {!pendingVerification ? (
         <>
           <View>
+            <TextInput placeholder="Username" onChangeText={setUserName} />
             <TextInput placeholder="Email" onChangeText={setEmail} />
             <TextInput
               placeholder="Password"
