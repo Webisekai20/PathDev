@@ -15,7 +15,7 @@ export default function PostCard({ post }: { post: Post }) {
         <View style={styles.profilePictureContainer}>
           <Image
             style={styles.profilePicture}
-            source={require("../../assets/img/JVJ1mcx9ljQK35RatLqGxl2X.png")}
+            source={require("../../assets/img/image.png")}
             placeholder={"banner"}
             contentFit="cover"
             transition={1000}

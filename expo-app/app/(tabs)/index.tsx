@@ -18,7 +18,7 @@ function PostForm() {
     <View style={postFormStyles.postForm}>
       <Image
         style={postFormStyles.profilePicture}
-        source={require("../../assets/img/JVJ1mcx9ljQK35RatLqGxl2X.png")}
+        source={require("../../assets/img/image.png")}
         placeholder={"banner"}
         contentFit="cover"
         transition={1000}
@@ -99,7 +99,7 @@ export default function Home() {
           <View style={bannerStyles.mainBannerContainer}>
             <Image
               style={bannerStyles.mainBanner}
-              source={require("../../assets/img/Banner_Gif.jpg")}
+              source={require("../../assets/img/banner.png")}
               placeholder={"banner"}
               contentFit="cover"
               transition={1000}

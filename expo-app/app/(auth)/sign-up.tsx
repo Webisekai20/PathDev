@@ -2,7 +2,7 @@ import { View, TextInput, Button, Text, TouchableOpacity } from "react-native";
 import { useSignUp } from "@clerk/clerk-expo";
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { getUserByEmail } from "../lib/api";
+import { postUser } from "../lib/user";
 
 export default function SignUpScreen() {
   const signUpCtx = useSignUp();
@@ -19,24 +19,17 @@ export default function SignUpScreen() {
   const [pendingVerification, setPendingVerification] = useState(false);
   const [error, setError] = useState("");
 
+  const [isVerifying, setIsVerifying] = useState(false);
+
   const onSignUp = async () => {
     if (!signUp || !isLoaded) return;
 
     setError("");
 
     try {
-      await getUserByEmail(email);
-      setError("User with this email already exists");
-      return;
-    } catch (err) {
-      // User not found, proceed with sign up
-    }
-
-    try {
       const res = await signUp.create({
         emailAddress: email,
         password,
-        username: userName,
       });
 
       if (res.status === "missing_requirements") {
@@ -52,7 +45,9 @@ export default function SignUpScreen() {
   };
 
   const onVerify = async () => {
-    if (!isLoaded || !signUp) return;
+    if (!isLoaded || !signUp || isVerifying) return;
+
+    setIsVerifying(true);
 
     try {
       const res = await signUp.attemptEmailAddressVerification({
@@ -63,12 +58,19 @@ export default function SignUpScreen() {
         if (setActive) {
           await setActive({ session: res.createdSessionId });
         }
+        const userId = res.createdUserId || "";
+        await postUser({ id: userId, email, userName: userName });
+
+        setPendingVerification(false);
         router.replace("/(tabs)");
       } else {
         setError("Verification not complete");
       }
     } catch (err: any) {
+      console.log(err);
       setError(err?.errors?.[0]?.message || "Invalid code");
+    } finally {
+      setIsVerifying(false);
     }
   };
 
