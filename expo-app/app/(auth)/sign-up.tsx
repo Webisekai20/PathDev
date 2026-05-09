@@ -59,7 +59,12 @@ export default function SignUpScreen() {
           await setActive({ session: res.createdSessionId });
         }
         const userId = res.createdUserId || "";
-        await postUser({ id: userId, email, userName: userName });
+        console.log("User ID:", userId);
+        await postUser({
+          id: userId,
+          email: email.toLowerCase(),
+          userName: userName,
+        });
 
         setPendingVerification(false);
         router.replace("/(tabs)");

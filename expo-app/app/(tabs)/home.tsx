@@ -18,7 +18,7 @@ function PostForm() {
     <View style={postFormStyles.postForm}>
       <Image
         style={postFormStyles.profilePicture}
-        source={require("../../assets/img/image.png")}
+        source={require("../../assets/img/user-default.jpg")}
         placeholder={"banner"}
         contentFit="cover"
         transition={1000}
@@ -78,19 +78,19 @@ export default function Home() {
 
   return (
     <>
+      <Animated.View
+        style={{
+          transform: [{ translateY }],
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 100,
+        }}
+      >
+        <Header pageName="Home" />
+      </Animated.View>
       <View style={styles.container}>
-        <Animated.View
-          style={{
-            transform: [{ translateY }],
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 100,
-          }}
-        >
-          <Header pageName="Home" />
-        </Animated.View>
         <Animated.ScrollView
           style={{ paddingTop: 64 }}
           onScroll={handleScroll}

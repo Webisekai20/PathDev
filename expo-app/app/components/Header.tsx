@@ -47,6 +47,7 @@ export default function Header(header: HeaderProps) {
         <Pressable
           onPress={() => {
             setFocused("Home");
+            router.push("/home");
           }}
           style={[
             styles.tabBtn,
@@ -95,6 +96,7 @@ export default function Header(header: HeaderProps) {
         <Pressable
           onPress={() => {
             setFocused("User");
+            router.push("/profile");
           }}
           style={[
             styles.tabBtn,

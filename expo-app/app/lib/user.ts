@@ -1,10 +1,12 @@
 const api = process.env.NEXT_PUBLIC_API_URL!;
 
 export async function getUsers() {
-  if (api === undefined) {
-    throw new Error("API URL is not defined");
-  }
-  const res = await fetch(`${api}/user`);
+  // if (api === undefined) {
+  //   throw new Error("API URL is not defined");
+  // }
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/user`,
+  );
   if (!res.ok) {
     throw new Error("Failed to fetch users");
   }
@@ -13,10 +15,12 @@ export async function getUsers() {
 }
 
 export async function getUser(id: string) {
-  if (api === undefined) {
-    throw new Error("API URL is not defined");
-  }
-  const res = await fetch(`${api}/user/${id}`);
+  // if (api === undefined) {
+  //   throw new Error("API URL is not defined");
+  // }
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/user/${id}`,
+  );
   if (!res.ok) {
     if (res.status === 404) {
       throw new Error("User not found");
