@@ -13,10 +13,9 @@ import { useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
 
-function createPost(userId: string,author: string) {
-  const data = `${userId}, ${author}`;
-  router.push(`/createPost?data=${data}`);
-}
+// function createPost() {
+//   router.push(`/createPost`);
+// }
 
 function PostForm() {
   return (
@@ -28,10 +27,10 @@ function PostForm() {
         contentFit="cover"
         transition={1000}
       ></Image>
-      <Pressable onPress={() => {createPost("1", "John Doe")}} style={postFormStyles.actionPost}>
+      <Pressable onPress={() => {router.push(`/createPost`);}} style={postFormStyles.actionPost}>
         <Text>What's on your mind?</Text>
       </Pressable>
-      {/* <Pressable onPress={() => {createPost("1", "John Doe")}} style={postFormStyles.actionStory}>
+      {/* <Pressable onPress={() => {createPost()}} style={postFormStyles.actionStory}>
         <Text>+</Text>
       </Pressable> */}
     </View>

@@ -1,26 +1,41 @@
 import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from 'expo-router';
-// import Post from './types/post';
+import { getUser } from "./lib/user";
+import { useUser, useAuth } from "@clerk/clerk-expo";
+import { useRef, useState, useEffect } from "react";
 
 
 export default function CreatePost() {
-const { data } = useLocalSearchParams();
-console.log(data)
+    const { userId } = useAuth();
+    const [userProfile, setUserProfile] = useState<any>(null);
+      useEffect(() => {
+        const fetchUser = async () => {
+          if (!userId) return;
+    
+          const user = await getUser(userId);
+          setUserProfile(user);
+        };
+    
+        fetchUser();
+      }, [userId]);
+    
+
+    // console.log(userProfile)
     return (
         <View style= {styles.container}>
             <View style={styles.header}>
                 <View style={styles.profilePictureContainer}>
                     <Image
                     style={styles.profilePicture}
-                    source={require("../assets/icon.png")}
+                    source={require("../assets/icon.png")? require("../assets/icon.png"): require("../assets/img/user-default.jpg")}  //set to users actual profile pic 
                     placeholder={"banner"}
                     contentFit="cover"
                     transition={1000}
                     />
                 </View>
                  <View>
-                    <Text style={styles.author}>{String(data).split(',')[1]}</Text>
+                    <Text style={styles.author}>{userProfile?.userName}</Text>
                 </View>
                 <TouchableOpacity style={styles.button} 
                     onPress={() => router.back()}>
