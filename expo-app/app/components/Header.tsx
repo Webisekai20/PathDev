@@ -8,18 +8,14 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
 
-interface HeaderProps {
-  pageName: string;
-}
-export default function Header(header: HeaderProps) {
+export default function Header() {
   const { isSignedIn, signOut } = useClerk();
-  const active = header.pageName;
-  const [focused, setFocused] = useState<string | null>(null);
+  const pathName = usePathname();
 
   return (
     <View style={styles.container}>
@@ -46,74 +42,55 @@ export default function Header(header: HeaderProps) {
       <View style={styles.nav}>
         <Pressable
           onPress={() => {
-            setFocused("Home");
-            router.push("/home");
+            router.replace("/");
           }}
-          style={[
-            styles.tabBtn,
-            active === "Home" ? styles.active : null,
-            focused === "Home" ? styles.focused : null,
-          ]}
+          style={[styles.tabBtn, pathName === "/" ? styles.focused : null]}
         >
           <Icons name="home" size={24} color="#fff" />
         </Pressable>
         <Pressable
-          onPress={() => {
-            setFocused("Explore");
-          }}
+          onPress={() => {}}
           style={[
             styles.tabBtn,
-            active === "Explore" ? styles.active : null,
-            focused === "Explore" ? styles.focused : null,
+            pathName === "/explore" ? styles.focused : null,
           ]}
         >
           <Icons name="search" size={24} color="#fff" />
         </Pressable>
         <Pressable
-          onPress={() => {
-            setFocused("Friends");
-          }}
+          onPress={() => {}}
           style={[
             styles.tabBtn,
-            active === "Friends" ? styles.active : null,
-            focused === "Friends" ? styles.focused : null,
+            pathName === "/friends" ? styles.focused : null,
           ]}
         >
           <Icons name="users" size={24} color="#fff" />
         </Pressable>
         <Pressable
-          onPress={() => {
-            setFocused("Notification");
-          }}
+          onPress={() => {}}
           style={[
             styles.tabBtn,
-            active === "Notification" ? styles.active : null,
-            focused === "Notification" ? styles.focused : null,
+            pathName === "/notifications" ? styles.focused : null,
           ]}
         >
           <Icons name="bell" size={24} color="#fff" />
         </Pressable>
         <Pressable
           onPress={() => {
-            setFocused("User");
             router.push("/profile");
           }}
           style={[
             styles.tabBtn,
-            active === "User" ? styles.active : null,
-            focused === "User" ? styles.focused : null,
+            pathName === "/profile" ? styles.focused : null,
           ]}
         >
           <UserAvatar borderColor="#ffffff47" borderWidth={2} />
         </Pressable>
         <Pressable
-          onPress={() => {
-            setFocused("Settings");
-          }}
+          onPress={() => {}}
           style={[
             styles.tabBtn,
-            active === "Settings" ? styles.active : null,
-            focused === "Settings" ? styles.focused : null,
+            pathName === "/settings" ? styles.focused : null,
           ]}
         >
           <Icons name="settings" size={24} color="#fff" />
@@ -173,9 +150,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   focused: {
-    boxShadow: "inset 0px -55px 12px -50px #478dcf",
-  },
-  active: {
     backgroundColor: "#0000004f",
+    boxShadow: "inset 0px -55px 12px -50px #478dcf",
   },
 });
