@@ -8,39 +8,59 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import PostCard from "../components/PostCard";
-import { Redirect, router } from "expo-router";
-import { useRef } from "react";
+import { router, Redirect } from "expo-router";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
+import { getUser } from "../lib/user";
 
-// function createPost() {
-//   router.push(`/createPost`);
-// }
-
-function PostForm() {
+const PostForm = ({ profileImg }: { profileImg?: string }) => {
   return (
     <View style={postFormStyles.postForm}>
       <Image
         style={postFormStyles.profilePicture}
-        source={require("../../assets/icon.png")}
+        source={
+          profileImg
+            ? { uri: profileImg }
+            : require("../../assets/img/user-default.jpg")
+        }
         placeholder={"banner"}
         contentFit="cover"
         transition={1000}
       ></Image>
-      <Pressable onPress={() => {router.push(`/createPost`);}} style={postFormStyles.actionPost}>
+      <Pressable
+        onPress={() => {
+          router.push("/createPost");
+        }}
+        style={postFormStyles.actionPost}
+      >
         <Text>What's on your mind?</Text>
       </Pressable>
-      {/* <Pressable onPress={() => {createPost()}} style={postFormStyles.actionStory}>
+      <Pressable onPress={() => {}} style={postFormStyles.actionStory}>
         <Text>+</Text>
-      </Pressable> */}
+      </Pressable>
     </View>
   );
-}
+};
 
 export default function Home() {
+  const { userId } = useAuth();
+  const [userProfile, setUserProfile] = useState<any>(null);
   const { isSignedIn, isLoaded } = useAuth({ treatPendingAsSignedOut: false });
+
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (!userId) return;
+
+      const user = await getUser(userId);
+      setUserProfile(user);
+    };
+
+    fetchUser();
+  }, [userId]);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -92,7 +112,7 @@ export default function Home() {
           zIndex: 100,
         }}
       >
-        <Header pageName="Home" />
+        <Header />
       </Animated.View>
       <View style={styles.container}>
         <Animated.ScrollView
@@ -103,14 +123,18 @@ export default function Home() {
           <View style={bannerStyles.mainBannerContainer}>
             <Image
               style={bannerStyles.mainBanner}
-              source={require("../../assets/img/banner.png")}
+              source={
+                userProfile?.bannerImg
+                  ? { uri: userProfile?.bannerImg }
+                  : "../../assets/img/banner.png"
+              }
               placeholder={"banner"}
               contentFit="cover"
               transition={1000}
             ></Image>
           </View>
           <View style={styles.mainSection}>
-            <PostForm />
+            <PostForm profileImg={userProfile?.profileImg} />
             <View style={styles.feedContainer}>
               {Array.from({ length: 10 }, (_, i) => (
                 <PostCard

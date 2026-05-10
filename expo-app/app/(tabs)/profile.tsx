@@ -61,7 +61,7 @@ export default function UserProfile() {
           zIndex: 100,
         }}
       >
-        <Header pageName="profile" />
+        <Header />
       </Animated.View>
       <Animated.ScrollView
         style={{ paddingTop: 64 }}
