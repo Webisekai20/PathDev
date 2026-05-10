@@ -1,10 +1,13 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { Image } from "expo-image";
 import Post from "../types/post";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import Icons from "@expo/vector-icons/Feather";
+import { router } from "expo-router"
 
 export default function PostCard({ post }: { post: Post }) {
   const [postData, setPostData] = useState<Post | null>(null);
+  const [pressed, setPressed] = useState<string | null>(null);
   useEffect(() => {
     setPostData(postData);
   }, [post]);
@@ -33,6 +36,29 @@ export default function PostCard({ post }: { post: Post }) {
       </View>
       <View>
         <Text style={styles.content}>{post.content}</Text>
+      </View>
+      <View style={postAction.nav}>
+        <Pressable 
+          onTouchStart={() => {setPressed("like")}}
+          onTouchEnd={() => {setPressed(null)}}
+          style={[postAction.actionBtn, pressed === "like" ? postAction.press:null]}>
+            {/* <Icons name="like" size={24} color="#fff" /> */}
+            <Text>Like</Text>
+        </Pressable>
+        <Pressable 
+          onTouchStart={() => {setPressed("comment")}}
+          onTouchEnd={() => {setPressed(null)}}    
+          style={[postAction.actionBtn, pressed === "comment" ? postAction.press:null]}>
+              {/* <Icons name="like" size={24} color="#fff" /> */}
+            <Text>Comment</Text></Pressable>
+        <Pressable 
+          onTouchStart={() => {setPressed("share")}}
+          onTouchEnd={() => {setPressed(null)}}
+
+          style={[postAction.actionBtn, pressed === "share" ? postAction.press:null]}>
+              {/* <Icons name="like" size={24} color="#fff" /> */}
+            <Text>Share</Text>
+          </Pressable>
       </View>
     </View>
   );
@@ -67,4 +93,24 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 50,
   },
+
 });
+
+const postAction = StyleSheet.create({
+  nav: {
+    display: "flex",
+    flexDirection: "row",
+  },
+  actionBtn: {
+    flex: 1,
+    alignItems: "center",
+    backgroundColor: "#e2e2e26a",
+    padding: 8,
+    marginHorizontal: 4,
+    borderRadius: 8,
+  },
+  press: {
+    backgroundColor: "#e2e2e2",
+  }
+
+})

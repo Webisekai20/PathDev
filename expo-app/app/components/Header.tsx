@@ -6,8 +6,6 @@ import {
   Pressable,
   Button,
 } from "react-native";
-import { Image } from "expo-image";
-import { useState } from "react";
 import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";

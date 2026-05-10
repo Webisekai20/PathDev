@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import PostCard from "../components/PostCard";
-import { Redirect } from "expo-router";
+import { router, Redirect } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
@@ -28,7 +28,12 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
         contentFit="cover"
         transition={1000}
       ></Image>
-      <Pressable style={postFormStyles.actionPost}>
+      <Pressable
+        onPress={() => {
+          router.push("/createPost");
+        }}
+        style={postFormStyles.actionPost}
+      >
         <Text>What's on your mind?</Text>
       </Pressable>
       <Pressable onPress={() => {}} style={postFormStyles.actionStory}>
