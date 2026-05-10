@@ -8,27 +8,32 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import PostCard from "../components/PostCard";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
+
+function createPost(userId: string,author: string) {
+  const data = `${userId}, ${author}`;
+  router.push(`/createPost?data=${data}`);
+}
 
 function PostForm() {
   return (
     <View style={postFormStyles.postForm}>
       <Image
         style={postFormStyles.profilePicture}
-        source={require("../../assets/img/user-default.jpg")}
+        source={require("../../assets/icon.png")}
         placeholder={"banner"}
         contentFit="cover"
         transition={1000}
       ></Image>
-      <View style={postFormStyles.actionPost}>
+      <Pressable onPress={() => {createPost("1", "John Doe")}} style={postFormStyles.actionPost}>
         <Text>What's on your mind?</Text>
-      </View>
-      <Pressable onPress={() => {}} style={postFormStyles.actionStory}>
-        <Text>+</Text>
       </Pressable>
+      {/* <Pressable onPress={() => {createPost("1", "John Doe")}} style={postFormStyles.actionStory}>
+        <Text>+</Text>
+      </Pressable> */}
     </View>
   );
 }
