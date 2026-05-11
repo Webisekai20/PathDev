@@ -7,11 +7,12 @@ import {
   Animated,
 } from "react-native";
 import { Image } from "expo-image";
+import Header from "../components/Header";
 import PostCard from "../components/PostCard";
+import Menu from "../components/Menu";
 import { router, Redirect } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
-import Header from "../components/Header";
 import { getUser } from "../lib/user";
 
 const PostForm = ({ profileImg }: { profileImg?: string }) => {
@@ -44,9 +45,11 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
 };
 
 export default function Home() {
-  const { userId } = useAuth();
+  const { userId, isSignedIn, isLoaded } = useAuth({
+    treatPendingAsSignedOut: false,
+  });
   const [userProfile, setUserProfile] = useState<any>(null);
-  const { isSignedIn, isLoaded } = useAuth({ treatPendingAsSignedOut: false });
+  const [showMenu, setShowMenu] = useState<boolean>(false);
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
@@ -87,6 +90,15 @@ export default function Home() {
 
     lastOffset.current = currentOffset;
   };
+  const toggleMenu = () => {
+    console.log("Show Menu");
+    if (showMenu) {
+      setShowMenu(false);
+    } else {
+      setShowMenu(true);
+    }
+    console.log(showMenu);
+  };
 
   if (!isLoaded) {
     return (
@@ -95,26 +107,26 @@ export default function Home() {
       </View>
     );
   }
-
   if (!isSignedIn) {
     return <Redirect href="/sign-in" />;
   }
 
   return (
     <>
-      <Animated.View
-        style={{
-          transform: [{ translateY }],
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-        }}
-      >
-        <Header />
-      </Animated.View>
+      {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
       <View style={styles.container}>
+        <Animated.View
+          style={{
+            transform: [{ translateY }],
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1,
+          }}
+        >
+          <Header toggleMenu={toggleMenu} />
+        </Animated.View>
         <Animated.ScrollView
           style={{ paddingTop: 64 }}
           onScroll={handleScroll}
