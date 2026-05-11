@@ -2,31 +2,89 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   Pressable,
+  // Pressable,
   Button,
+  Modal,
 } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
+import { useState } from "react";
 
 export default function Header() {
   const { isSignedIn, signOut } = useClerk();
   const pathName = usePathname();
+  const [visible, setVisible] = useState(false);
+  const [pressed, setPressed] = useState<string | null>(null);
 
   return (
     <View style={styles.container}>
       <View style={styles.headingContainer}>
         <Text style={styles.heading}>PathDev</Text>
         {isSignedIn ? (
-          <View style={styles.userSignOut}>
-            <TouchableOpacity
-              style={[styles.linkButton, { backgroundColor: "#00000031" }]}
-              onPress={() => signOut()}
-            >
-              <Text style={styles.linkButtonText}>Sign Out</Text>
-            </TouchableOpacity>
+          <View style={styles.menu}>
+             <Pressable onPress={() => visible == false? 
+              setVisible(true):setVisible(false)} 
+              style={pop_up.menuButton}>
+                <Icons name="menu" size={30} color="#fff" />
+              </Pressable>
+              <Modal
+                transparent={true}
+                visible={visible}
+                animationType="fade"
+                onRequestClose={() => setVisible(false)}
+              >
+                <View style={pop_up.overlay}>
+                  <View style={pop_up.popup}>
+                    <Pressable 
+                    onPress={() => setVisible(false)} 
+                    style={pop_up.group}
+                    >
+                      <Text 
+                        style={[pop_up.linkButtonText, {alignSelf: "center"}]}>
+                        Close
+                      </Text>
+                    </Pressable>
+
+                    <Text style={pop_up.groupTitle}> Settings</Text>
+                    <View style={pop_up.group}>   
+                      <Pressable 
+                        onPress={() => { 
+                          // setVisible(false); 
+                          // alert("Settings clicked"); 
+                          router.push("../settings") 
+                        }} 
+                        style={pop_up.linkButton}>
+                        <Icons name="settings" size={24} color="#fff" />
+                        <Text style={pop_up.linkButtonText}>Settings</Text>
+                      </Pressable>
+
+                      <Pressable
+                        style={pop_up.linkButton}
+                        onPress={() => signOut()}
+                      >
+                        <Icons name="log-out" size={24} color="#fff"/>
+                        <Text style={pop_up.linkButtonText}>Sign Out</Text>
+                      </Pressable>
+                    </View>
+
+                    <Text style={pop_up.groupTitle}> Groups</Text>
+                    <View 
+                      style={pop_up.group}
+                      >
+                      <Pressable
+                      style={pop_up.linkButton}
+                      onPress={() => {router.push("../createGroup")}}
+                    >
+                      <Icons name="plus" size={24} color="#fff"/>
+                      <Text style={pop_up.linkButtonText}>Create Group</Text>
+                    </Pressable>
+                    </View>
+                  </View>
+                </View>
+              </Modal>
           </View>
         ) : (
           <View>
@@ -47,7 +105,7 @@ export default function Header() {
           <Icons name="home" size={24} color="#fff" />
         </Pressable>
         <Pressable
-          onPress={() => {}}
+          onPress={() => {router.push("/search")}}
           style={[
             styles.tabBtn,
             pathName === "/explore" ? styles.focused : null,
@@ -56,7 +114,9 @@ export default function Header() {
           <Icons name="search" size={24} color="#fff" />
         </Pressable>
         <Pressable
-          onPress={() => {}}
+          onPress={() => {
+            router.push("/friends");
+          }}
           style={[
             styles.tabBtn,
             pathName === "/friends" ? styles.focused : null,
@@ -65,7 +125,7 @@ export default function Header() {
           <Icons name="users" size={24} color="#fff" />
         </Pressable>
         <Pressable
-          onPress={() => {}}
+          onPress={() => {router.push("/notification")}}
           style={[
             styles.tabBtn,
             pathName === "/notifications" ? styles.focused : null,
@@ -84,7 +144,7 @@ export default function Header() {
         >
           <UserAvatar borderColor="#ffffff47" borderWidth={2} />
         </Pressable>
-        <Pressable
+        {/* <Pressable
           onPress={() => {}}
           style={[
             styles.tabBtn,
@@ -92,7 +152,7 @@ export default function Header() {
           ]}
         >
           <Icons name="settings" size={24} color="#fff" />
-        </Pressable>
+        </Pressable> */}
       </View>
     </View>
   );
@@ -129,18 +189,9 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 24,
   },
-  linkButton: {
-    backgroundColor: "#007AFF",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    alignItems: "center",
-  },
-  linkButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  userSignOut: {
+
+
+  menu: {
     flex: 1,
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -151,4 +202,54 @@ const styles = StyleSheet.create({
     backgroundColor: "#0000004f",
     boxShadow: "inset 0px -55px 12px -50px #478dcf",
   },
+
+  item: { 
+    padding: 10, 
+    fontSize: 16 
+  },
 });
+
+const pop_up = StyleSheet.create({
+  menuButton: { 
+    padding: 6, 
+    // backgroundColor: "#007AFF", 
+    borderWidth: 1,
+    borderColor: "#007bffad",
+    borderRadius: 5 
+  },
+  overlay: { 
+    flex: 1, 
+    backgroundColor: "rgba(0,0,0,0.3)", 
+    // justifyContent: "center", 
+    alignItems: "flex-end",
+    
+  },
+  popup: { 
+    backgroundColor: "white", 
+    padding: 10,
+    height: "100%",
+    width: 200, 
+    gap: 5, 
+  },
+  linkButton: {
+    display: "flex",
+    flexDirection: "row",
+    gap: 8,
+    
+    padding: 6,
+    alignItems: "center",
+  },
+  linkButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  group: {
+    backgroundColor: "#007AFF",
+    padding: 6,
+  },
+  groupTitle: {
+    marginTop: 8,
+    // alignItems: "center",
+  }
+})

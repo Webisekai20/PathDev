@@ -17,6 +17,8 @@ export default function RootLayout() {
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="createPost" options={{ title: "Create Post" }} />
+          <Stack.Screen name="settings" options={{ title: "Settings" }} />
+          <Stack.Screen name="createGroup" options={{ title: "Create Group" }} />
         </Stack>
       </SafeAreaView>
     </ClerkProvider>
