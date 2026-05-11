@@ -12,15 +12,40 @@ import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
+import Menu from "./Menu";
 
-export default function Header() {
-  const { isSignedIn, signOut } = useClerk();
+interface HeaderProps {
+  toggleMenu: () => void;
+}
+
+export default function Header(props: HeaderProps) {
+  const { isSignedIn } = useClerk();
   const pathName = usePathname();
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState<string | null>(null);
+   const [showMenu, setShowMenu] = useState<boolean>(false);
+
+  if (!isSignedIn) {
+    router.replace("/(auth)");
+  }
+
+
+    const toggleMenu = () => {
+    console.log("Show Menu");
+    if (showMenu) {
+      setShowMenu(false);
+    } else {
+      setShowMenu(true);
+    }
+    console.log(showMenu);
+  };
+
+
 
   return (
+    
     <View style={styles.container}>
+      {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
       <View style={styles.headingContainer}>
         <Text style={styles.heading}>PathDev</Text>
         {isSignedIn ? (
@@ -63,7 +88,8 @@ export default function Header() {
 
                       <Pressable
                         style={pop_up.linkButton}
-                        onPress={() => signOut()}
+                        // onPress={() => signOut()}
+                        onPress={props.toggleMenu}
                       >
                         <Icons name="log-out" size={24} color="#fff"/>
                         <Text style={pop_up.linkButtonText}>Sign Out</Text>
@@ -94,6 +120,14 @@ export default function Header() {
             />
           </View>
         )}
+        {/* <View style={styles.userSignOut}>
+          <Pressable
+            style={[styles.linkButton]}
+            onPress={props.toggleMenu}
+          >
+            <Icons name="menu" size={24} color="white" />
+          </Pressable>
+        </View> */}
       </View>
       <View style={styles.nav}>
         <Pressable
@@ -144,15 +178,6 @@ export default function Header() {
         >
           <UserAvatar borderColor="#ffffff47" borderWidth={2} />
         </Pressable>
-        {/* <Pressable
-          onPress={() => {}}
-          style={[
-            styles.tabBtn,
-            pathName === "/settings" ? styles.focused : null,
-          ]}
-        >
-          <Icons name="settings" size={24} color="#fff" />
-        </Pressable> */}
       </View>
     </View>
   );
@@ -191,7 +216,18 @@ const styles = StyleSheet.create({
   },
 
 
-  menu: {
+  menu: {},
+  linkButton: {
+    backgroundColor: "#007AFF00",
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  linkButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  userSignOut: {
     flex: 1,
     flexDirection: "row",
     justifyContent: "flex-end",

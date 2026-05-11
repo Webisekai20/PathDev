@@ -15,6 +15,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
 import { getUser } from "../lib/user";
+import Menu from "../components/Menu";
 
 
 
@@ -22,6 +23,7 @@ export default function Friends() {
     const translateY = useRef(new Animated.Value(0)).current;
     const [userProfile, setUserProfile] = useState<any>(null);
     const lastOffset = useRef(0);
+     const [showMenu, setShowMenu] = useState<boolean>(false);
 
     const handleScroll = (event: {
         nativeEvent: { contentOffset: { y: number } };
@@ -49,9 +51,20 @@ export default function Friends() {
         lastOffset.current = currentOffset;
     };
 
+        const toggleMenu = () => {
+    console.log("Show Menu");
+    if (showMenu) {
+      setShowMenu(false);
+    } else {
+      setShowMenu(true);
+    }
+    console.log(showMenu);
+  };
+
     return(
         <>
-        <Header />
+        {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
+         <Header toggleMenu={toggleMenu} />
         <View>
             <View style={styles.heading}>
                 <Text style={styles.headingText}>Friends</Text>
