@@ -8,6 +8,7 @@ import { useRef, useState, useEffect } from "react";
 export default function UserProfile() {
   const { userId } = useAuth();
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [showMenu, setShowMenu] = useState<boolean>(false);
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
@@ -49,6 +50,12 @@ export default function UserProfile() {
     lastOffset.current = currentOffset;
   };
 
+  const toggleMenu = () => {
+    console.log("Show Menu");
+    setShowMenu(true);
+    console.log(showMenu);
+  };
+
   return (
     <>
       <Animated.View
@@ -61,7 +68,7 @@ export default function UserProfile() {
           zIndex: 100,
         }}
       >
-        <Header />
+        <Header toggleMenu={toggleMenu} />
       </Animated.View>
       <Animated.ScrollView
         style={{ paddingTop: 64 }}

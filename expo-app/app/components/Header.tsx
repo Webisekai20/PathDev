@@ -11,31 +11,30 @@ import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
 
-export default function Header() {
-  const { isSignedIn, signOut } = useClerk();
+interface HeaderProps {
+  toggleMenu: () => void;
+}
+
+export default function Header(props: HeaderProps) {
+  const { isSignedIn } = useClerk();
   const pathName = usePathname();
+
+  if (!isSignedIn) {
+    router.replace("/(auth)");
+  }
 
   return (
     <View style={styles.container}>
       <View style={styles.headingContainer}>
         <Text style={styles.heading}>PathDev</Text>
-        {isSignedIn ? (
-          <View style={styles.userSignOut}>
-            <TouchableOpacity
-              style={[styles.linkButton, { backgroundColor: "#00000031" }]}
-              onPress={() => signOut()}
-            >
-              <Text style={styles.linkButtonText}>Sign Out</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View>
-            <Button
-              title="Sign In"
-              onPress={() => router.replace("/sign-in")}
-            />
-          </View>
-        )}
+        <View style={styles.userSignOut}>
+          <TouchableOpacity
+            style={[styles.linkButton]}
+            onPress={props.toggleMenu}
+          >
+            <Icons name="menu" size={24} color="white" />
+          </TouchableOpacity>
+        </View>
       </View>
       <View style={styles.nav}>
         <Pressable
@@ -84,15 +83,6 @@ export default function Header() {
         >
           <UserAvatar borderColor="#ffffff47" borderWidth={2} />
         </Pressable>
-        <Pressable
-          onPress={() => {}}
-          style={[
-            styles.tabBtn,
-            pathName === "/settings" ? styles.focused : null,
-          ]}
-        >
-          <Icons name="settings" size={24} color="#fff" />
-        </Pressable>
       </View>
     </View>
   );
@@ -130,10 +120,9 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   linkButton: {
-    backgroundColor: "#007AFF",
+    backgroundColor: "#007AFF00",
     paddingVertical: 6,
     paddingHorizontal: 12,
-    alignItems: "center",
   },
   linkButtonText: {
     color: "#fff",
