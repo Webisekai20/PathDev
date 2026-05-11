@@ -87,6 +87,9 @@ export default function Home() {
 
     lastOffset.current = currentOffset;
   };
+  const toggleMenu = () => {
+    setShowMenu(true);
+  };
 
   if (!isLoaded) {
     return (
@@ -120,41 +123,55 @@ export default function Home() {
           onScroll={handleScroll}
           scrollEventThrottle={200}
         >
-          <View style={bannerStyles.mainBannerContainer}>
-            <Image
-              style={bannerStyles.mainBanner}
-              source={
-                userProfile?.bannerImg
-                  ? { uri: userProfile?.bannerImg }
-                  : "../../assets/img/banner.png"
-              }
-              placeholder={"banner"}
-              contentFit="cover"
-              transition={1000}
-            ></Image>
-          </View>
-          <View style={styles.mainSection}>
-            <PostForm profileImg={userProfile?.profileImg} />
-            <View style={styles.feedContainer}>
-              {Array.from({ length: 10 }, (_, i) => (
-                <PostCard
-                  key={i}
-                  post={{
-                    id: 1,
-                    userId: "1",
-                    title: "Hello World",
-                    subject: "General",
-                    author: "John Doe",
-                    timestamp: new Date(),
-                    content:
-                      "Fsdadskk ajwadsaj gawasda aodaojjajsjg adad ariaaadass dads",
-                    tags: ["general"],
-                    status: "published",
-                  }}
-                />
-              ))}
+          {showMenu ? (
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: "#284387",
+                zIndex: 2,
+              }}
+            >
+              <Text>Menu</Text>
             </View>
-          </View>
+          ) : (
+            <>
+              <View style={bannerStyles.mainBannerContainer}>
+                <Image
+                  style={bannerStyles.mainBanner}
+                  source={
+                    userProfile?.bannerImg
+                      ? { uri: userProfile?.bannerImg }
+                      : "../../assets/img/banner.png"
+                  }
+                  placeholder={"banner"}
+                  contentFit="cover"
+                  transition={1000}
+                ></Image>
+              </View>
+              <View style={styles.mainSection}>
+                <PostForm profileImg={userProfile?.profileImg} />
+                <View style={styles.feedContainer}>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <PostCard
+                      key={i}
+                      post={{
+                        id: 1,
+                        userId: "1",
+                        title: "Hello World",
+                        subject: "General",
+                        author: "John Doe",
+                        timestamp: new Date(),
+                        content:
+                          "Fsdadskk ajwadsaj gawasda aodaojjajsjg adad ariaaadass dads",
+                        tags: ["general"],
+                        status: "published",
+                      }}
+                    />
+                  ))}
+                </View>
+              </View>
+            </>
+          )}
         </Animated.ScrollView>
       </View>
     </>
