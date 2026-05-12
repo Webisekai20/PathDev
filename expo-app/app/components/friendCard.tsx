@@ -32,12 +32,12 @@ export function PeopleCard({ user }: { user: User }){
         </View>
         <View>
           <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
-            <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text>
+            {/* <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text> */}
           </TouchableOpacity>
         </View>
       </View>
       <View>
-        <Text style={styles.content}>{user.email}</Text>
+        {/* <Text style={styles.content}>{user.email}</Text> */}
       </View>
       <View style={postAction.nav}>
         <Pressable 
@@ -79,11 +79,11 @@ export default function FriendCard({ user }: { user: User }) {
           />
         </View>
         <View>
-          {/* <Text style={styles.author}>{user.userName}</Text> */}
+          <Text style={styles.author}>{user.userName}</Text>
           {/* <Text>- {user.timestamp.toLocaleDateString()}</Text> */}
         </View>
-        <View>
-          <TouchableOpacity style={{ alignSelf: "flex-end" }}>
+        <View style={styles.btn}>
+          <TouchableOpacity>
             <Icons name="more-vertical" size={20} color="#000000"/>
             {/* <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text> */}
           </TouchableOpacity>
@@ -146,7 +146,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 50,
   },
-
+  btn: {
+    // backgroundColor: "#9cb6fe",
+    marginLeft: 210,
+  }
 });
 
 const postAction = StyleSheet.create({

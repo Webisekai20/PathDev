@@ -70,6 +70,7 @@ export default function Friends() {
         <View>
             <View style={styles.heading}>
                 <Text style={styles.headingText}>Friends</Text>
+                {/* <Text></Text> */}
                 <View style={styles.nav}>?
                     <Pressable onPress={() => {pressed === "friends" ? null:setPressed("friends") }} style={ pressed === "friends" ? styles.pressed:styles.btn}>
                         <Text>Friends</Text>
@@ -88,7 +89,6 @@ export default function Friends() {
                     placeholder="Search" 
                     style={styles.textinput}
                     >
-
                     </TextInput>
                     {/* <Pressable style={styles.btn}>
                         <Text>Search</Text>
@@ -122,7 +122,7 @@ export default function Friends() {
                                 user={{
                                     id: "i",
                                     email: "{people}",
-                                    userName: "string",
+                                    userName: "people",
                                     fname: "string",
                                     lName: "string",
                                 }}
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
         backgroundColor: "#ebebeb",
         flexDirection: "column",
         paddingVertical: 1,
-        gap: 12,
+        gap: 1,
     },
 
      textinput: {

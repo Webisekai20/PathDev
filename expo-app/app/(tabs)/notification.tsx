@@ -15,6 +15,7 @@ import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
 import { getUser } from "../lib/user";
 import Menu from "../components/Menu";
+import NotifCard from "../components/notifCard";
 
 
 
@@ -84,10 +85,10 @@ export default function Notification() {
                 onScroll={handleScroll}
                 scrollEventThrottle={200}
             >
-                {/* <View style={styles.mainSection}>
+                <View style={styles.mainSection}>
                     <View style={styles.feedContainer}>
                     {Array.from({ length: 10 }, (_, i) => (
-                        <FriendCard
+                        <NotifCard
                         key={i}
                         user={{
                             id: "i",
@@ -99,7 +100,7 @@ export default function Notification() {
                         />
                     ))}
                     </View>
-                </View> */}
+                </View>
 
             </Animated.ScrollView>
         </View>
