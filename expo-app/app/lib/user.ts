@@ -59,3 +59,41 @@ export async function postUser(request: {
     throw err;
   }
 }
+
+export async function patchUser(
+  request: {
+    fName: String;
+    lName: String;
+    profileImg: String;
+    bannerImg: String;
+  },
+  id: string,
+) {
+  // if (api === undefined) {
+  //   throw new Error("API URL is not defined");
+  // }
+  try {
+    const res = await fetch(
+      `https://probable-guacamole-alpha.vercel.app/api/user/${id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
+      },
+    );
+    if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error("User not found");
+      }
+      throw new Error("Failed to fetch user");
+    }
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("POST USER ERROR:", err);
+    throw err;
+  }
+}
