@@ -6,9 +6,6 @@ type UploadImageProps = {
   path: string;
 };
 
-const api = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const api2 = process.env.EXPO_PUBLIC_SUPABASE_KEY;
-
 export const uploadImage = async ({
   imageUri,
   bucket,

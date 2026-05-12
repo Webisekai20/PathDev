@@ -64,7 +64,7 @@ export default function Friends() {
   return (
     <>
       {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
-      <Header toggleMenu={toggleMenu} />
+      <Header />
       <View>
         <View style={styles.heading}>
           <Text style={styles.headingText}>Friends</Text>

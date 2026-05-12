@@ -1,4 +1,7 @@
 import { Image } from "expo-image";
+import { useState, useEffect } from "react";
+import { useAuth } from "@clerk/clerk-expo";
+import { getUser } from "../lib/user";
 interface UserAvatarProps {
   width?: number;
   height?: number;
@@ -11,6 +14,20 @@ export default function UserAvatar({
   borderColor = "#fff",
   borderWidth = 0,
 }: UserAvatarProps) {
+  const { userId } = useAuth();
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (!userId) return;
+
+      const user = await getUser(userId);
+      setUser(user);
+    };
+
+    fetchUser();
+  }, [userId]);
+
   return (
     <Image
       style={{
@@ -23,8 +40,12 @@ export default function UserAvatar({
         borderColor: borderColor,
         borderWidth: borderWidth,
       }}
-      source={require("../../assets/img/image.png")}
-      placeholder={"banner"}
+      source={
+        user?.profileImg
+          ? { uri: user?.profileImg }
+          : require("../../assets/img/user-default.jpg")
+      }
+      placeholder={"profile-picture"}
       contentFit="cover"
       transition={1000}
     ></Image>

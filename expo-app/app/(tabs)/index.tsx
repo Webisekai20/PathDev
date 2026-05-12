@@ -125,7 +125,7 @@ export default function Home() {
             zIndex: 1,
           }}
         >
-          <Header toggleMenu={toggleMenu} />
+          <Header />
         </Animated.View>
         <Animated.ScrollView
           style={{ paddingTop: 64 }}

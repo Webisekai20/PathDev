@@ -124,6 +124,23 @@ export default function UserProfile() {
     setUserProfile(updated);
   };
 
+  const updateProfilePicture = async (profilePictureUri: string) => {
+    if (!userId) return;
+
+    const uploaded = await uploadImage({
+      imageUri: profilePictureUri,
+      bucket: "pancit-canton-sns",
+      path: `user/${userId}/profilepicture-${Date.now()}.jpg`,
+    });
+
+    const profilePictureUrl = uploaded ?? undefined;
+
+    if (!profilePictureUrl) return;
+
+    let updated = await patchUser({ profileImg: profilePictureUrl }, userId);
+    setUserProfile(updated);
+  };
+
   const pickBannerImage = async () => {
     // No permissions request is necessary for launching the image library.
     // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
@@ -153,6 +170,35 @@ export default function UserProfile() {
     await updateBanner(image.uri);
   };
 
+  const pickProfileImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+    await updateProfilePicture(image.uri);
+  };
+
   return (
     <>
       <Animated.View
@@ -165,7 +211,7 @@ export default function UserProfile() {
           zIndex: 100,
         }}
       >
-        <Header toggleMenu={toggleMenu} />
+        <Header />
       </Animated.View>
       <Animated.ScrollView
         style={{ paddingTop: 64 }}
@@ -196,19 +242,18 @@ export default function UserProfile() {
 
           <View style={styles.profileTop}>
             <View style={styles.avatarRow}>
-              <View style={styles.avatarRing}>
+              <Pressable style={styles.avatarRing} onPress={pickProfileImage}>
                 <Image
                   style={styles.avatar}
                   source={
-                    typeof userProfile?.profileImg === "string" &&
-                    userProfile.profileImg
+                    userProfile?.profileImg
                       ? { uri: userProfile.profileImg }
                       : require("../../assets/img/image.png")
                   }
                   contentFit="cover"
                   transition={250}
                 />
-              </View>
+              </Pressable>
               <Pressable style={styles.avatarCamBtn} accessibilityRole="button">
                 <Icons name="camera" size={16} color="#111827" />
               </Pressable>
@@ -226,7 +271,9 @@ export default function UserProfile() {
                   : "@username"}
               </Text>
 
-              <Text style={styles.email}>{userProfile?.email ?? ""}</Text>
+              <Text style={styles.email}>
+                {userProfile?.email.toLowerCase() ?? ""}
+              </Text>
 
               {loadingProfile ? (
                 <Text style={styles.subtle}>Loading profile…</Text>

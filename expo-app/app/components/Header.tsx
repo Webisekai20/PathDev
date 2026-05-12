@@ -14,15 +14,10 @@ import UserAvatar from "./UserAvatar";
 import { useState } from "react";
 import Menu from "./Menu";
 
-interface HeaderProps {
-  toggleMenu: () => void;
-}
-
-export default function Header(props: HeaderProps) {
+export default function Header() {
   const { isSignedIn, signOut } = useClerk();
   const pathName = usePathname();
   const [visible, setVisible] = useState(false);
-  const [pressed, setPressed] = useState<string | null>(null);
   const [showMenu, setShowMenu] = useState<boolean>(false);
 
   if (!isSignedIn) {
