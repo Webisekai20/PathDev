@@ -101,7 +101,8 @@ const styles = StyleSheet.create({
     },
     textinput: {
          fontSize: 22,
-        // height: 200,
+        borderWidth: 2,
+        borderColor: "#e40000",
         color: '#555',
         // backgroundColor: '#769264',
     },

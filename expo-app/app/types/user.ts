@@ -1,0 +1,15 @@
+export default interface User {
+  id: string;
+  email: string;
+  userName: string;
+  fname: string;
+  lName: string;
+//   friends: Array<string>;
+//   author: string;
+//   title: string;
+//   subject: string;
+//   content: string;
+//   tags: string[];
+//   timestamp: Date;
+// //   status: "friends" | "follower" | "archived";
+}
