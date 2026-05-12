@@ -8,7 +8,7 @@ import {
   TextInput,
 } from "react-native";
 import { Image } from "expo-image";
-import FriendCard from "../components/friendCard";
+import FriendCard, {PeopleCard} from "../components/friendCard";
 import { router, Redirect } from "expo-router";
 import Icons from "@expo/vector-icons/Feather";
 import { useState, useEffect, useRef } from "react";
@@ -16,6 +16,7 @@ import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";
 import { getUser } from "../lib/user";
 import Menu from "../components/Menu";
+// import { PeopleCard } from "../components/friendCard";
 
 
 
@@ -23,7 +24,8 @@ export default function Friends() {
     const translateY = useRef(new Animated.Value(0)).current;
     const [userProfile, setUserProfile] = useState<any>(null);
     const lastOffset = useRef(0);
-     const [showMenu, setShowMenu] = useState<boolean>(false);
+    const [pressed, setPressed] = useState<string | null>("friends");
+    const [showMenu, setShowMenu] = useState<boolean>(false);
 
     const handleScroll = (event: {
         nativeEvent: { contentOffset: { y: number } };
@@ -51,15 +53,15 @@ export default function Friends() {
         lastOffset.current = currentOffset;
     };
 
-        const toggleMenu = () => {
-    console.log("Show Menu");
-    if (showMenu) {
-      setShowMenu(false);
-    } else {
-      setShowMenu(true);
-    }
-    console.log(showMenu);
-  };
+    const toggleMenu = () => {
+        console.log("Show Menu");
+        if (showMenu) {
+        setShowMenu(false);
+        } else {
+        setShowMenu(true);
+        }
+        console.log(showMenu);
+    };
 
     return(
         <>
@@ -68,11 +70,11 @@ export default function Friends() {
         <View>
             <View style={styles.heading}>
                 <Text style={styles.headingText}>Friends</Text>
-                <View style={styles.nav}>
-                    <Pressable onPress={() => {}} style={styles.btn}>
+                <View style={styles.nav}>?
+                    <Pressable onPress={() => {pressed === "friends" ? null:setPressed("friends") }} style={ pressed === "friends" ? styles.pressed:styles.btn}>
                         <Text>Friends</Text>
                     </Pressable>
-                    <Pressable onPress={() => {}} style={styles.btn}>
+                    <Pressable onPress={() => {pressed === "other's_friend" ? null:setPressed("other's_friend") }} style={pressed === "other's_friend" ? styles.pressed:styles.btn}>
                         <Text>People You May Know</Text>
                     </Pressable>
                 </View>
@@ -102,21 +104,34 @@ export default function Friends() {
             >
                 <View style={styles.mainSection}>
                     <View style={styles.feedContainer}>
-                    {Array.from({ length: 10 }, (_, i) => (
-                        <FriendCard
-                        key={i}
-                        user={{
-                            id: "i",
-                            email: "{user}",
-                            userName: "string",
-                            fname: "string",
-                            lName: "string",
-                        }}
-                        />
+                        {Array.from({ length: 10 }, (_, i) => (
+                            pressed === "friends" ?
+                            <FriendCard
+                                key={i}
+                                user={{
+                                    id: "i",
+                                    email: "{friends}",
+                                    userName: "string",
+                                    fname: "string",
+                                    lName: "string",
+                                }}
+                            />
+                                :
+                            <PeopleCard 
+                                    key={i}
+                                user={{
+                                    id: "i",
+                                    email: "{people}",
+                                    userName: "string",
+                                    fname: "string",
+                                    lName: "string",
+                                }}
+                            />
+                            
                     ))}
+                    
                     </View>
                 </View>
-
             </Animated.ScrollView>
         </View>
         </>
@@ -145,6 +160,7 @@ const styles = StyleSheet.create({
         backgroundColor: "#cbd3ca82",
         alignItems: "center",
         padding: 10,
+        paddingHorizontal: 15,
         margin: 5,
         borderRadius: 15,
     },
@@ -182,6 +198,15 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignSelf: "center",
         marginLeft: 8,
+    },
+    pressed: {
+        backgroundColor: "#c5b8b8",
+        // backgroundColor: "#cbd3ca82",
+        alignItems: "center",
+        padding: 10,
+        paddingHorizontal: 15,
+        margin: 5,
+        borderRadius: 15,
     }
 })
 

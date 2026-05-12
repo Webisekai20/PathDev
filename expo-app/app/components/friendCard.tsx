@@ -5,9 +5,11 @@ import React, { useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import { router } from "expo-router"
 
-export default function FriendCard({ user }: { user: User }) {
-  const [userData, setUserData] = useState<User | null>(null);
+export function PeopleCard({ user }: { user: User }){
+   const [userData, setUserData] = useState<User | null>(null);
   const [pressed, setPressed] = useState<string | null>(null);
+  const [visible, setVisible] = useState(false);
+
   useEffect(() => {
     setUserData(userData);
   }, [user]);
@@ -42,24 +44,75 @@ export default function FriendCard({ user }: { user: User }) {
           onTouchStart={() => {setPressed("like")}}
           onTouchEnd={() => {setPressed(null)}}
           style={[postAction.actionBtn, pressed === "like" ? postAction.press:null]}>
-            {/* <Icons name="like" size={24} color="#fff" /> */}
+            <Text>Add Friend</Text>
+        </Pressable>
+        <Pressable 
+          onTouchStart={() => {setPressed("comment")}}
+          onTouchEnd={() => {setPressed(null)}}    
+          style={[postAction.actionBtn, pressed === "comment" ? postAction.press:null]}>
+
+            <Text>Remove</Text>
+            </Pressable>
+      </View>
+    </View>
+  );
+}
+export default function FriendCard({ user }: { user: User }) {
+  const [userData, setUserData] = useState<User | null>(null);
+  const [pressed, setPressed] = useState<string | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    setUserData(userData);
+  }, [user]);
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <View style={styles.profilePictureContainer}>
+          <Image
+            style={styles.profilePicture}
+            source={require("../../assets/img/image.png")}
+            placeholder={"banner"}
+            contentFit="cover"
+            transition={1000}
+          />
+        </View>
+        <View>
+          {/* <Text style={styles.author}>{user.userName}</Text> */}
+          {/* <Text>- {user.timestamp.toLocaleDateString()}</Text> */}
+        </View>
+        <View>
+          <TouchableOpacity style={{ alignSelf: "flex-end" }}>
+            <Icons name="more-vertical" size={20} color="#000000"/>
+            {/* <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text> */}
+          </TouchableOpacity>
+        </View>
+      </View>
+      <View>
+        {/* <Text style={styles.content}>{user.email}</Text> */}
+      </View>
+      {/* <View style={postAction.nav}>
+        <Pressable 
+          onTouchStart={() => {setPressed("like")}}
+          onTouchEnd={() => {setPressed(null)}}
+          style={[postAction.actionBtn, pressed === "like" ? postAction.press:null]}>
             <Text>Like</Text>
         </Pressable>
         <Pressable 
           onTouchStart={() => {setPressed("comment")}}
           onTouchEnd={() => {setPressed(null)}}    
           style={[postAction.actionBtn, pressed === "comment" ? postAction.press:null]}>
-              {/* <Icons name="like" size={24} color="#fff" /> */}
+
             <Text>Comment</Text></Pressable>
         <Pressable 
           onTouchStart={() => {setPressed("share")}}
           onTouchEnd={() => {setPressed(null)}}
 
           style={[postAction.actionBtn, pressed === "share" ? postAction.press:null]}>
-              {/* <Icons name="like" size={24} color="#fff" /> */}
-            <Text>Share</Text>
-          </Pressable>
-      </View>
+          <Text>Share</Text>
+        </Pressable>
+      </View> */}
     </View>
   );
 }
