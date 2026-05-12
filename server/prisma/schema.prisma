@@ -45,23 +45,31 @@ model Comment {
   post       Post      @relation(fields: [postId], references: [id])
   likes      CommentLike[]
 }
+model Notifications {
+  id         Int      @id @default(autoincrement())
+  content    String
+  link       String
+  createdAt  DateTime  @default(now())
+}
 model Friends {
   id         Int       @id @default(autoincrement())
   userId     String
   user       User      @relation(fields: [userId], references: [id]) 
+  friendId   User      @relation(fields: [friendId], references: [id])
 }
 model Viewers {
   id         Int       @id @default(autoincrement())
   postId     Int
   viewerId   String
   post       Post      @relation(fields: [postId], references: [id])
+  @@unique([postId, viewerId])
 }
 model PostLike {
   id         Int       @id @default(autoincrement())
   isLike     Boolean   @default(true)
   postId     Int
   likerId    String
-  post       Post      @relation(fields: [postId], references: [id])
+  post       Post      @relation(fields: [postId], references: [id]) 
   @@unique([postId, likerId])
 }
 model CommentLike {
@@ -69,6 +77,6 @@ model CommentLike {
   isLike     Boolean   @default(true)
   commentId     Int
   likerId    String
-  comment    Comment   @relation(fields: [commentId], references: [id])
+  comment    Comment   @relation(fields: [commentId], references: [id]) 
   @@unique([commentId, likerId])
 }
