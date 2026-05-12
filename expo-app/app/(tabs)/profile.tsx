@@ -6,14 +6,17 @@ import {
   Text,
   TextInput,
   View,
+  Alert,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@clerk/clerk-expo";
-import { getUser } from "../lib/user";
+import { getUser, PatchUserRequest } from "../lib/user";
 import Header from "../components/Header";
 import { useRef, useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import PostCard from "../components/PostCard";
 import { patchUser } from "../lib/user";
+import { uploadImage } from "../util/storage";
 
 export default function UserProfile() {
   const { userId } = useAuth();
@@ -21,8 +24,6 @@ export default function UserProfile() {
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [draftProfilePicture, setDraftProfilePicture] = useState("");
-  const [draftProfileBanner, setDraftProfileBanner] = useState("");
   const [draftFirstName, setDraftFirstName] = useState("");
   const [draftLastName, setDraftLastName] = useState("");
   const [draftBio, setDraftBio] = useState("");
@@ -87,18 +88,69 @@ export default function UserProfile() {
     console.log(showMenu);
   };
 
-  const handleChange = async () => {
+  const saveProfile = async () => {
+    if (!userId || !userProfile) return;
+
+    const patch: PatchUserRequest = {};
+
+    if (draftFirstName !== userProfile.fName) {
+      patch.fName = draftFirstName;
+    }
+
+    if (draftLastName !== userProfile.lName) {
+      patch.lName = draftLastName;
+    }
+
+    if (Object.keys(patch).length === 0) return;
+
+    let updated = await patchUser(patch, userId);
+    setUserProfile(updated);
+  };
+
+  const updateBanner = async (bannerUri: string) => {
     if (!userId) return;
 
-    await patchUser(
-      {
-        fName: draftFirstName,
-        lName: draftLastName,
-        profileImg: draftProfilePicture,
-        bannerImg: draftProfileBanner,
-      },
-      userId,
-    );
+    const uploaded = await uploadImage({
+      imageUri: bannerUri,
+      bucket: "pancit-canton-sns",
+      path: `user/${userId}/banner-${Date.now()}.jpg`,
+    });
+
+    const bannerUrl = uploaded ?? undefined;
+
+    if (!bannerUrl) return;
+
+    let updated = await patchUser({ bannerImg: bannerUrl }, userId);
+    setUserProfile(updated);
+  };
+
+  const pickBannerImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+    await updateBanner(image.uri);
   };
 
   return (
@@ -125,15 +177,18 @@ export default function UserProfile() {
             <Image
               style={styles.cover}
               source={
-                typeof userProfile?.bannerImg === "string" &&
-                userProfile.bannerImg
+                userProfile?.bannerImg
                   ? { uri: userProfile.bannerImg }
                   : require("../../assets/img/banner.png")
               }
               contentFit="cover"
               transition={250}
             />
-            <Pressable style={styles.coverEditBtn} accessibilityRole="button">
+            <Pressable
+              style={styles.coverEditBtn}
+              accessibilityRole="button"
+              onPress={pickBannerImage}
+            >
               <Icons name="camera" size={16} color="#111827" />
               <Text style={styles.coverEditText}>Edit cover</Text>
             </Pressable>
@@ -212,7 +267,7 @@ export default function UserProfile() {
                           style={[styles.smallBtn, styles.secondaryBtn]}
                           onPress={() => {
                             setIsEditing(false);
-                            handleChange();
+                            saveProfile;
                           }}
                         >
                           <Text
@@ -459,7 +514,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    boxShadow: "inset 0px 5px 5px 5px #000",
   },
   halfInput: {
     flex: 1,

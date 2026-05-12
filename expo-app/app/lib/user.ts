@@ -1,5 +1,24 @@
 const api = process.env.NEXT_PUBLIC_API_URL!;
 
+export type PatchUserRequest = {
+  fName?: string;
+  lName?: string;
+  profileImg?: string;
+  bannerImg?: string;
+};
+
+function cleanObject<T extends Record<string, any>>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([_, value]) => {
+      return (
+        value !== undefined &&
+        value !== null &&
+        !(typeof value === "string" && value.trim() === "")
+      );
+    }),
+  ) as Partial<T>;
+}
+
 export async function getUsers() {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
@@ -60,19 +79,12 @@ export async function postUser(request: {
   }
 }
 
-export async function patchUser(
-  request: {
-    fName: String;
-    lName: String;
-    profileImg: String;
-    bannerImg: String;
-  },
-  id: string,
-) {
+export async function patchUser(request: PatchUserRequest, id: string) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   try {
+    const cleanRequest = cleanObject(request);
     const res = await fetch(
       `https://probable-guacamole-alpha.vercel.app/api/user/${id}`,
       {
@@ -80,7 +92,7 @@ export async function patchUser(
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(request),
+        body: JSON.stringify(cleanRequest),
       },
     );
     if (!res.ok) {

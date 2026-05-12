@@ -21,8 +21,10 @@ model User {
   profileImg    String?
   bannerImg     String?
   posts         Post[]
-  friends       Friends[]
+  sentRequests     Friend[] @relation("SentFriendReq")
+  receivedRequests Friend[] @relation("ReceivedFriendReq")
 }
+
 model Post { 
   id         Int       @id @default(autoincrement()) 
   title      String
@@ -51,11 +53,15 @@ model Notifications {
   link       String
   createdAt  DateTime  @default(now())
 }
-model Friends {
+model Friend {
   id         Int       @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+  status      String   @default("PENDING")
   userId     String
-  user       User      @relation(fields: [userId], references: [id]) 
-  friendId   User      @relation(fields: [friendId], references: [id])
+  user       User      @relation("SentFriendReq", fields: [userId], references: [id]) 
+  receiverId  String
+  receiver    User     @relation("ReceivedFriendReq", fields: [receiverId], references: [id])
+  @@unique([userId, receiverId]) 
 }
 model Viewers {
   id         Int       @id @default(autoincrement())
