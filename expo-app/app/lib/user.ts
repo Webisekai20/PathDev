@@ -93,7 +93,7 @@ export async function patchUser(
 
     return data;
   } catch (err) {
-    console.log("POST USER ERROR:", err);
+    console.log("PATCH USER ERROR:", err);
     throw err;
   }
 }
