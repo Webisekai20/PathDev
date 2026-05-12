@@ -13,6 +13,7 @@ import Header from "../components/Header";
 import { useRef, useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import PostCard from "../components/PostCard";
+import { patchUser } from "../lib/user";
 
 export default function UserProfile() {
   const { userId } = useAuth();
@@ -20,6 +21,8 @@ export default function UserProfile() {
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [draftProfilePicture, setDraftProfilePicture] = useState("");
+  const [draftProfileBanner, setDraftProfileBanner] = useState("");
   const [draftFirstName, setDraftFirstName] = useState("");
   const [draftLastName, setDraftLastName] = useState("");
   const [draftBio, setDraftBio] = useState("");
@@ -41,7 +44,9 @@ export default function UserProfile() {
         setDraftFirstName(user?.fName ?? "");
         setDraftLastName(user?.lName ?? "");
       } catch (e) {
-        setProfileError(e instanceof Error ? e.message : "Failed to load user.");
+        setProfileError(
+          e instanceof Error ? e.message : "Failed to load user.",
+        );
       } finally {
         setLoadingProfile(false);
       }
@@ -82,6 +87,20 @@ export default function UserProfile() {
     console.log(showMenu);
   };
 
+  const handleChange = async () => {
+    if (!userId) return;
+
+    await patchUser(
+      {
+        fName: draftFirstName,
+        lName: draftLastName,
+        profileImg: draftProfilePicture,
+        bannerImg: draftProfileBanner,
+      },
+      userId,
+    );
+  };
+
   return (
     <>
       <Animated.View
@@ -106,7 +125,8 @@ export default function UserProfile() {
             <Image
               style={styles.cover}
               source={
-                typeof userProfile?.bannerImg === "string" && userProfile.bannerImg
+                typeof userProfile?.bannerImg === "string" &&
+                userProfile.bannerImg
                   ? { uri: userProfile.bannerImg }
                   : require("../../assets/img/banner.png")
               }
@@ -143,18 +163,22 @@ export default function UserProfile() {
               <Text style={styles.name}>
                 {(draftFirstName || draftLastName
                   ? `${draftFirstName} ${draftLastName}`.trim()
-                  : userProfile?.userName ?? "Your Name") || "Your Name"}
+                  : (userProfile?.userName ?? "Your Name")) || "Your Name"}
               </Text>
               <Text style={styles.username}>
-                {userProfile?.userName ? `@${userProfile.userName}` : "@username"}
+                {userProfile?.userName
+                  ? `@${userProfile.userName}`
+                  : "@username"}
               </Text>
 
-              <Text style={styles.email}>
-                {userProfile?.email ?? ""}
-              </Text>
+              <Text style={styles.email}>{userProfile?.email ?? ""}</Text>
 
-              {loadingProfile ? <Text style={styles.subtle}>Loading profile…</Text> : null}
-              {profileError ? <Text style={styles.error}>{profileError}</Text> : null}
+              {loadingProfile ? (
+                <Text style={styles.subtle}>Loading profile…</Text>
+              ) : null}
+              {profileError ? (
+                <Text style={styles.error}>{profileError}</Text>
+              ) : null}
 
               {!loadingProfile && !profileError ? (
                 <>
@@ -186,9 +210,14 @@ export default function UserProfile() {
                       <View style={styles.editActions}>
                         <Pressable
                           style={[styles.smallBtn, styles.secondaryBtn]}
-                          onPress={() => setIsEditing(false)}
+                          onPress={() => {
+                            setIsEditing(false);
+                            handleChange();
+                          }}
                         >
-                          <Text style={[styles.smallBtnText, styles.secondaryText]}>
+                          <Text
+                            style={[styles.smallBtnText, styles.secondaryText]}
+                          >
                             Done
                           </Text>
                         </Pressable>
@@ -247,10 +276,7 @@ export default function UserProfile() {
                   subject: "General",
                   author: userProfile?.userName ?? "John Doe",
                   timestamp: new Date(),
-                  content:
-                    i === 0
-                      ? "Welcome"
-                      : "Testing",
+                  content: i === 0 ? "Welcome" : "Testing",
                   tags: ["profile"],
                   status: "published",
                 }}
@@ -433,6 +459,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
+    boxShadow: "inset 0px 5px 5px 5px #000",
   },
   halfInput: {
     flex: 1,
