@@ -25,9 +25,9 @@ export async function PATCH(
   try {
     const body = await req.json();
     console.log("Body received:", body);
-    let { fName, lName, profileImg, bannerImg } = body;
+    let { fName, lName, bio, profileImg, bannerImg } = body;
 
-    if (!fName && !lName && !profileImg && !bannerImg) {
+    if (!fName && !lName && !bio && !profileImg && !bannerImg) {
       console.error("No change to add");
       return NextResponse.json({ error: "No change to add" }, { status: 400 });
     }
@@ -36,7 +36,7 @@ export async function PATCH(
 
     const user = await prisma.user.update({
       where: { id },
-      data: { fName, lName, profileImg, bannerImg },
+      data: { fName, lName, bio, profileImg, bannerImg },
     });
 
     if (!user) {

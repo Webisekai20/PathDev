@@ -12,31 +12,18 @@ import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
-import Menu from "./Menu";
 
 export default function Header() {
   const { isSignedIn, signOut } = useClerk();
   const pathName = usePathname();
   const [visible, setVisible] = useState(false);
-  const [showMenu, setShowMenu] = useState<boolean>(false);
 
   if (!isSignedIn) {
     router.replace("/(auth)");
   }
 
-  const toggleMenu = () => {
-    console.log("Show Menu");
-    if (showMenu) {
-      setShowMenu(false);
-    } else {
-      setShowMenu(true);
-    }
-    console.log(showMenu);
-  };
-
   return (
     <View style={styles.container}>
-      {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
       <View style={styles.headingContainer}>
         <Text style={styles.heading}>PathDev</Text>
         {isSignedIn ? (

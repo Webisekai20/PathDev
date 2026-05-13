@@ -1,7 +1,6 @@
 import { Image } from "expo-image";
-import { useState, useEffect } from "react";
-import { useAuth } from "@clerk/clerk-expo";
-import { getUser } from "../lib/user";
+import { useSelector } from "react-redux";
+
 interface UserAvatarProps {
   width?: number;
   height?: number;
@@ -14,19 +13,7 @@ export default function UserAvatar({
   borderColor = "#fff",
   borderWidth = 0,
 }: UserAvatarProps) {
-  const { userId } = useAuth();
-  const [user, setUser] = useState<any>(null);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (!userId) return;
-
-      const user = await getUser(userId);
-      setUser(user);
-    };
-
-    fetchUser();
-  }, [userId]);
+  const user = useSelector((state: any) => state.user.user);
 
   return (
     <Image

@@ -9,11 +9,12 @@ import {
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
-import Menu from "../components/Menu";
 import { router, Redirect } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import { getUser } from "../lib/user";
+import { useDispatch, useSelector } from "react-redux";
+import { setUser } from "../store/user";
 
 const PostForm = ({ profileImg }: { profileImg?: string }) => {
   return (
@@ -48,22 +49,35 @@ export default function Home() {
   const { userId, isSignedIn, isLoaded } = useAuth({
     treatPendingAsSignedOut: false,
   });
-  const [userProfile, setUserProfile] = useState<any>(null);
-  const [showMenu, setShowMenu] = useState<boolean>(false);
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
 
+  const dispatch = useDispatch();
+
   useEffect(() => {
-    const fetchUser = async () => {
+    const loadUser = async () => {
       if (!userId) return;
 
       const user = await getUser(userId);
-      setUserProfile(user);
+      dispatch(setUser(user));
     };
 
-    fetchUser();
+    if (userId) loadUser();
   }, [userId]);
+
+  const user = useSelector((state: any) => state.user.user);
+
+  // useEffect(() => {
+  //   const fetchUser = async () => {
+  //     if (!userId) return;
+
+  //     const user = await getUser(userId);
+  //     setUserProfile(user);
+  //   };
+
+  //   fetchUser();
+  // }, [userId]);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -90,15 +104,6 @@ export default function Home() {
 
     lastOffset.current = currentOffset;
   };
-  const toggleMenu = () => {
-    console.log("Show Menu");
-    if (showMenu) {
-      setShowMenu(false);
-    } else {
-      setShowMenu(true);
-    }
-    console.log(showMenu);
-  };
 
   if (!isLoaded) {
     return (
@@ -108,12 +113,11 @@ export default function Home() {
     );
   }
   if (!isSignedIn) {
-    return <Redirect href="/sign-in" />;
+    router.replace("/(auth)");
   }
 
   return (
     <>
-      {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
       <View style={styles.container}>
         <Animated.View
           style={{
@@ -136,8 +140,8 @@ export default function Home() {
             <Image
               style={bannerStyles.mainBanner}
               source={
-                userProfile?.bannerImg
-                  ? { uri: userProfile?.bannerImg }
+                user?.bannerImg
+                  ? { uri: user?.bannerImg }
                   : "../../assets/img/banner.png"
               }
               placeholder={"banner"}
@@ -146,7 +150,7 @@ export default function Home() {
             ></Image>
           </View>
           <View style={styles.mainSection}>
-            <PostForm profileImg={userProfile?.profileImg} />
+            <PostForm profileImg={user?.profileImg} />
             <View style={styles.feedContainer}>
               {Array.from({ length: 10 }, (_, i) => (
                 <PostCard

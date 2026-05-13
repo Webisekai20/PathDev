@@ -20,7 +20,6 @@ import Menu from "../components/Menu";
 
 export default function Friends() {
   const translateY = useRef(new Animated.Value(0)).current;
-  const [userProfile, setUserProfile] = useState<any>(null);
   const lastOffset = useRef(0);
   const [pressed, setPressed] = useState<string | null>("friends");
   const [showMenu, setShowMenu] = useState<boolean>(false);
@@ -63,7 +62,6 @@ export default function Friends() {
 
   return (
     <>
-      {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
       <Header />
       <View>
         <View style={styles.heading}>
@@ -125,6 +123,7 @@ export default function Friends() {
                       userName: "string",
                       fname: "string",
                       lName: "string",
+                      bio: "string",
                     }}
                   />
                 ) : (
@@ -136,6 +135,7 @@ export default function Friends() {
                       userName: "people",
                       fname: "string",
                       lName: "string",
+                      bio: "string",
                     }}
                   />
                 ),

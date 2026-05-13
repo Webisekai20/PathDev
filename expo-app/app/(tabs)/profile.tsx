@@ -9,52 +9,27 @@ import {
   Alert,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { useAuth } from "@clerk/clerk-expo";
-import { getUser, PatchUserRequest } from "../lib/user";
+import { PatchUserRequest } from "../lib/user";
 import Header from "../components/Header";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import PostCard from "../components/PostCard";
 import { patchUser } from "../lib/user";
 import { uploadImage } from "../util/storage";
+import { useDispatch, useSelector } from "react-redux";
+import { useAuth } from "@clerk/clerk-expo";
 
-export default function UserProfile() {
+export default function user() {
+  const user = useSelector((state: any) => state.user.user);
+  const dispatch = useDispatch();
   const { userId } = useAuth();
-  const [userProfile, setUserProfile] = useState<any>(null);
-  const [loadingProfile, setLoadingProfile] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [draftFirstName, setDraftFirstName] = useState("");
   const [draftLastName, setDraftLastName] = useState("");
   const [draftBio, setDraftBio] = useState("");
-  const [showMenu, setShowMenu] = useState<boolean>(false);
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (!userId) return;
-      setLoadingProfile(true);
-      setProfileError(null);
-
-      try {
-        const user = await getUser(userId);
-        setUserProfile(user);
-
-        setDraftFirstName(user?.fName ?? "");
-        setDraftLastName(user?.lName ?? "");
-      } catch (e) {
-        setProfileError(
-          e instanceof Error ? e.message : "Failed to load user.",
-        );
-      } finally {
-        setLoadingProfile(false);
-      }
-    };
-
-    fetchUser();
-  }, [userId]);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -82,29 +57,27 @@ export default function UserProfile() {
     lastOffset.current = currentOffset;
   };
 
-  const toggleMenu = () => {
-    console.log("Show Menu");
-    setShowMenu(true);
-    console.log(showMenu);
-  };
-
   const saveProfile = async () => {
-    if (!userId || !userProfile) return;
+    console.log("am I even called?");
+    if (!userId || !user) return;
 
     const patch: PatchUserRequest = {};
 
-    if (draftFirstName !== userProfile.fName) {
+    if (draftFirstName !== user.fName) {
       patch.fName = draftFirstName;
     }
 
-    if (draftLastName !== userProfile.lName) {
+    if (draftLastName !== user.lName) {
       patch.lName = draftLastName;
+    }
+
+    if (draftBio !== user.lName) {
+      patch.bio = draftBio;
     }
 
     if (Object.keys(patch).length === 0) return;
 
-    let updated = await patchUser(patch, userId);
-    setUserProfile(updated);
+    await patchUser(patch, userId, dispatch);
   };
 
   const updateBanner = async (bannerUri: string) => {
@@ -120,8 +93,7 @@ export default function UserProfile() {
 
     if (!bannerUrl) return;
 
-    let updated = await patchUser({ bannerImg: bannerUrl }, userId);
-    setUserProfile(updated);
+    await patchUser({ bannerImg: bannerUrl }, userId, dispatch);
   };
 
   const updateProfilePicture = async (profilePictureUri: string) => {
@@ -137,8 +109,7 @@ export default function UserProfile() {
 
     if (!profilePictureUrl) return;
 
-    let updated = await patchUser({ profileImg: profilePictureUrl }, userId);
-    setUserProfile(updated);
+    await patchUser({ profileImg: profilePictureUrl }, userId, dispatch);
   };
 
   const pickBannerImage = async () => {
@@ -190,7 +161,7 @@ export default function UserProfile() {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images", "videos"],
       allowsEditing: true,
-      aspect: [4, 3],
+      aspect: [1, 1],
       quality: 1,
     });
 
@@ -214,7 +185,7 @@ export default function UserProfile() {
         <Header />
       </Animated.View>
       <Animated.ScrollView
-        style={{ paddingTop: 64 }}
+        style={{ paddingTop: 128 }}
         onScroll={handleScroll}
         scrollEventThrottle={200}
       >
@@ -223,8 +194,8 @@ export default function UserProfile() {
             <Image
               style={styles.cover}
               source={
-                userProfile?.bannerImg
-                  ? { uri: userProfile.bannerImg }
+                user?.bannerImg
+                  ? { uri: user.bannerImg }
                   : require("../../assets/img/banner.png")
               }
               contentFit="cover"
@@ -246,8 +217,8 @@ export default function UserProfile() {
                 <Image
                   style={styles.avatar}
                   source={
-                    userProfile?.profileImg
-                      ? { uri: userProfile.profileImg }
+                    user?.profileImg
+                      ? { uri: user.profileImg }
                       : require("../../assets/img/image.png")
                   }
                   contentFit="cover"
@@ -258,80 +229,66 @@ export default function UserProfile() {
                 <Icons name="camera" size={16} color="#111827" />
               </Pressable>
             </View>
-
             <View style={styles.nameBlock}>
               <Text style={styles.name}>
-                {(draftFirstName || draftLastName
-                  ? `${draftFirstName} ${draftLastName}`.trim()
-                  : (userProfile?.userName ?? "Your Name")) || "Your Name"}
+                {(user.fName || user.lName
+                  ? `${user.fName} ${user.lName}`.trim()
+                  : (user?.userName ?? "Your Name")) || "Your Name"}
               </Text>
               <Text style={styles.username}>
-                {userProfile?.userName
-                  ? `@${userProfile.userName}`
-                  : "@username"}
+                {user?.userName ? `@${user.userName}` : "@username"}
               </Text>
-
               <Text style={styles.email}>
-                {userProfile?.email.toLowerCase() ?? ""}
+                {user?.email.toLowerCase() ?? ""}
               </Text>
-
-              {loadingProfile ? (
-                <Text style={styles.subtle}>Loading profile…</Text>
-              ) : null}
-              {profileError ? (
-                <Text style={styles.error}>{profileError}</Text>
-              ) : null}
-
-              {!loadingProfile && !profileError ? (
-                <>
-                  {isEditing ? (
-                    <View style={styles.editBlock}>
-                      <TextInput
-                        value={draftBio}
-                        onChangeText={setDraftBio}
-                        placeholder="Add a bio (e.g. Student · Mobile Development)"
-                        placeholderTextColor="#9ca3af"
-                        style={styles.input}
-                      />
-                      <View style={styles.nameInputsRow}>
-                        <TextInput
-                          value={draftFirstName}
-                          onChangeText={setDraftFirstName}
-                          placeholder="First name"
-                          placeholderTextColor="#9ca3af"
-                          style={[styles.input, styles.halfInput]}
-                        />
-                        <TextInput
-                          value={draftLastName}
-                          onChangeText={setDraftLastName}
-                          placeholder="Last name"
-                          placeholderTextColor="#9ca3af"
-                          style={[styles.input, styles.halfInput]}
-                        />
-                      </View>
-                      <View style={styles.editActions}>
-                        <Pressable
-                          style={[styles.smallBtn, styles.secondaryBtn]}
-                          onPress={() => {
-                            setIsEditing(false);
-                            saveProfile;
-                          }}
-                        >
-                          <Text
-                            style={[styles.smallBtnText, styles.secondaryText]}
-                          >
-                            Done
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
-                  ) : draftBio ? (
-                    <Text style={styles.bio}>{draftBio}</Text>
-                  ) : null}
-                </>
+              <View style={styles.bioBlock}>
+                <Text style={styles.bio}>
+                  {user.bio ? user.bio : "Im just me."}
+                </Text>
+              </View>
+              {isEditing ? (
+                <View style={styles.editBlock}>
+                  <TextInput
+                    value={draftBio}
+                    onChangeText={setDraftBio}
+                    placeholder="Add a bio (e.g. Student · Mobile Development)"
+                    placeholderTextColor="#9ca3af"
+                    style={styles.input}
+                  />
+                  <View style={styles.nameInputsRow}>
+                    <TextInput
+                      value={draftFirstName}
+                      onChangeText={setDraftFirstName}
+                      placeholder="First name"
+                      placeholderTextColor="#9ca3af"
+                      style={[styles.input, styles.halfInput]}
+                    />
+                    <TextInput
+                      value={draftLastName}
+                      onChangeText={setDraftLastName}
+                      placeholder="Last name"
+                      placeholderTextColor="#9ca3af"
+                      style={[styles.input, styles.halfInput]}
+                    />
+                  </View>
+                  <View style={styles.editActions}>
+                    <Pressable
+                      style={[styles.smallBtn, styles.secondaryBtn]}
+                      onPress={() => {
+                        setIsEditing(false);
+                        saveProfile();
+                      }}
+                    >
+                      <Text style={[styles.smallBtnText, styles.secondaryText]}>
+                        Done
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : draftBio ? (
+                <Text style={styles.bio}>{draftBio}</Text>
               ) : null}
             </View>
-
             <View style={styles.actionRow}>
               <Pressable
                 style={[styles.actionBtn, styles.primaryBtn]}
@@ -376,7 +333,7 @@ export default function UserProfile() {
                   userId: userId ?? "0",
                   title: "Profile post",
                   subject: "General",
-                  author: userProfile?.userName ?? "John Doe",
+                  author: user?.userName ?? "John Doe",
                   timestamp: new Date(),
                   content: i === 0 ? "Welcome" : "Testing",
                   tags: ["profile"],
@@ -468,16 +425,20 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#111827",
   },
+  bioBlock: {
+    marginTop: 8,
+    gap: 4,
+  },
+  bio: {
+    color: "#111827",
+    fontWeight: "600",
+  },
   username: {
     color: "#6b7280",
     fontWeight: "600",
   },
   email: {
     color: "#6b7280",
-    fontWeight: "600",
-  },
-  bio: {
-    color: "#111827",
     fontWeight: "600",
   },
   subtle: {

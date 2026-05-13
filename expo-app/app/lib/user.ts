@@ -1,8 +1,11 @@
+import { setUser } from "../store/user";
+
 const api = process.env.NEXT_PUBLIC_API_URL!;
 
 export type PatchUserRequest = {
   fName?: string;
   lName?: string;
+  bio?: string;
   profileImg?: string;
   bannerImg?: string;
 };
@@ -79,11 +82,16 @@ export async function postUser(request: {
   }
 }
 
-export async function patchUser(request: PatchUserRequest, id: string) {
+export async function patchUser(
+  request: PatchUserRequest,
+  id: string,
+  dispatch: any,
+) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   try {
+    console.log("PATCH PAYLOAD:", request);
     const cleanRequest = cleanObject(request);
     const res = await fetch(
       `https://probable-guacamole-alpha.vercel.app/api/user/${id}`,
@@ -102,6 +110,7 @@ export async function patchUser(request: PatchUserRequest, id: string) {
       throw new Error("Failed to fetch user");
     }
     const data = await res.json();
+    dispatch(setUser(data));
 
     return data;
   } catch (err) {
