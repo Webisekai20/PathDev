@@ -24,7 +24,7 @@ export default function Search() {
     const lastOffset = useRef(0);
     
      const [showMenu, setShowMenu] = useState<boolean>(false);
-         const toggleMenu = () => {
+    const toggleMenu = () => {
     console.log("Show Menu");
     if (showMenu) {
       setShowMenu(false);
@@ -67,40 +67,14 @@ export default function Search() {
          <Header toggleMenu={toggleMenu} />
         <View>
             <View style={styles.heading}>
-                {/* <Text style={styles.headingText}>Friends</Text>
-                <View style={styles.nav}>
-                    <Pressable onPress={() => {}} style={styles.btn}>
-                        <Text>Friends</Text>
-                    </Pressable>
-                    <Pressable onPress={() => {}} style={styles.btn}>
-                        <Text>People You May Know</Text>
-                    </Pressable>
-                </View> */}
                 <TextInput placeholder="Search..." style={styles.textinput}></TextInput>
             </View>
             
             
             <Animated.ScrollView
-                //  style={{ paddingTop: 64 }}
                 onScroll={handleScroll}
                 scrollEventThrottle={200}
             >
-                {/* <View style={styles.mainSection}>
-                    <View style={styles.feedContainer}>
-                    {Array.from({ length: 10 }, (_, i) => (
-                        <FriendCard
-                        key={i}
-                        user={{
-                            id: "i",
-                            email: "{user}",
-                            userName: "string",
-                            fname: "string",
-                            lName: "string",
-                        }}
-                        />
-                    ))}
-                    </View>
-                </View> */}
 
             </Animated.ScrollView>
         </View>

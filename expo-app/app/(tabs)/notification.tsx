@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import FriendCard from "../components/friendCard";
-import { router, Redirect } from "expo-router";
+// import { router, Redirect } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import Header from "../components/Header";

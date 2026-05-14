@@ -1,4 +1,13 @@
-import { View, TextInput, Button, Text, TouchableOpacity } from "react-native";
+import { 
+  View,
+  TextInput, 
+  Button, 
+  Pressable,
+  Text, 
+  TouchableOpacity, 
+  StyleSheet ,
+} from "react-native";
+import Icons from "@expo/vector-icons/Feather";
 import { useSignIn, useAuth } from "@clerk/clerk-expo";
 import { useEffect, useState } from "react";
 import { Redirect, useRouter } from "expo-router";
@@ -85,30 +94,123 @@ export default function SignInScreen() {
   }
 
   return (
-    <View
-      style={{
-        flex: 1,
-        gap: 24,
-        padding: 32,
-        justifyContent: "center",
-      }}
-    >
+    <View style={styles.background}>
+      <Text style={styles.title}>Log In</Text>
       <View>
-        <TextInput placeholder="Email" onChangeText={setEmail} />
-        <TextInput
-          placeholder="Password"
-          secureTextEntry
-          onChangeText={setPassword}
-        />
-        {error ? <Text>{error}</Text> : null}
-        <Button title="Sign In" onPress={onSignIn} />
+        <View style={styles.inputBox}>
+          <Icons name="user" size={20} color="#fff" style={styles.icon} />
+          <TextInput 
+          placeholder="Email" 
+          placeholderTextColor="white"
+          onChangeText={setEmail} 
+          style={styles.input}
+          />
+        </View>
+        <View style={styles.inputBox}>
+          <Icons name="lock" size={20} color="#fff" style={styles.icon}/>
+          <TextInput
+            placeholder="Password"
+            placeholderTextColor="white"
+            secureTextEntry
+            onChangeText={setPassword}
+            style={styles.input}
+          />
+        </View>
+        <View style={styles.flexError}>
+          <Pressable> 
+            <Text style={styles.error}>Forgot Password?</Text>
+          </Pressable>
+        </View>
+        <Pressable onPress={onSignIn}>
+          <Text style={styles.logIn}>Log In</Text>
+        </Pressable>
+    
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+
       </View>
-      <View style={{ display: "flex", flexDirection: "row", gap: 4 }}>
-        <Text>No account?</Text>
-        <TouchableOpacity onPress={() => router.push("/sign-up")}>
-          <Text>Sign Up</Text>
+
+      <View 
+        style={styles.signUp}>
+        <Text style={styles.white}>Don't have an account?</Text>
+        <TouchableOpacity 
+        onPress={() => router.push("/sign-up")
+        }>
+          <Text style={[ {fontWeight: "bold", color: "#e74545de",}]}>Sign Up</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 }
+
+
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    gap: 24,
+    padding: 32,
+    // justifyContent: "center", 
+    backgroundColor: "#10082ce0",
+  },
+  title: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 40,
+    marginTop: 100,
+    marginBottom: 1,
+  },
+  inputBox: {
+    borderWidth: 2,
+    borderColor: "#e74545de",
+    borderRadius: 30,
+    marginVertical: 15,
+    display: "flex",
+    flexDirection: "row",
+    width: 330,
+  },
+  icon: {
+    alignSelf: "center",
+    paddingLeft: 15,
+    paddingRight: 3,
+    // backgroundColor: "#10082ce0",
+  },
+  input: {
+    color: "#ffffffb2",
+    height: 50,
+    width: 280,
+    fontSize: 20,
+    // backgroundColor: "#10082ce0",
+    
+  },
+  logIn: {
+    backgroundColor: "#e74545de",
+    color: "#fff",
+    alignSelf: "center",
+    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 140, 
+    fontWeight: "bold",
+    fontSize: 15,
+    borderRadius: 20,
+  },
+  signUp: {
+    display: "flex", 
+    flexDirection: "row", 
+    alignSelf: "center",
+    gap: 40,
+    marginTop: 270,
+  },
+  white: {
+    color: "#fff",
+  },
+  error: {
+    color: "#fff",
+    paddingBottom: 15,
+    
+  },
+  flexError: {
+    display: "flex",
+    flexDirection: "row",
+    gap: 45,
+    alignSelf: "flex-end",
+  }
+})

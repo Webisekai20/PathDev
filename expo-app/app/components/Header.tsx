@@ -7,7 +7,7 @@ import {
   Button,
   Modal,
 } from "react-native";
-import { router, usePathname } from "expo-router";
+import { router, usePathname, Redirect } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
@@ -19,7 +19,8 @@ export default function Header() {
   const [visible, setVisible] = useState(false);
 
   if (!isSignedIn) {
-    router.replace("/(auth)");
+    router.replace("/sign-in");
+    // return <Redirect href="/sign-in" />;
   }
 
   return (
@@ -69,14 +70,15 @@ export default function Header() {
                       <Text style={pop_up.linkButtonText}>Settings</Text>
                     </Pressable>
 
-                    <Pressable
-                      style={pop_up.linkButton}
-                      onPress={() => signOut()}
-                    >
-                      <Icons name="log-out" size={24} color="#fff" />
-                      <Text style={pop_up.linkButtonText}>Sign Out</Text>
-                    </Pressable>
-                  </View>
+                      <Pressable
+                        style={pop_up.linkButton}
+                        // onPress={() => signOut()}
+                        onPress={props.toggleMenu}
+                      >
+                        <Icons name="log-out" size={24} color="#fff"/>
+                        <Text style={pop_up.linkButtonText}>Sign Out</Text>
+                      </Pressable>
+                    </View>
 
                   <Text style={pop_up.groupTitle}> Groups</Text>
                   <View style={pop_up.group}>
@@ -102,14 +104,6 @@ export default function Header() {
             />
           </View>
         )}
-        {/* <View style={styles.userSignOut}>
-          <Pressable
-            style={[styles.linkButton]}
-            onPress={props.toggleMenu}
-          >
-            <Icons name="menu" size={24} color="white" />
-          </Pressable>
-        </View> */}
       </View>
       <View style={styles.nav}>
         <Pressable
@@ -171,7 +165,7 @@ export default function Header() {
 const styles = StyleSheet.create({
   container: {
     position: "absolute",
-    backgroundColor: "#284387",
+    backgroundColor: "#302175",
     top: 0,
     left: 0,
     right: 0,

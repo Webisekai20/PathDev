@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   Pressable,
   Animated,
   TextInput,
@@ -12,17 +11,20 @@ import FriendCard, { PeopleCard } from "../components/friendCard";
 import { router, Redirect } from "expo-router";
 import Icons from "@expo/vector-icons/Feather";
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@clerk/clerk-expo";
+import { useClerk } from "@clerk/clerk-expo";
 import Header from "../components/Header";
 import { getUser } from "../lib/user";
 import Menu from "../components/Menu";
-// import { PeopleCard } from "../components/friendCard";
+
 
 export default function Friends() {
+    const { isSignedIn } = useClerk();
+    const [userProfile, setUserProfile] = useState<any>(null);
+    const lastOffset = useRef(0);
+    const [pressed, setPressed] = useState<string| null>("friends");
+    const [showMenu, setShowMenu] = useState<boolean>(false);
   const translateY = useRef(new Animated.Value(0)).current;
-  const lastOffset = useRef(0);
-  const [pressed, setPressed] = useState<string | null>("friends");
-  const [showMenu, setShowMenu] = useState<boolean>(false);
+
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };

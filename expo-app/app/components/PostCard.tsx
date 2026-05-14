@@ -56,7 +56,7 @@ export default function PostCard({ post }: { post: Post }) {
           onTouchEnd={() => {setPressed(null)}}
 
           style={[postAction.actionBtn, pressed === "share" ? postAction.press:null]}>
-              {/* <Icons name="like" size={24} color="#fff" /> */}
+              <Icons name="share" size={24} color="#fff" />
             <Text>Share</Text>
           </Pressable>
       </View>
