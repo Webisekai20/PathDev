@@ -30,6 +30,8 @@ export default function CreatePost() {
         status: "published",
         authorId: user.id,
       });
+
+      router.back();
     } catch (err: any) {
       console.log(err);
     }

@@ -1,10 +1,10 @@
-import { 
-  View, 
-  TextInput, 
-  Button, 
-  Text, 
-  Pressable, 
-  StyleSheet, 
+import {
+  View,
+  TextInput,
+  Button,
+  Text,
+  Pressable,
+  StyleSheet,
 } from "react-native";
 import Icons from "@expo/vector-icons/Feather";
 import { useSignUp } from "@clerk/clerk-expo";
@@ -21,7 +21,6 @@ export default function SignUpScreen() {
   const setActive = signUpCtx?.setActive;
   const isLoaded = signUpCtx?.isLoaded;
   const [isChecked, setChecked] = useState(false);
-
 
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
@@ -102,64 +101,64 @@ export default function SignUpScreen() {
     <View style={styles.background}>
       {!pendingVerification ? (
         <>
-            <Text style={styles.title}>Sign Up</Text>
-            <View>
-              <View style={styles.inputBox}>
-                <Icons name="user" size={20} color="#fff" style={styles.icon} />
-                <TextInput 
-                  placeholder="Username"
-                  placeholderTextColor="white" 
-                  onChangeText={setUserName} 
-                  style={styles.input}
-                  />  
-              </View>
-              <View style={styles.inputBox}>
-                <Icons name="mail" size={20} color="#fff" style={styles.icon}/>
-                <TextInput 
-                  placeholder="Email"
-                  placeholderTextColor="white"
-                  onChangeText={setEmail}
-                  style={styles.input}
-                  />  
-              </View>
-              <View style={styles.inputBox}>
-                <Icons name="lock" size={20} color="#fff" style={styles.icon}/>
-                <TextInput
-                  placeholder="Password"
-                  placeholderTextColor="white"
-                  secureTextEntry
-                  onChangeText={setPassword}
-                  style={styles.input}
-                />  
-              </View>
-              {error ? <Text style={styles.error}>{error}</Text> : null}
-              <View style={styles.flexError}>
-                 <Checkbox
-                  value={isChecked}
-                  onValueChange={setChecked}
-                  color={isChecked ? "#e74545de" : undefined}
-                />
-                <Pressable style={styles.flex}>
-                  <Text style={styles.white}> I Agree with</Text>
-                  <Text style={{color: "#e74545de"}}>privacy</Text>
-                  <Text style={styles.white}>and</Text>
-                  <Text style={{color: "#e74545de"}}>policy</Text>  
-                </Pressable>
-              </View>
-              
-              
-              
-               <Pressable onPress={onSignUp}>
-                        <Text style={styles.signUp}>Sign Up</Text>
-                      </Pressable>
-              {/* <Button title="Sign Up" onPress={onSignUp} /> */}
+          <Text style={styles.title}>Sign Up</Text>
+          <View>
+            <View style={styles.inputBox}>
+              <Icons name="user" size={20} color="#fff" style={styles.icon} />
+              <TextInput
+                placeholder="Username"
+                placeholderTextColor="white"
+                onChangeText={setUserName}
+                style={styles.input}
+              />
             </View>
-            <View style={styles.logIn}>
-              <Text style={styles.white}>Already have an account?</Text>
-              <Pressable onPress={() => router.push("/sign-in")}>
-                <Text style={[ {fontWeight: "bold", color: "#e74545de",}]}>Log In</Text>
+            <View style={styles.inputBox}>
+              <Icons name="mail" size={20} color="#fff" style={styles.icon} />
+              <TextInput
+                placeholder="Email"
+                placeholderTextColor="white"
+                onChangeText={setEmail}
+                style={styles.input}
+              />
+            </View>
+            <View style={styles.inputBox}>
+              <Icons name="lock" size={20} color="#fff" style={styles.icon} />
+              <TextInput
+                placeholder="Password"
+                placeholderTextColor="white"
+                secureTextEntry
+                onChangeText={setPassword}
+                style={styles.input}
+              />
+            </View>
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+            <View style={styles.flexError}>
+              <Checkbox
+                value={isChecked}
+                onValueChange={setChecked}
+                color={isChecked ? "#e74545de" : undefined}
+              />
+              <Pressable style={styles.flex}>
+                <Text style={styles.white}> I Agree with</Text>
+                <Text style={{ color: "#e74545de" }}>privacy</Text>
+                <Text style={styles.white}>and</Text>
+                <Text style={{ color: "#e74545de" }}>policy</Text>
               </Pressable>
             </View>
+
+            <Pressable onPress={onSignUp}>
+              <Text style={styles.signUp}>Sign Up</Text>
+            </Pressable>
+            {/* <Button title="Sign Up" onPress={onSignUp} /> */}
+          </View>
+          <View style={styles.logIn}>
+            <Text style={styles.white}>Already have an account?</Text>
+            <Pressable onPress={() => router.push("/sign-in")}>
+              <Text style={[{ fontWeight: "bold", color: "#e74545de" }]}>
+                Log In
+              </Text>
+            </Pressable>
+          </View>
         </>
       ) : (
         <View>
@@ -177,13 +176,12 @@ export default function SignUpScreen() {
   );
 }
 
-
 const styles = StyleSheet.create({
   background: {
     flex: 1,
     gap: 24,
     padding: 32,
-    // justifyContent: "center", 
+    // justifyContent: "center",
     backgroundColor: "#10082ce0",
   },
   title: {
@@ -214,7 +212,6 @@ const styles = StyleSheet.create({
     width: 280,
     fontSize: 20,
     // backgroundColor: "#10082ce0",
-    
   },
   signUp: {
     backgroundColor: "#e74545de",
@@ -222,15 +219,15 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: 20,
     paddingVertical: 10,
-    paddingHorizontal: 130, 
+    paddingHorizontal: 130,
     fontWeight: "bold",
     fontSize: 15,
     borderRadius: 20,
   },
   logIn: {
     flex: 1,
-    display: "flex", 
-    flexDirection: "row", 
+    display: "flex",
+    flexDirection: "row",
     alignSelf: "center",
     gap: 40,
     marginTop: 180,
@@ -241,7 +238,6 @@ const styles = StyleSheet.create({
   error: {
     color: "#fff",
     // padding: 200,
-    
   },
   flexError: {
     display: "flex",
@@ -256,5 +252,5 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     gap: 5,
-  }
-})
+  },
+});

@@ -57,7 +57,16 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
-  const posts = await prisma.post.findMany();
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const authorId = searchParams.get("authorId");
+
+  const posts = await prisma.post.findMany({
+    where: authorId ? { authorId } : undefined,
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
   return NextResponse.json(posts);
 }

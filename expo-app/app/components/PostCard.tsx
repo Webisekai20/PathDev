@@ -1,16 +1,28 @@
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from "react-native";
 import { Image } from "expo-image";
 import Post from "../types/post";
 import React, { useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
-import { router } from "expo-router"
+import { router } from "expo-router";
+import { getUser } from "../lib/user";
 
 export default function PostCard({ post }: { post: Post }) {
-  const [postData, setPostData] = useState<Post | null>(null);
   const [pressed, setPressed] = useState<string | null>(null);
+  const [author, setAuthor] = useState<any>();
   useEffect(() => {
-    setPostData(postData);
-  }, [post]);
+    const fetchAuthor = async () => {
+      const author = await getUser(post.authorId);
+      setAuthor(author);
+    };
+
+    fetchAuthor();
+  }, [author]);
 
   return (
     <View style={styles.card}>
@@ -18,15 +30,26 @@ export default function PostCard({ post }: { post: Post }) {
         <View style={styles.profilePictureContainer}>
           <Image
             style={styles.profilePicture}
-            source={require("../../assets/img/image.png")}
+            source={
+              author?.profileImg
+                ? { uri: author?.profileImg }
+                : require("../../assets/img/user-default.jpg")
+            }
             placeholder={"banner"}
             contentFit="cover"
             transition={1000}
           />
         </View>
         <View>
-          <Text style={styles.author}>{post.author}</Text>
-          <Text>- {post.timestamp.toLocaleDateString()}</Text>
+          <Text style={styles.author}>
+            {author?.userName ? author?.userName : "Loading..."}
+          </Text>
+          <Text>
+            -{" "}
+            {post?.createdAt
+              ? new Date(post.createdAt).toLocaleDateString()
+              : ""}
+          </Text>
         </View>
         <View>
           <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
@@ -38,27 +61,51 @@ export default function PostCard({ post }: { post: Post }) {
         <Text style={styles.content}>{post.content}</Text>
       </View>
       <View style={postAction.nav}>
-        <Pressable 
-          onTouchStart={() => {setPressed("like")}}
-          onTouchEnd={() => {setPressed(null)}}
-          style={[postAction.actionBtn, pressed === "like" ? postAction.press:null]}>
-            {/* <Icons name="like" size={24} color="#fff" /> */}
-            <Text>Like</Text>
+        <Pressable
+          onTouchStart={() => {
+            setPressed("like");
+          }}
+          onTouchEnd={() => {
+            setPressed(null);
+          }}
+          style={[
+            postAction.actionBtn,
+            pressed === "like" ? postAction.press : null,
+          ]}
+        >
+          {/* <Icons name="like" size={24} color="#fff" /> */}
+          <Text>Like</Text>
         </Pressable>
-        <Pressable 
-          onTouchStart={() => {setPressed("comment")}}
-          onTouchEnd={() => {setPressed(null)}}    
-          style={[postAction.actionBtn, pressed === "comment" ? postAction.press:null]}>
-              {/* <Icons name="like" size={24} color="#fff" /> */}
-            <Text>Comment</Text></Pressable>
-        <Pressable 
-          onTouchStart={() => {setPressed("share")}}
-          onTouchEnd={() => {setPressed(null)}}
-
-          style={[postAction.actionBtn, pressed === "share" ? postAction.press:null]}>
-              <Icons name="share" size={24} color="#fff" />
-            <Text>Share</Text>
-          </Pressable>
+        <Pressable
+          onTouchStart={() => {
+            setPressed("comment");
+          }}
+          onTouchEnd={() => {
+            setPressed(null);
+          }}
+          style={[
+            postAction.actionBtn,
+            pressed === "comment" ? postAction.press : null,
+          ]}
+        >
+          {/* <Icons name="like" size={24} color="#fff" /> */}
+          <Text>Comment</Text>
+        </Pressable>
+        <Pressable
+          onTouchStart={() => {
+            setPressed("share");
+          }}
+          onTouchEnd={() => {
+            setPressed(null);
+          }}
+          style={[
+            postAction.actionBtn,
+            pressed === "share" ? postAction.press : null,
+          ]}
+        >
+          <Icons name="share" size={24} color="#fff" />
+          <Text>Share</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -93,7 +140,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 50,
   },
-
 });
 
 const postAction = StyleSheet.create({
@@ -111,6 +157,5 @@ const postAction = StyleSheet.create({
   },
   press: {
     backgroundColor: "#e2e2e2",
-  }
-
-})
+  },
+});

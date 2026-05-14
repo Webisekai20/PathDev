@@ -1,11 +1,11 @@
 export default interface Post {
   id: number;
   userId: string;
-  author: string;
+  authorId: string;
   title: string;
   subject: string;
   content: string;
   tags: string[];
-  timestamp: Date;
+  createdAt: Date;
   status: "published" | "draft" | "archived";
 }

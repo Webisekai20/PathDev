@@ -20,7 +20,6 @@ export default function Header() {
 
   if (!isSignedIn) {
     router.replace("/sign-in");
-    // return <Redirect href="/sign-in" />;
   }
 
   return (
@@ -70,15 +69,14 @@ export default function Header() {
                       <Text style={pop_up.linkButtonText}>Settings</Text>
                     </Pressable>
 
-                      <Pressable
-                        style={pop_up.linkButton}
-                        // onPress={() => signOut()}
-                        onPress={props.toggleMenu}
-                      >
-                        <Icons name="log-out" size={24} color="#fff"/>
-                        <Text style={pop_up.linkButtonText}>Sign Out</Text>
-                      </Pressable>
-                    </View>
+                    <Pressable
+                      style={pop_up.linkButton}
+                      onPress={() => signOut()}
+                    >
+                      <Icons name="log-out" size={24} color="#fff" />
+                      <Text style={pop_up.linkButtonText}>Sign Out</Text>
+                    </Pressable>
+                  </View>
 
                   <Text style={pop_up.groupTitle}> Groups</Text>
                   <View style={pop_up.group}>

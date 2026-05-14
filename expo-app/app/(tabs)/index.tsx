@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Pressable,
   Animated,
+  FlatList,
 } from "react-native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
@@ -12,9 +13,10 @@ import PostCard from "../components/PostCard";
 import { router, Redirect } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
-import { getUser } from "../lib/user";
+import { getUser, getUsers } from "../lib/user";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../store/user";
+import { getPosts } from "../lib/post";
 
 const PostForm = ({ profileImg }: { profileImg?: string }) => {
   return (
@@ -49,6 +51,7 @@ export default function Home() {
   const { userId, isSignedIn, isLoaded } = useAuth({
     treatPendingAsSignedOut: false,
   });
+  const [feed, setFeed] = useState<Array<any>>();
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
@@ -68,16 +71,14 @@ export default function Home() {
 
   const user = useSelector((state: any) => state.user.user);
 
-  // useEffect(() => {
-  //   const fetchUser = async () => {
-  //     if (!userId) return;
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const userFeed = await getPosts();
+      setFeed(userFeed);
+    };
 
-  //     const user = await getUser(userId);
-  //     setUserProfile(user);
-  //   };
-
-  //   fetchUser();
-  // }, [userId]);
+    fetchPosts();
+  }, []);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -131,47 +132,31 @@ export default function Home() {
         >
           <Header />
         </Animated.View>
-        <Animated.ScrollView
-          style={{ paddingTop: 64 }}
+        <Animated.FlatList
           onScroll={handleScroll}
           scrollEventThrottle={200}
-        >
-          <View style={bannerStyles.mainBannerContainer}>
-            <Image
-              style={bannerStyles.mainBanner}
-              source={
-                user?.bannerImg
-                  ? { uri: user?.bannerImg }
-                  : "../../assets/img/banner.png"
-              }
-              placeholder={"banner"}
-              contentFit="cover"
-              transition={1000}
-            ></Image>
-          </View>
-          <View style={styles.mainSection}>
-            <PostForm profileImg={user?.profileImg} />
-            <View style={styles.feedContainer}>
-              {Array.from({ length: 10 }, (_, i) => (
-                <PostCard
-                  key={i}
-                  post={{
-                    id: 1,
-                    userId: "1",
-                    title: "Hello World",
-                    subject: "General",
-                    author: "John Doe",
-                    timestamp: new Date(),
-                    content:
-                      "Fsdadskk ajwadsaj gawasda aodaojjajsjg adad ariaaadass dads",
-                    tags: ["general"],
-                    status: "published",
-                  }}
-                />
-              ))}
-            </View>
-          </View>
-        </Animated.ScrollView>
+          data={feed}
+          renderItem={({ item }) => <PostCard post={item} />}
+          keyExtractor={(item) => item.id.toString()}
+          ListHeaderComponent={
+            <>
+              <View style={bannerStyles.mainBannerContainer}>
+                <Image
+                  style={bannerStyles.mainBanner}
+                  source={
+                    user?.bannerImg
+                      ? { uri: user?.bannerImg }
+                      : "../../assets/img/banner.png"
+                  }
+                  placeholder={"banner"}
+                  contentFit="cover"
+                  transition={1000}
+                ></Image>
+              </View>
+              <PostForm profileImg={user?.profileImg} />
+            </>
+          }
+        />
       </View>
     </>
   );
@@ -181,23 +166,6 @@ const styles = StyleSheet.create({
   container: {
     overflow: "scroll",
     backgroundColor: "#fff",
-  },
-  mainSection: {
-    flex: 1,
-    backgroundColor: "#ebebeb",
-    borderTopWidth: 24,
-    borderColor: "#4a7ad9",
-  },
-  page: {
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  feedContainer: {
-    flex: 1,
-    backgroundColor: "#ebebeb",
-    flexDirection: "column",
-    paddingVertical: 14,
-    gap: 12,
   },
   focused: {
     backgroundColor: "#0000001a",

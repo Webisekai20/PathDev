@@ -11,13 +11,15 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import { PatchUserRequest } from "../lib/user";
 import Header from "../components/Header";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import PostCard from "../components/PostCard";
 import { patchUser } from "../lib/user";
 import { uploadImage } from "../util/storage";
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "@clerk/clerk-expo";
+import { router } from "expo-router";
+import { getPostByAuthor } from "../lib/post";
 
 export default function user() {
   const user = useSelector((state: any) => state.user.user);
@@ -27,9 +29,19 @@ export default function user() {
   const [draftFirstName, setDraftFirstName] = useState("");
   const [draftLastName, setDraftLastName] = useState("");
   const [draftBio, setDraftBio] = useState("");
+  const [feed, setFeed] = useState<Array<any>>();
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const userFeed = await getPostByAuthor(user.id);
+      setFeed(userFeed);
+    };
+
+    fetchPosts();
+  }, []);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -174,7 +186,7 @@ export default function user() {
   };
 
   return (
-    <>
+    <View style={styles.container}>
       <Animated.View
         style={{
           transform: [{ translateY }],
@@ -187,173 +199,168 @@ export default function user() {
       >
         <Header />
       </Animated.View>
-      <Animated.ScrollView
-        style={{ paddingTop: 128 }}
+      <Animated.FlatList
         onScroll={handleScroll}
         scrollEventThrottle={200}
-      >
-        <View style={styles.screen}>
-          <View style={styles.coverWrap}>
-            <Image
-              style={styles.cover}
-              source={
-                user?.bannerImg
-                  ? { uri: user.bannerImg }
-                  : require("../../assets/img/banner.png")
-              }
-              contentFit="cover"
-              transition={250}
-            />
-            <Pressable
-              style={styles.coverEditBtn}
-              accessibilityRole="button"
-              onPress={pickBannerImage}
-            >
-              <Icons name="camera" size={16} color="#111827" />
-              <Text style={styles.coverEditText}>Edit cover</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.profileTop}>
-            <View style={styles.avatarRow}>
-              <Pressable style={styles.avatarRing} onPress={pickProfileImage}>
-                <Image
-                  style={styles.avatar}
-                  source={
-                    user?.profileImg
-                      ? { uri: user.profileImg }
-                      : require("../../assets/img/image.png")
-                  }
-                  contentFit="cover"
-                  transition={250}
-                />
-              </Pressable>
-              <Pressable style={styles.avatarCamBtn} accessibilityRole="button">
-                <Icons name="camera" size={16} color="#111827" />
-              </Pressable>
-            </View>
-            <View style={styles.nameBlock}>
-              <Text style={styles.name}>
-                {(user.fName || user.lName
-                  ? `${user.fName} ${user.lName}`.trim()
-                  : (user?.userName ?? "Your Name")) || "Your Name"}
-              </Text>
-              <Text style={styles.username}>
-                {user?.userName ? `@${user.userName}` : "@username"}
-              </Text>
-              <Text style={styles.email}>
-                {user?.email.toLowerCase() ?? ""}
-              </Text>
-              <View style={styles.bioBlock}>
-                <Text style={styles.bio}>
-                  {user.bio ? user.bio : "Im just me."}
-                </Text>
-              </View>
-              {isEditing ? (
-                <View style={styles.editBlock}>
-                  <TextInput
-                    value={draftBio}
-                    onChangeText={setDraftBio}
-                    placeholder="Add a bio (e.g. Student · Mobile Development)"
-                    placeholderTextColor="#9ca3af"
-                    style={styles.input}
-                  />
-                  <View style={styles.nameInputsRow}>
-                    <TextInput
-                      value={draftFirstName}
-                      onChangeText={setDraftFirstName}
-                      placeholder="First name"
-                      placeholderTextColor="#9ca3af"
-                      style={[styles.input, styles.halfInput]}
-                    />
-                    <TextInput
-                      value={draftLastName}
-                      onChangeText={setDraftLastName}
-                      placeholder="Last name"
-                      placeholderTextColor="#9ca3af"
-                      style={[styles.input, styles.halfInput]}
-                    />
-                  </View>
-                  <View style={styles.editActions}>
-                    <Pressable
-                      style={[styles.smallBtn, styles.secondaryBtn]}
-                      onPress={() => {
-                        setIsEditing(false);
-                        saveProfile();
-                      }}
-                    >
-                      <Text style={[styles.smallBtnText, styles.secondaryText]}>
-                        Done
-                      </Text>
-                    </Pressable>
-                  </View>
-                </View>
-              ) : draftBio ? (
-                <Text style={styles.bio}>{draftBio}</Text>
-              ) : null}
-            </View>
-            <View style={styles.actionRow}>
-              <Pressable
-                style={[styles.actionBtn, styles.primaryBtn]}
-                onPress={() => setIsEditing(true)}
-              >
-                <Icons name="edit-2" size={16} color="#fff" />
-                <Text style={[styles.actionText, styles.primaryText]}>
-                  Edit profile
-                </Text>
-              </Pressable>
-              <Pressable style={[styles.iconBtn, styles.secondaryBtn]}>
-                <Icons name="more-horizontal" size={18} color="#111827" />
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={[styles.card, { marginHorizontal: 12 }]}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={styles.cardTitle}>Posts</Text>
-            </View>
-
-            <View style={styles.postComposer}>
-              <View style={styles.smallAvatarRing}>
-                <Image
-                  style={styles.smallAvatar}
-                  source={require("../../assets/img/image.png")}
-                  contentFit="cover"
-                />
-              </View>
-              <Pressable style={styles.composerInput}>
-                <Text style={styles.composerText}>Write something…</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={{ gap: 12, paddingHorizontal: 12, paddingBottom: 24 }}>
-            {Array.from({ length: 3 }, (_, i) => (
-              <PostCard
-                key={i}
-                post={{
-                  id: i + 1,
-                  userId: userId ?? "0",
-                  title: "Profile post",
-                  subject: "General",
-                  author: user?.userName ?? "John Doe",
-                  timestamp: new Date(),
-                  content: i === 0 ? "Welcome" : "Testing",
-                  tags: ["profile"],
-                  status: "published",
-                }}
+        data={feed}
+        renderItem={({ item }) => <PostCard post={item} />}
+        keyExtractor={(item) => item.id.toString()}
+        ListHeaderComponent={
+          <View style={styles.profileHeader}>
+            <View style={styles.coverWrap}>
+              <Image
+                style={styles.cover}
+                source={
+                  user?.bannerImg
+                    ? { uri: user.bannerImg }
+                    : require("../../assets/img/banner.png")
+                }
+                contentFit="cover"
+                transition={250}
               />
-            ))}
+              <Pressable
+                style={styles.coverEditBtn}
+                accessibilityRole="button"
+                onPress={pickBannerImage}
+              >
+                <Icons name="camera" size={16} color="#111827" />
+                <Text style={styles.coverEditText}>Edit cover</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.profileTop}>
+              <View style={styles.avatarRow}>
+                <Pressable style={styles.avatarRing} onPress={pickProfileImage}>
+                  <Image
+                    style={styles.avatar}
+                    source={
+                      user?.profileImg
+                        ? { uri: user.profileImg }
+                        : require("../../assets/img/image.png")
+                    }
+                    contentFit="cover"
+                    transition={250}
+                  />
+                </Pressable>
+                <Pressable
+                  style={styles.avatarCamBtn}
+                  accessibilityRole="button"
+                >
+                  <Icons name="camera" size={16} color="#111827" />
+                </Pressable>
+              </View>
+              <View style={styles.nameBlock}>
+                <Text style={styles.name}>
+                  {(user.fName || user.lName
+                    ? `${user.fName} ${user.lName}`.trim()
+                    : (user?.userName ?? "Your Name")) || "Your Name"}
+                </Text>
+                <Text style={styles.username}>
+                  {user?.userName ? `@${user.userName}` : "@username"}
+                </Text>
+                <Text style={styles.email}>
+                  {user?.email?.toLowerCase() ?? ""}
+                </Text>
+                <View style={styles.bioBlock}>
+                  <Text style={styles.bio}>
+                    {user.bio ? user.bio : "Im just me."}
+                  </Text>
+                </View>
+                {isEditing ? (
+                  <View style={styles.editBlock}>
+                    <TextInput
+                      value={draftBio}
+                      onChangeText={setDraftBio}
+                      placeholder="Add a bio (e.g. Student · Mobile Development)"
+                      placeholderTextColor="#9ca3af"
+                      style={styles.input}
+                    />
+                    <View style={styles.nameInputsRow}>
+                      <TextInput
+                        value={draftFirstName}
+                        onChangeText={setDraftFirstName}
+                        placeholder="First name"
+                        placeholderTextColor="#9ca3af"
+                        style={[styles.input, styles.halfInput]}
+                      />
+                      <TextInput
+                        value={draftLastName}
+                        onChangeText={setDraftLastName}
+                        placeholder="Last name"
+                        placeholderTextColor="#9ca3af"
+                        style={[styles.input, styles.halfInput]}
+                      />
+                    </View>
+                    <View style={styles.editActions}>
+                      <Pressable
+                        style={[styles.smallBtn, styles.secondaryBtn]}
+                        onPress={() => {
+                          setIsEditing(false);
+                          saveProfile();
+                        }}
+                      >
+                        <Text
+                          style={[styles.smallBtnText, styles.secondaryText]}
+                        >
+                          Done
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ) : draftBio ? (
+                  <Text style={styles.bio}>{draftBio}</Text>
+                ) : null}
+              </View>
+              <View style={styles.actionRow}>
+                <Pressable
+                  style={[styles.actionBtn, styles.primaryBtn]}
+                  onPress={() => setIsEditing(true)}
+                >
+                  <Icons name="edit-2" size={16} color="#fff" />
+                  <Text style={[styles.actionText, styles.primaryText]}>
+                    Edit profile
+                  </Text>
+                </Pressable>
+                <Pressable style={[styles.iconBtn, styles.secondaryBtn]}>
+                  <Icons name="more-horizontal" size={18} color="#111827" />
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={[styles.card, { marginHorizontal: 12 }]}>
+              <View style={styles.cardHeaderRow}>
+                <Text style={styles.cardTitle}>Posts</Text>
+              </View>
+
+              <View style={styles.postComposer}>
+                <View style={styles.smallAvatarRing}>
+                  <Image
+                    style={styles.smallAvatar}
+                    source={require("../../assets/img/image.png")}
+                    contentFit="cover"
+                  />
+                </View>
+                <Pressable
+                  style={styles.composerInput}
+                  onPress={() => router.replace("/createPost")}
+                >
+                  <Text style={styles.composerText}>Write something…</Text>
+                </Pressable>
+              </View>
+            </View>
           </View>
-        </View>
-      </Animated.ScrollView>
-    </>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  container: {
     backgroundColor: "#eef0f3",
+  },
+  profileHeader: {
+    marginBottom: 24,
   },
   coverWrap: {
     backgroundColor: "#111827",

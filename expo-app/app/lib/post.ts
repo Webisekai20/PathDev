@@ -30,6 +30,19 @@ export async function getPost(id: string) {
 
   return res.json();
 }
+export async function getPostByAuthor(id: string) {
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/post?authorId=${id}`,
+  );
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error("Post not found");
+    }
+    throw new Error("Failed to fetch post");
+  }
+
+  return res.json();
+}
 
 export async function postPost(request: {
   title: string;
