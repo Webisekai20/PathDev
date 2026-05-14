@@ -7,7 +7,7 @@ import {
   Button,
   Modal,
 } from "react-native";
-import { router, usePathname } from "expo-router";
+import { router, usePathname, Redirect } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
@@ -19,14 +19,15 @@ interface HeaderProps {
 }
 
 export default function Header(props: HeaderProps) {
-  const { isSignedIn } = useClerk();
+  const { isSignedIn, signOut } = useClerk();
   const pathName = usePathname();
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState<string | null>(null);
    const [showMenu, setShowMenu] = useState<boolean>(false);
 
   if (!isSignedIn) {
-    router.replace("/(auth)");
+    router.replace("/sign-in");
+    // return <Redirect href="/sign-in" />;
   }
 
 
@@ -88,8 +89,8 @@ export default function Header(props: HeaderProps) {
 
                       <Pressable
                         style={pop_up.linkButton}
-                        // onPress={() => signOut()}
-                        onPress={props.toggleMenu}
+                        onPress={() => signOut()}
+                        // onPress={props.toggleMenu}
                       >
                         <Icons name="log-out" size={24} color="#fff"/>
                         <Text style={pop_up.linkButtonText}>Sign Out</Text>
@@ -120,14 +121,6 @@ export default function Header(props: HeaderProps) {
             />
           </View>
         )}
-        {/* <View style={styles.userSignOut}>
-          <Pressable
-            style={[styles.linkButton]}
-            onPress={props.toggleMenu}
-          >
-            <Icons name="menu" size={24} color="white" />
-          </Pressable>
-        </View> */}
       </View>
       <View style={styles.nav}>
         <Pressable
@@ -185,7 +178,7 @@ export default function Header(props: HeaderProps) {
 const styles = StyleSheet.create({
   container: {
     position: "absolute",
-    backgroundColor: "#284387",
+    backgroundColor: "#302175",
     top: 0,
     left: 0,
     right: 0,

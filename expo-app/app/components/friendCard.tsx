@@ -80,39 +80,13 @@ export default function FriendCard({ user }: { user: User }) {
         </View>
         <View>
           <Text style={styles.author}>{user.userName}</Text>
-          {/* <Text>- {user.timestamp.toLocaleDateString()}</Text> */}
         </View>
         <View style={styles.btn}>
           <TouchableOpacity>
             <Icons name="more-vertical" size={20} color="#000000"/>
-            {/* <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text> */}
           </TouchableOpacity>
         </View>
       </View>
-      <View>
-        {/* <Text style={styles.content}>{user.email}</Text> */}
-      </View>
-      {/* <View style={postAction.nav}>
-        <Pressable 
-          onTouchStart={() => {setPressed("like")}}
-          onTouchEnd={() => {setPressed(null)}}
-          style={[postAction.actionBtn, pressed === "like" ? postAction.press:null]}>
-            <Text>Like</Text>
-        </Pressable>
-        <Pressable 
-          onTouchStart={() => {setPressed("comment")}}
-          onTouchEnd={() => {setPressed(null)}}    
-          style={[postAction.actionBtn, pressed === "comment" ? postAction.press:null]}>
-
-            <Text>Comment</Text></Pressable>
-        <Pressable 
-          onTouchStart={() => {setPressed("share")}}
-          onTouchEnd={() => {setPressed(null)}}
-
-          style={[postAction.actionBtn, pressed === "share" ? postAction.press:null]}>
-          <Text>Share</Text>
-        </Pressable>
-      </View> */}
     </View>
   );
 }

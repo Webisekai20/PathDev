@@ -107,9 +107,6 @@ export default function Home() {
       </View>
     );
   }
-  if (!isSignedIn) {
-    return <Redirect href="/sign-in" />;
-  }
 
   return (
     <>

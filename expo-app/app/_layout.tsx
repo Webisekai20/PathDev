@@ -13,7 +13,13 @@ export default function RootLayout() {
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <SafeAreaView style={{ flex: 1 }}>
-        <Stack>
+        <Stack
+          // screenOptions={{
+          //   headerStyle: { backgroundColor: "#10082ce0"},
+          //   // headerTintColor: "#fff",
+          //   contentStyle: {backgroundColor: "#10082ce0"},
+          // }}
+        >
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="createPost" options={{ title: "Create Post" }} />

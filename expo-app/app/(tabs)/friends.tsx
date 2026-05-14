@@ -2,29 +2,28 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   Pressable,
   Animated,
   TextInput,
 } from "react-native";
 import { Image } from "expo-image";
 import FriendCard, {PeopleCard} from "../components/friendCard";
-import { router, Redirect } from "expo-router";
 import Icons from "@expo/vector-icons/Feather";
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@clerk/clerk-expo";
+import { useClerk } from "@clerk/clerk-expo";
 import Header from "../components/Header";
 import { getUser } from "../lib/user";
 import Menu from "../components/Menu";
-// import { PeopleCard } from "../components/friendCard";
+import { router, Redirect } from "expo-router";
 
 
 
 export default function Friends() {
+    const { isSignedIn } = useClerk();
     const translateY = useRef(new Animated.Value(0)).current;
     const [userProfile, setUserProfile] = useState<any>(null);
     const lastOffset = useRef(0);
-    const [pressed, setPressed] = useState<string | null>("friends");
+    const [pressed, setPressed] = useState<string| null>("friends");
     const [showMenu, setShowMenu] = useState<boolean>(false);
 
     const handleScroll = (event: {
@@ -63,15 +62,17 @@ export default function Friends() {
         console.log(showMenu);
     };
 
+    // if (!isSignedIn) {
+    //     return <Redirect href="/sign-in" />;
+    // }
     return(
-        <>
+        <View>
         {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
          <Header toggleMenu={toggleMenu} />
         <View>
             <View style={styles.heading}>
                 <Text style={styles.headingText}>Friends</Text>
-                {/* <Text></Text> */}
-                <View style={styles.nav}>?
+                <View style={styles.nav}>
                     <Pressable onPress={() => {pressed === "friends" ? null:setPressed("friends") }} style={ pressed === "friends" ? styles.pressed:styles.btn}>
                         <Text>Friends</Text>
                     </Pressable>
@@ -81,7 +82,6 @@ export default function Friends() {
                 </View>
                 <View 
                 style={styles.filter}
-                // onChange={() => {}} use useEffect
                 >
                     <Icons name="search" size={20} color="#6d6d6d" 
                     style={styles.icon}/>
@@ -90,9 +90,6 @@ export default function Friends() {
                     style={styles.textinput}
                     >
                     </TextInput>
-                    {/* <Pressable style={styles.btn}>
-                        <Text>Search</Text>
-                    </Pressable> */}
                 </View>
             </View>
             
@@ -110,7 +107,7 @@ export default function Friends() {
                                 key={i}
                                 user={{
                                     id: "i",
-                                    email: "{friends}",
+                                    email: "friend}",
                                     userName: "string",
                                     fname: "string",
                                     lName: "string",
@@ -121,7 +118,7 @@ export default function Friends() {
                                     key={i}
                                 user={{
                                     id: "i",
-                                    email: "{people}",
+                                    email: "people",
                                     userName: "people",
                                     fname: "string",
                                     lName: "string",
@@ -134,7 +131,7 @@ export default function Friends() {
                 </View>
             </Animated.ScrollView>
         </View>
-        </>
+        </View>
 
     )
 }
