@@ -18,6 +18,7 @@ export default function SignInScreen() {
   const isLoaded = signInCtx?.isLoaded;
 
   const [step, setStep] = useState("idle");
+  const [status, setStatus] = useState<any>();
   const router = useRouter();
   const { isSignedIn } = useAuth();
 
@@ -34,7 +35,18 @@ export default function SignInScreen() {
       });
 
       if (res.status === "needs_second_factor") {
+        const emailFactor = res.supportedSecondFactors?.find(
+          (f) => f.strategy === "email_code",
+        );
+
+        if (!emailFactor) return;
+
+        await signIn.prepareSecondFactor({
+          strategy: "email_code",
+          emailAddressId: emailFactor.emailAddressId,
+        });
         setStep("2fa");
+        setStatus(res.supportedSecondFactors);
         return;
       }
 
@@ -59,10 +71,11 @@ export default function SignInScreen() {
 
   useEffect(() => {
     if (step === "2fa") {
+      console.log(status);
       router.push("/verify-2fa");
     }
 
-    if (step === "done") {
+    if (step === "complete") {
       router.replace("/(tabs)");
     }
   }, [step]);

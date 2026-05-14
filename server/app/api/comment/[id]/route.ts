@@ -3,12 +3,13 @@ import prisma from "@/lib/prisma";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: number }> },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const numId = Number(id);
 
   const comment = await prisma.comment.findUnique({
-    where: { id },
+    where: { id: numId },
   });
 
   if (!comment) {
@@ -25,7 +26,7 @@ export async function PATCH(
   try {
     const body = await req.json();
     console.log("Body received:", body);
-    let {content} = body;
+    let { content } = body;
 
     if (!content) {
       console.error("No change to add");
@@ -33,9 +34,10 @@ export async function PATCH(
     }
 
     const { id } = await params;
+    const numId = Number(id);
 
     const comment = await prisma.comment.update({
-      where: { id },
+      where: { id: numId },
       data: { content },
     });
 

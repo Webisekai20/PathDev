@@ -32,12 +32,12 @@ export async function getPost(id: string) {
 }
 
 export async function postPost(request: {
-  title: string,
-  content: string,
-  tags: string[],
-  images: string[],
-  status: string,
-  author: string,
+  title: string;
+  content: string;
+  tags: string[];
+  images: string[];
+  status: string;
+  authorId: string;
 }) {
   try {
     console.log("Posting Post");
@@ -63,14 +63,14 @@ export async function postPost(request: {
   }
 }
 
-export async function patchUser(
+export async function patchPost(
   request: {
-    title: string,
-    content: string,
-    tags: string[],
-    images: string[],
-    status: string,
-    author: string,
+    title: string;
+    content: string;
+    tags: string[];
+    images: string[];
+    status: string;
+    authorId: string;
   },
   id: string,
 ) {

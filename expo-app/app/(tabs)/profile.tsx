@@ -65,14 +65,17 @@ export default function user() {
 
     if (draftFirstName !== user.fName) {
       patch.fName = draftFirstName;
+      setDraftFirstName("");
     }
 
     if (draftLastName !== user.lName) {
       patch.lName = draftLastName;
+      setDraftLastName("");
     }
 
     if (draftBio !== user.lName) {
       patch.bio = draftBio;
+      setDraftBio("");
     }
 
     if (Object.keys(patch).length === 0) return;
@@ -86,7 +89,7 @@ export default function user() {
     const uploaded = await uploadImage({
       imageUri: bannerUri,
       bucket: "pancit-canton-sns",
-      path: `user/${userId}/banner-${Date.now()}.jpg`,
+      path: `user/${userId}/banner.jpg`,
     });
 
     const bannerUrl = uploaded ?? undefined;
@@ -102,7 +105,7 @@ export default function user() {
     const uploaded = await uploadImage({
       imageUri: profilePictureUri,
       bucket: "pancit-canton-sns",
-      path: `user/${userId}/profilepicture-${Date.now()}.jpg`,
+      path: `user/${userId}/profilepicture.jpg`,
     });
 
     const profilePictureUrl = uploaded ?? undefined;

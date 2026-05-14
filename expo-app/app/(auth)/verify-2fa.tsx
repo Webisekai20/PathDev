@@ -12,7 +12,7 @@ export default function Verify2FA() {
   const onVerify = async () => {
     if (!signIn) return;
     try {
-      const res = await signIn.attemptFirstFactor({
+      const res = await signIn.attemptSecondFactor({
         strategy: "email_code",
         code,
       });
