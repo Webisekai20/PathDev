@@ -1,4 +1,26 @@
+import { setUser } from "../store/user";
+
 const api = process.env.NEXT_PUBLIC_API_URL!;
+
+export type PatchUserRequest = {
+  fName?: string;
+  lName?: string;
+  bio?: string;
+  profileImg?: string;
+  bannerImg?: string;
+};
+
+function cleanObject<T extends Record<string, any>>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([_, value]) => {
+      return (
+        value !== undefined &&
+        value !== null &&
+        !(typeof value === "string" && value.trim() === "")
+      );
+    }),
+  ) as Partial<T>;
+}
 
 export async function getUsers() {
   // if (api === undefined) {
@@ -61,18 +83,16 @@ export async function postUser(request: {
 }
 
 export async function patchUser(
-  request: {
-    fName: String;
-    lName: String;
-    profileImg: String;
-    bannerImg: String;
-  },
+  request: PatchUserRequest,
   id: string,
+  dispatch: any,
 ) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   try {
+    console.log("PATCH PAYLOAD:", request);
+    const cleanRequest = cleanObject(request);
     const res = await fetch(
       `https://probable-guacamole-alpha.vercel.app/api/user/${id}`,
       {
@@ -80,7 +100,7 @@ export async function patchUser(
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(request),
+        body: JSON.stringify(cleanRequest),
       },
     );
     if (!res.ok) {
@@ -90,10 +110,11 @@ export async function patchUser(
       throw new Error("Failed to fetch user");
     }
     const data = await res.json();
+    dispatch(setUser(data));
 
     return data;
   } catch (err) {
-    console.log("POST USER ERROR:", err);
+    console.log("PATCH USER ERROR:", err);
     throw err;
   }
 }

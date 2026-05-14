@@ -1,4 +1,6 @@
 import { Image } from "expo-image";
+import { useSelector } from "react-redux";
+
 interface UserAvatarProps {
   width?: number;
   height?: number;
@@ -11,6 +13,8 @@ export default function UserAvatar({
   borderColor = "#fff",
   borderWidth = 0,
 }: UserAvatarProps) {
+  const user = useSelector((state: any) => state.user.user);
+
   return (
     <Image
       style={{
@@ -23,8 +27,12 @@ export default function UserAvatar({
         borderColor: borderColor,
         borderWidth: borderWidth,
       }}
-      source={require("../../assets/img/image.png")}
-      placeholder={"banner"}
+      source={
+        user?.profileImg
+          ? { uri: user?.profileImg }
+          : require("../../assets/img/user-default.jpg")
+      }
+      placeholder={"profile-picture"}
       contentFit="cover"
       transition={1000}
     ></Image>

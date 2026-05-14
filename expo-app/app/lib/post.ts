@@ -1,0 +1,104 @@
+const api = process.env.NEXT_PUBLIC_API_URL!;
+
+export async function getPosts() {
+  // if (api === undefined) {
+  //   throw new Error("API URL is not defined");
+  // }
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/post`,
+  );
+  if (!res.ok) {
+    throw new Error("Failed to fetch posts");
+  }
+
+  return res.json();
+}
+
+export async function getPost(id: string) {
+  // if (api === undefined) {
+  //   throw new Error("API URL is not defined");
+  // }
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/post/${id}`,
+  );
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error("Post not found");
+    }
+    throw new Error("Failed to fetch post");
+  }
+
+  return res.json();
+}
+
+export async function postPost(request: {
+  title: string,
+  content: string,
+  tags: string[],
+  images: string[],
+  status: string,
+  author: string,
+}) {
+  try {
+    console.log("Posting Post");
+    console.log("POST PAYLOAD:", request);
+
+    const res = await fetch(
+      "https://probable-guacamole-alpha.vercel.app/api/post",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
+      },
+    );
+
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("POST POST ERROR:", err);
+    throw err;
+  }
+}
+
+export async function patchUser(
+  request: {
+    title: string,
+    content: string,
+    tags: string[],
+    images: string[],
+    status: string,
+    author: string,
+  },
+  id: string,
+) {
+  // if (api === undefined) {
+  //   throw new Error("API URL is not defined");
+  // }
+  try {
+    const res = await fetch(
+      `https://probable-guacamole-alpha.vercel.app/api/post/${id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
+      },
+    );
+    if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error("Post not found");
+      }
+      throw new Error("Failed to fetch post");
+    }
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("PATCH POST ERROR:", err);
+    throw err;
+  }
+}

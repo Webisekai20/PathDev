@@ -6,54 +6,30 @@ import {
   Text,
   TextInput,
   View,
+  Alert,
 } from "react-native";
-import { useAuth } from "@clerk/clerk-expo";
-import { getUser } from "../lib/user";
+import * as ImagePicker from "expo-image-picker";
+import { PatchUserRequest } from "../lib/user";
 import Header from "../components/Header";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import PostCard from "../components/PostCard";
 import { patchUser } from "../lib/user";
+import { uploadImage } from "../util/storage";
+import { useDispatch, useSelector } from "react-redux";
+import { useAuth } from "@clerk/clerk-expo";
 
-export default function UserProfile() {
+export default function user() {
+  const user = useSelector((state: any) => state.user.user);
+  const dispatch = useDispatch();
   const { userId } = useAuth();
-  const [userProfile, setUserProfile] = useState<any>(null);
-  const [loadingProfile, setLoadingProfile] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [draftProfilePicture, setDraftProfilePicture] = useState("");
-  const [draftProfileBanner, setDraftProfileBanner] = useState("");
   const [draftFirstName, setDraftFirstName] = useState("");
   const [draftLastName, setDraftLastName] = useState("");
   const [draftBio, setDraftBio] = useState("");
-  const [showMenu, setShowMenu] = useState<boolean>(false);
 
   const lastOffset = useRef(0);
   const translateY = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (!userId) return;
-      setLoadingProfile(true);
-      setProfileError(null);
-
-      try {
-        const user = await getUser(userId);
-        setUserProfile(user);
-
-        setDraftFirstName(user?.fName ?? "");
-        setDraftLastName(user?.lName ?? "");
-      } catch (e) {
-        setProfileError(
-          e instanceof Error ? e.message : "Failed to load user.",
-        );
-      } finally {
-        setLoadingProfile(false);
-      }
-    };
-
-    fetchUser();
-  }, [userId]);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -81,24 +57,117 @@ export default function UserProfile() {
     lastOffset.current = currentOffset;
   };
 
-  const toggleMenu = () => {
-    console.log("Show Menu");
-    setShowMenu(true);
-    console.log(showMenu);
+  const saveProfile = async () => {
+    console.log("am I even called?");
+    if (!userId || !user) return;
+
+    const patch: PatchUserRequest = {};
+
+    if (draftFirstName !== user.fName) {
+      patch.fName = draftFirstName;
+    }
+
+    if (draftLastName !== user.lName) {
+      patch.lName = draftLastName;
+    }
+
+    if (draftBio !== user.lName) {
+      patch.bio = draftBio;
+    }
+
+    if (Object.keys(patch).length === 0) return;
+
+    await patchUser(patch, userId, dispatch);
   };
 
-  const handleChange = async () => {
+  const updateBanner = async (bannerUri: string) => {
     if (!userId) return;
 
-    await patchUser(
-      {
-        fName: draftFirstName,
-        lName: draftLastName,
-        profileImg: draftProfilePicture,
-        bannerImg: draftProfileBanner,
-      },
-      userId,
-    );
+    const uploaded = await uploadImage({
+      imageUri: bannerUri,
+      bucket: "pancit-canton-sns",
+      path: `user/${userId}/banner-${Date.now()}.jpg`,
+    });
+
+    const bannerUrl = uploaded ?? undefined;
+
+    if (!bannerUrl) return;
+
+    await patchUser({ bannerImg: bannerUrl }, userId, dispatch);
+  };
+
+  const updateProfilePicture = async (profilePictureUri: string) => {
+    if (!userId) return;
+
+    const uploaded = await uploadImage({
+      imageUri: profilePictureUri,
+      bucket: "pancit-canton-sns",
+      path: `user/${userId}/profilepicture-${Date.now()}.jpg`,
+    });
+
+    const profilePictureUrl = uploaded ?? undefined;
+
+    if (!profilePictureUrl) return;
+
+    await patchUser({ profileImg: profilePictureUrl }, userId, dispatch);
+  };
+
+  const pickBannerImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+    await updateBanner(image.uri);
+  };
+
+  const pickProfileImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+    await updateProfilePicture(image.uri);
   };
 
   return (
@@ -113,10 +182,10 @@ export default function UserProfile() {
           zIndex: 100,
         }}
       >
-        <Header toggleMenu={toggleMenu} />
+        <Header />
       </Animated.View>
       <Animated.ScrollView
-        style={{ paddingTop: 64 }}
+        style={{ paddingTop: 128 }}
         onScroll={handleScroll}
         scrollEventThrottle={200}
       >
@@ -125,15 +194,18 @@ export default function UserProfile() {
             <Image
               style={styles.cover}
               source={
-                typeof userProfile?.bannerImg === "string" &&
-                userProfile.bannerImg
-                  ? { uri: userProfile.bannerImg }
+                user?.bannerImg
+                  ? { uri: user.bannerImg }
                   : require("../../assets/img/banner.png")
               }
               contentFit="cover"
               transition={250}
             />
-            <Pressable style={styles.coverEditBtn} accessibilityRole="button">
+            <Pressable
+              style={styles.coverEditBtn}
+              accessibilityRole="button"
+              onPress={pickBannerImage}
+            >
               <Icons name="camera" size={16} color="#111827" />
               <Text style={styles.coverEditText}>Edit cover</Text>
             </Pressable>
@@ -141,95 +213,82 @@ export default function UserProfile() {
 
           <View style={styles.profileTop}>
             <View style={styles.avatarRow}>
-              <View style={styles.avatarRing}>
+              <Pressable style={styles.avatarRing} onPress={pickProfileImage}>
                 <Image
                   style={styles.avatar}
                   source={
-                    typeof userProfile?.profileImg === "string" &&
-                    userProfile.profileImg
-                      ? { uri: userProfile.profileImg }
+                    user?.profileImg
+                      ? { uri: user.profileImg }
                       : require("../../assets/img/image.png")
                   }
                   contentFit="cover"
                   transition={250}
                 />
-              </View>
+              </Pressable>
               <Pressable style={styles.avatarCamBtn} accessibilityRole="button">
                 <Icons name="camera" size={16} color="#111827" />
               </Pressable>
             </View>
-
             <View style={styles.nameBlock}>
               <Text style={styles.name}>
-                {(draftFirstName || draftLastName
-                  ? `${draftFirstName} ${draftLastName}`.trim()
-                  : (userProfile?.userName ?? "Your Name")) || "Your Name"}
+                {(user.fName || user.lName
+                  ? `${user.fName} ${user.lName}`.trim()
+                  : (user?.userName ?? "Your Name")) || "Your Name"}
               </Text>
               <Text style={styles.username}>
-                {userProfile?.userName
-                  ? `@${userProfile.userName}`
-                  : "@username"}
+                {user?.userName ? `@${user.userName}` : "@username"}
               </Text>
-
-              <Text style={styles.email}>{userProfile?.email ?? ""}</Text>
-
-              {loadingProfile ? (
-                <Text style={styles.subtle}>Loading profile…</Text>
-              ) : null}
-              {profileError ? (
-                <Text style={styles.error}>{profileError}</Text>
-              ) : null}
-
-              {!loadingProfile && !profileError ? (
-                <>
-                  {isEditing ? (
-                    <View style={styles.editBlock}>
-                      <TextInput
-                        value={draftBio}
-                        onChangeText={setDraftBio}
-                        placeholder="Add a bio (e.g. Student · Mobile Development)"
-                        placeholderTextColor="#9ca3af"
-                        style={styles.input}
-                      />
-                      <View style={styles.nameInputsRow}>
-                        <TextInput
-                          value={draftFirstName}
-                          onChangeText={setDraftFirstName}
-                          placeholder="First name"
-                          placeholderTextColor="#9ca3af"
-                          style={[styles.input, styles.halfInput]}
-                        />
-                        <TextInput
-                          value={draftLastName}
-                          onChangeText={setDraftLastName}
-                          placeholder="Last name"
-                          placeholderTextColor="#9ca3af"
-                          style={[styles.input, styles.halfInput]}
-                        />
-                      </View>
-                      <View style={styles.editActions}>
-                        <Pressable
-                          style={[styles.smallBtn, styles.secondaryBtn]}
-                          onPress={() => {
-                            setIsEditing(false);
-                            handleChange();
-                          }}
-                        >
-                          <Text
-                            style={[styles.smallBtnText, styles.secondaryText]}
-                          >
-                            Done
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
-                  ) : draftBio ? (
-                    <Text style={styles.bio}>{draftBio}</Text>
-                  ) : null}
-                </>
+              <Text style={styles.email}>
+                {user?.email.toLowerCase() ?? ""}
+              </Text>
+              <View style={styles.bioBlock}>
+                <Text style={styles.bio}>
+                  {user.bio ? user.bio : "Im just me."}
+                </Text>
+              </View>
+              {isEditing ? (
+                <View style={styles.editBlock}>
+                  <TextInput
+                    value={draftBio}
+                    onChangeText={setDraftBio}
+                    placeholder="Add a bio (e.g. Student · Mobile Development)"
+                    placeholderTextColor="#9ca3af"
+                    style={styles.input}
+                  />
+                  <View style={styles.nameInputsRow}>
+                    <TextInput
+                      value={draftFirstName}
+                      onChangeText={setDraftFirstName}
+                      placeholder="First name"
+                      placeholderTextColor="#9ca3af"
+                      style={[styles.input, styles.halfInput]}
+                    />
+                    <TextInput
+                      value={draftLastName}
+                      onChangeText={setDraftLastName}
+                      placeholder="Last name"
+                      placeholderTextColor="#9ca3af"
+                      style={[styles.input, styles.halfInput]}
+                    />
+                  </View>
+                  <View style={styles.editActions}>
+                    <Pressable
+                      style={[styles.smallBtn, styles.secondaryBtn]}
+                      onPress={() => {
+                        setIsEditing(false);
+                        saveProfile();
+                      }}
+                    >
+                      <Text style={[styles.smallBtnText, styles.secondaryText]}>
+                        Done
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : draftBio ? (
+                <Text style={styles.bio}>{draftBio}</Text>
               ) : null}
             </View>
-
             <View style={styles.actionRow}>
               <Pressable
                 style={[styles.actionBtn, styles.primaryBtn]}
@@ -274,7 +333,7 @@ export default function UserProfile() {
                   userId: userId ?? "0",
                   title: "Profile post",
                   subject: "General",
-                  author: userProfile?.userName ?? "John Doe",
+                  author: user?.userName ?? "John Doe",
                   timestamp: new Date(),
                   content: i === 0 ? "Welcome" : "Testing",
                   tags: ["profile"],
@@ -366,16 +425,20 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#111827",
   },
+  bioBlock: {
+    marginTop: 8,
+    gap: 4,
+  },
+  bio: {
+    color: "#111827",
+    fontWeight: "600",
+  },
   username: {
     color: "#6b7280",
     fontWeight: "600",
   },
   email: {
     color: "#6b7280",
-    fontWeight: "600",
-  },
-  bio: {
-    color: "#111827",
     fontWeight: "600",
   },
   subtle: {
@@ -459,7 +522,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    boxShadow: "inset 0px 5px 5px 5px #000",
   },
   halfInput: {
     flex: 1,
