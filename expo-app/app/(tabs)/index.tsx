@@ -21,25 +21,27 @@ import { getPosts } from "../lib/post";
 const PostForm = ({ profileImg }: { profileImg?: string }) => {
   return (
     <View style={postFormStyles.postForm}>
-      <Image
-        style={postFormStyles.profilePicture}
-        source={
-          profileImg
-            ? { uri: profileImg }
-            : require("../../assets/img/user-default.jpg")
-        }
-        placeholder={"banner"}
-        contentFit="cover"
-        transition={1000}
-      ></Image>
-      <Pressable
-        onPress={() => {
-          router.push("/createPost");
-        }}
-        style={postFormStyles.actionPost}
-      >
-        <Text>What's on your mind?</Text>
-      </Pressable>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Image
+          style={postFormStyles.profilePicture}
+          source={
+            profileImg
+              ? { uri: profileImg }
+              : require("../../assets/img/user-default.jpg")
+          }
+          placeholder={"banner"}
+          contentFit="cover"
+          transition={1000}
+        ></Image>
+        <Pressable
+          onPress={() => {
+            router.push("/CreatePost");
+          }}
+          style={postFormStyles.actionPost}
+        >
+          <Text>What's on your mind?</Text>
+        </Pressable>
+      </View>
       <Pressable onPress={() => {}} style={postFormStyles.actionStory}>
         <Text>+</Text>
       </Pressable>
@@ -87,15 +89,15 @@ export default function Home() {
 
     const diff = currentOffset - lastOffset.current;
 
-    if (diff > 5) {
+    if (diff > 2) {
       Animated.timing(translateY, {
-        toValue: -120,
+        toValue: -150,
         duration: 150,
         useNativeDriver: true,
       }).start();
     }
 
-    if (diff < -5) {
+    if (diff < -2) {
       Animated.timing(translateY, {
         toValue: 0,
         duration: 150,
@@ -136,23 +138,12 @@ export default function Home() {
           onScroll={handleScroll}
           scrollEventThrottle={200}
           data={feed}
+          contentContainerStyle={{ gap: 24 }}
+          ListHeaderComponentStyle={{ paddingTop: 128 }}
           renderItem={({ item }) => <PostCard post={item} />}
           keyExtractor={(item) => item.id.toString()}
           ListHeaderComponent={
             <>
-              <View style={bannerStyles.mainBannerContainer}>
-                <Image
-                  style={bannerStyles.mainBanner}
-                  source={
-                    user?.bannerImg
-                      ? { uri: user?.bannerImg }
-                      : "../../assets/img/banner.png"
-                  }
-                  placeholder={"banner"}
-                  contentFit="cover"
-                  transition={1000}
-                ></Image>
-              </View>
               <PostForm profileImg={user?.profileImg} />
             </>
           }
@@ -164,8 +155,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   container: {
-    overflow: "scroll",
-    backgroundColor: "#fff",
+    backgroundColor: "#e7e7e7",
   },
   focused: {
     backgroundColor: "#0000001a",
@@ -180,18 +170,14 @@ const styles = StyleSheet.create({
 });
 const postFormStyles = StyleSheet.create({
   postForm: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 24,
     padding: 14,
     backgroundColor: "#ffffff",
   },
   actionPost: {
-    flex: 4,
-    justifyContent: "center",
     padding: 12,
-    height: "100%",
     borderWidth: 1,
     borderColor: "#000",
     borderRadius: 50,
@@ -211,15 +197,5 @@ const postFormStyles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     backgroundColor: "#000",
-  },
-});
-
-const bannerStyles = StyleSheet.create({
-  mainBannerContainer: {
-    backgroundColor: "#0000004d",
-  },
-  mainBanner: {
-    width: "100%",
-    aspectRatio: "4/3",
   },
 });

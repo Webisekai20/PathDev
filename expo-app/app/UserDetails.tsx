@@ -1,0 +1,314 @@
+import { Image } from "expo-image";
+import { StyleSheet, Text, View, FlatList } from "react-native";
+import { useState, useEffect } from "react";
+import PostCard from "./components/PostCard";
+import { useLocalSearchParams } from "expo-router";
+import { getUser } from "./lib/user";
+import { getPostsByAuthor } from "./lib/post";
+
+export default function userDetails() {
+  const [feed, setFeed] = useState<Array<any>>();
+  const [user, setUser] = useState<any>();
+  const { data } = useLocalSearchParams();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (typeof data === "string") {
+        const user = await getUser(data);
+        setUser(user);
+      }
+    };
+
+    fetchUser();
+  }, [data]);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      if (!user) return;
+      const userFeed = await getPostsByAuthor(user?.id);
+      setFeed(userFeed);
+    };
+
+    fetchPosts();
+  }, [user?.id]);
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        scrollEventThrottle={200}
+        data={feed}
+        renderItem={({ item }) => <PostCard post={item} />}
+        keyExtractor={(item) => item.id.toString()}
+        ListHeaderComponent={
+          <View style={styles.profileHeader}>
+            <View style={styles.coverWrap}>
+              <Image
+                style={styles.cover}
+                source={
+                  user?.bannerImg
+                    ? { uri: user?.bannerImg }
+                    : require("../assets/img/banner.png")
+                }
+                contentFit="cover"
+                transition={250}
+              />
+            </View>
+
+            <View style={styles.profileTop}>
+              <View style={styles.avatarRow}>
+                <View style={styles.avatarRing}>
+                  <Image
+                    style={styles.avatar}
+                    source={
+                      user?.profileImg
+                        ? { uri: user?.profileImg }
+                        : require("../assets/img/image.png")
+                    }
+                    contentFit="cover"
+                    transition={250}
+                  />
+                </View>
+              </View>
+              <View style={styles.nameBlock}>
+                <Text style={styles.name}>
+                  {(user?.fName || user?.lName
+                    ? `${user?.fName} ${user?.lName}`.trim()
+                    : (user?.userName ?? "Your Name")) || "Your Name"}
+                </Text>
+                <Text style={styles.username}>
+                  {user?.userName ? `@${user?.userName}` : "@username"}
+                </Text>
+                <Text style={styles.email}>
+                  {user?.email?.toLowerCase() ?? ""}
+                </Text>
+                <View style={styles.bioBlock}>
+                  <Text style={styles.bio}>
+                    {user?.bio ? user?.bio : "Im just me."}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={[styles.card, { marginHorizontal: 12 }]}>
+              <View style={styles.cardHeaderRow}>
+                <Text style={styles.cardTitle}>Posts</Text>
+              </View>
+            </View>
+          </View>
+        }
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: "#eef0f3",
+  },
+  profileHeader: {
+    marginBottom: 24,
+  },
+  coverWrap: {
+    backgroundColor: "#111827",
+  },
+  cover: {
+    width: "100%",
+    aspectRatio: 16 / 9,
+    opacity: 0.98,
+  },
+  coverEditBtn: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.9)",
+  },
+  coverEditText: {
+    color: "#111827",
+    fontWeight: "600",
+    fontSize: 12,
+  },
+  profileTop: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    marginBottom: 12,
+  },
+  avatarRow: {
+    marginTop: -44,
+    alignItems: "flex-start",
+  },
+  avatarRing: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    padding: 4,
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+  },
+  avatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 60,
+    backgroundColor: "#111827",
+  },
+  nameBlock: {
+    marginTop: 8,
+    gap: 4,
+  },
+  name: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  bioBlock: {
+    marginTop: 8,
+    gap: 4,
+  },
+  bio: {
+    color: "#111827",
+    fontWeight: "600",
+  },
+  username: {
+    color: "#6b7280",
+    fontWeight: "600",
+  },
+  email: {
+    color: "#6b7280",
+    fontWeight: "600",
+  },
+  subtle: {
+    color: "#6b7280",
+  },
+  error: {
+    color: "#b91c1c",
+    fontWeight: "600",
+  },
+  actionRow: {
+    marginTop: 12,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  iconBtn: {
+    width: 44,
+    height: 40,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  primaryBtn: {
+    backgroundColor: "#1877f2",
+  },
+  secondaryBtn: {
+    backgroundColor: "#e5e7eb",
+  },
+  actionText: {
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  primaryText: {
+    color: "#fff",
+  },
+  secondaryText: {
+    color: "#111827",
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+  },
+  cardHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  editBlock: {
+    marginTop: 8,
+    gap: 10,
+  },
+  nameInputsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  input: {
+    backgroundColor: "#f3f4f6",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: "#111827",
+    fontWeight: "600",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+  },
+  halfInput: {
+    flex: 1,
+  },
+  editActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  smallBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  smallBtnText: {
+    fontWeight: "800",
+  },
+  postComposer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  smallAvatarRing: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    padding: 2,
+    backgroundColor: "#dbeafe",
+  },
+  smallAvatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 20,
+  },
+  composerInput: {
+    flex: 1,
+    backgroundColor: "#f3f4f6",
+    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  composerText: {
+    color: "#6b7280",
+    fontWeight: "600",
+  },
+});

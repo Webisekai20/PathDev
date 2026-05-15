@@ -30,7 +30,7 @@ export async function getPost(id: string) {
 
   return res.json();
 }
-export async function getPostByAuthor(id: string) {
+export async function getPostsByAuthor(id: string) {
   const res = await fetch(
     `https://probable-guacamole-alpha.vercel.app/api/post?authorId=${id}`,
   );

@@ -19,9 +19,10 @@ import { uploadImage } from "../util/storage";
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "@clerk/clerk-expo";
 import { router } from "expo-router";
-import { getPostByAuthor } from "../lib/post";
+import { getPostsByAuthor } from "../lib/post";
+import UserAvatar from "../components/UserAvatar";
 
-export default function user() {
+export default function UserProfile() {
   const user = useSelector((state: any) => state.user.user);
   const dispatch = useDispatch();
   const { userId } = useAuth();
@@ -36,12 +37,12 @@ export default function user() {
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const userFeed = await getPostByAuthor(user.id);
+      const userFeed = await getPostsByAuthor(user.id);
       setFeed(userFeed);
     };
 
     fetchPosts();
-  }, []);
+  }, [user?.id]);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
@@ -52,7 +53,7 @@ export default function user() {
 
     if (diff > 5) {
       Animated.timing(translateY, {
-        toValue: -120,
+        toValue: -150,
         duration: 150,
         useNativeDriver: true,
       }).start();
@@ -194,7 +195,7 @@ export default function user() {
           top: 0,
           left: 0,
           right: 0,
-          zIndex: 100,
+          zIndex: 1,
         }}
       >
         <Header />
@@ -205,6 +206,8 @@ export default function user() {
         data={feed}
         renderItem={({ item }) => <PostCard post={item} />}
         keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={{ gap: 24 }}
+        ListHeaderComponentStyle={{ paddingTop: 128 }}
         ListHeaderComponent={
           <View style={styles.profileHeader}>
             <View style={styles.coverWrap}>
@@ -333,16 +336,10 @@ export default function user() {
               </View>
 
               <View style={styles.postComposer}>
-                <View style={styles.smallAvatarRing}>
-                  <Image
-                    style={styles.smallAvatar}
-                    source={require("../../assets/img/image.png")}
-                    contentFit="cover"
-                  />
-                </View>
+                <UserAvatar width={32} height={32} />
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.replace("/createPost")}
+                  onPress={() => router.replace("/CreatePost")}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>
@@ -367,8 +364,7 @@ const styles = StyleSheet.create({
   },
   cover: {
     width: "100%",
-    aspectRatio: 16 / 9,
-    opacity: 0.98,
+    aspectRatio: "4/3",
   },
   coverEditBtn: {
     position: "absolute",

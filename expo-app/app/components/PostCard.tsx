@@ -9,8 +9,10 @@ import { Image } from "expo-image";
 import Post from "../types/post";
 import React, { useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
+import IconsAlt from "@expo/vector-icons/FontAwesome";
 import { router } from "expo-router";
 import { getUser } from "../lib/user";
+import { useSelector } from "react-redux";
 
 export default function PostCard({ post }: { post: Post }) {
   const [pressed, setPressed] = useState<string | null>(null);
@@ -22,44 +24,72 @@ export default function PostCard({ post }: { post: Post }) {
     };
 
     fetchAuthor();
-  }, [author]);
+  }, [post.authorId]);
+
+  const user = useSelector((state: any) => state.user.user);
+
+  function goToUserDetails(id: string) {
+    if (id === user.id) {
+      router.push(`/profile`);
+    } else {
+      router.push(`/UserDetails?data=${id}`);
+    }
+  }
+
+  function goToPostDetails(id: number) {
+    router.push(`/PostDetails?data=${id}`);
+  }
 
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <View style={styles.profilePictureContainer}>
-          <Image
-            style={styles.profilePicture}
-            source={
-              author?.profileImg
-                ? { uri: author?.profileImg }
-                : require("../../assets/img/user-default.jpg")
-            }
-            placeholder={"banner"}
-            contentFit="cover"
-            transition={1000}
-          />
+      <Pressable onPress={() => goToPostDetails(post.id)}>
+        <View style={styles.header}>
+          <Pressable
+            style={styles.profilePictureContainer}
+            onPress={() => goToUserDetails(author.id)}
+          >
+            <Image
+              style={styles.profilePicture}
+              source={
+                author?.profileImg
+                  ? { uri: author?.profileImg }
+                  : require("../../assets/img/user-default.jpg")
+              }
+              placeholder={"banner"}
+              contentFit="cover"
+              transition={1000}
+            />
+          </Pressable>
+          <View>
+            <Text style={styles.author}>
+              {author?.userName ? author?.userName : "Loading..."}
+            </Text>
+            <Text>
+              -{" "}
+              {post?.createdAt
+                ? new Date(post.createdAt).toLocaleDateString()
+                : ""}
+            </Text>
+          </View>
+          <View>
+            <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
+              <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>
+                Follow
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View>
-          <Text style={styles.author}>
-            {author?.userName ? author?.userName : "Loading..."}
+        <View style={styles.postContentContainer}>
+          <Text
+            style={[
+              styles.content,
+              post.content.length > 24 ? { fontSize: 16 } : null,
+            ]}
+          >
+            {post.content}
           </Text>
-          <Text>
-            -{" "}
-            {post?.createdAt
-              ? new Date(post.createdAt).toLocaleDateString()
-              : ""}
-          </Text>
         </View>
-        <View>
-          <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
-            <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <View>
-        <Text style={styles.content}>{post.content}</Text>
-      </View>
+      </Pressable>
       <View style={postAction.nav}>
         <Pressable
           onTouchStart={() => {
@@ -73,8 +103,8 @@ export default function PostCard({ post }: { post: Post }) {
             pressed === "like" ? postAction.press : null,
           ]}
         >
-          {/* <Icons name="like" size={24} color="#fff" /> */}
-          <Text>Like</Text>
+          <IconsAlt name="thumbs-up" size={20} color="#fff" />
+          <Text style={{ color: "#fff" }}>Like</Text>
         </Pressable>
         <Pressable
           onTouchStart={() => {
@@ -88,8 +118,8 @@ export default function PostCard({ post }: { post: Post }) {
             pressed === "comment" ? postAction.press : null,
           ]}
         >
-          {/* <Icons name="like" size={24} color="#fff" /> */}
-          <Text>Comment</Text>
+          <Icons name="message-circle" size={20} color="#fff" />
+          <Text style={{ color: "#fff" }}>Comment</Text>
         </Pressable>
         <Pressable
           onTouchStart={() => {
@@ -103,8 +133,8 @@ export default function PostCard({ post }: { post: Post }) {
             pressed === "share" ? postAction.press : null,
           ]}
         >
-          <Icons name="share" size={24} color="#fff" />
-          <Text>Share</Text>
+          <Icons name="share" size={20} color="#fff" />
+          <Text style={{ color: "#fff" }}>Share</Text>
         </Pressable>
       </View>
     </View>
@@ -114,7 +144,7 @@ export default function PostCard({ post }: { post: Post }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "#ffffff",
-    padding: 16,
+    paddingTop: 16,
   },
   author: {
     fontWeight: "bold",
@@ -126,7 +156,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     gap: 12,
   },
+  postContentContainer: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
   content: {
+    fontSize: 24,
     marginBottom: 8,
   },
   profilePicture: {
@@ -145,17 +180,19 @@ const styles = StyleSheet.create({
 const postAction = StyleSheet.create({
   nav: {
     display: "flex",
+    justifyContent: "space-evenly",
     flexDirection: "row",
+    backgroundColor: "#2f323a",
   },
   actionBtn: {
     flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#e2e2e26a",
-    padding: 8,
-    marginHorizontal: 4,
-    borderRadius: 8,
+    paddingVertical: 10,
+    gap: 10,
   },
   press: {
-    backgroundColor: "#e2e2e2",
+    backgroundColor: "#1d1d1d",
   },
 });

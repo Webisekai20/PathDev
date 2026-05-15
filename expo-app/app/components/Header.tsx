@@ -162,11 +162,7 @@ export default function Header() {
 }
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
     backgroundColor: "#302175",
-    top: 0,
-    left: 0,
-    right: 0,
     paddingTop: 12,
   },
   nav: {
