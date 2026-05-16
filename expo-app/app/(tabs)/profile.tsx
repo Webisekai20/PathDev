@@ -79,7 +79,6 @@ export default function UserProfile() {
     lastOffset.current = currentOffset;
 
     setShowHeader(diff < 0);
-    console.log(`${diff}`);
   };
 
   const saveProfile = async () => {
@@ -213,7 +212,7 @@ export default function UserProfile() {
       </Animated.View>
       <Animated.FlatList
         onScroll={handleScroll}
-        scrollEventThrottle={200}
+        scrollEventThrottle={0}
         data={feed}
         renderItem={({ item }) => <PostCard post={item} />}
         keyExtractor={(item) => item.id.toString()}

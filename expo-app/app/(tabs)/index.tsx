@@ -115,9 +115,7 @@ export default function Home() {
     const diff = currentOffset - lastOffset.current;
 
     lastOffset.current = currentOffset;
-
     setShowHeader(diff < 0);
-    console.log(`${diff}`);
   };
 
   if (!isLoaded) {
@@ -148,7 +146,7 @@ export default function Home() {
         </Animated.View>
         <Animated.FlatList
           onScroll={handleScroll}
-          scrollEventThrottle={200}
+          scrollEventThrottle={0}
           data={feed}
           contentContainerStyle={{ gap: 24 }}
           ListHeaderComponentStyle={{ paddingTop: 128 }}
