@@ -6,7 +6,7 @@ import { useLocalSearchParams } from "expo-router";
 import { getUser } from "./lib/user";
 import { getPostsByAuthor } from "./lib/post";
 
-export default function userDetails() {
+export default function UserDetails() {
   const [feed, setFeed] = useState<Array<any>>();
   const [user, setUser] = useState<any>();
   const { data } = useLocalSearchParams();

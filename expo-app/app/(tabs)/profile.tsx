@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
   Alert,
+  useAnimatedValue,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { PatchUserRequest } from "../lib/user";
@@ -27,13 +28,14 @@ export default function UserProfile() {
   const dispatch = useDispatch();
   const { userId } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const [draftFirstName, setDraftFirstName] = useState("");
-  const [draftLastName, setDraftLastName] = useState("");
-  const [draftBio, setDraftBio] = useState("");
+  const [draftFirstName, setDraftFirstName] = useState<any>();
+  const [draftLastName, setDraftLastName] = useState<any>();
+  const [draftBio, setDraftBio] = useState<any>();
   const [feed, setFeed] = useState<Array<any>>();
+  const [showHeader, setShowHeader] = useState<boolean>(true);
 
   const lastOffset = useRef(0);
-  const translateY = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useAnimatedValue(-150);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -44,6 +46,29 @@ export default function UserProfile() {
     fetchPosts();
   }, [user?.id]);
 
+  useEffect(() => {
+    const fadeIn = () => {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    };
+    const fadeOut = () => {
+      Animated.timing(fadeAnim, {
+        toValue: -150,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    };
+
+    if (showHeader) {
+      fadeIn();
+    } else {
+      fadeOut();
+    }
+  }, [showHeader]);
+
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
   }) => {
@@ -51,47 +76,33 @@ export default function UserProfile() {
 
     const diff = currentOffset - lastOffset.current;
 
-    if (diff > 5) {
-      Animated.timing(translateY, {
-        toValue: -150,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-
-    if (diff < -5) {
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-
     lastOffset.current = currentOffset;
+
+    setShowHeader(diff < 0);
+    console.log(`${diff}`);
   };
 
   const saveProfile = async () => {
-    console.log("am I even called?");
     if (!userId || !user) return;
 
     const patch: PatchUserRequest = {};
 
     if (draftFirstName !== user.fName) {
       patch.fName = draftFirstName;
-      setDraftFirstName("");
+      setDraftFirstName(null);
     }
 
     if (draftLastName !== user.lName) {
       patch.lName = draftLastName;
-      setDraftLastName("");
+      setDraftLastName(null);
     }
 
     if (draftBio !== user.lName) {
       patch.bio = draftBio;
-      setDraftBio("");
+      setDraftBio(null);
     }
 
-    if (Object.keys(patch).length === 0) return;
+    if (!patch.fName && !patch.fName && !patch.bio) return;
 
     await patchUser(patch, userId, dispatch);
   };
@@ -190,7 +201,7 @@ export default function UserProfile() {
     <View style={styles.container}>
       <Animated.View
         style={{
-          transform: [{ translateY }],
+          transform: [{ translateY: fadeAnim }],
           position: "absolute",
           top: 0,
           left: 0,
@@ -339,7 +350,7 @@ export default function UserProfile() {
                 <UserAvatar width={32} height={32} />
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.replace("/CreatePost")}
+                  onPress={() => router.push("/CreatePost")}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>

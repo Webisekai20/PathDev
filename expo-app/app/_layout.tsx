@@ -20,12 +20,12 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" options={{ headerShown: false }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen
-              name="createPost"
+              name="CreatePost"
               options={{ title: "Create Post" }}
             />
-            <Stack.Screen name="settings" options={{ title: "Settings" }} />
+            <Stack.Screen name="Settings" options={{ title: "Settings" }} />
             <Stack.Screen
-              name="createGroup"
+              name="CreateGroup"
               options={{ title: "Create Group" }}
             />
           </Stack>

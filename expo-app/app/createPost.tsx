@@ -22,6 +22,8 @@ export default function CreatePost() {
 
   const createPost = async () => {
     try {
+      if (!draftContent && draftTags.length === 0 && draftImages.length === 0)
+        return;
       await postPost({
         title: `${user.userName}-${Date.now()}`,
         content: draftContent,

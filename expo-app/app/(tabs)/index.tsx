@@ -6,6 +6,7 @@ import {
   Pressable,
   Animated,
   FlatList,
+  useAnimatedValue,
 } from "react-native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
@@ -54,9 +55,10 @@ export default function Home() {
     treatPendingAsSignedOut: false,
   });
   const [feed, setFeed] = useState<Array<any>>();
+  const [showHeader, setShowHeader] = useState<boolean>(true);
 
   const lastOffset = useRef(0);
-  const translateY = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useAnimatedValue(-150);
 
   const dispatch = useDispatch();
 
@@ -82,6 +84,29 @@ export default function Home() {
     fetchPosts();
   }, []);
 
+  useEffect(() => {
+    const fadeIn = () => {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    };
+    const fadeOut = () => {
+      Animated.timing(fadeAnim, {
+        toValue: -150,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    };
+
+    if (showHeader) {
+      fadeIn();
+    } else {
+      fadeOut();
+    }
+  }, [showHeader]);
+
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
   }) => {
@@ -89,23 +114,10 @@ export default function Home() {
 
     const diff = currentOffset - lastOffset.current;
 
-    if (diff > 2) {
-      Animated.timing(translateY, {
-        toValue: -150,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-
-    if (diff < -2) {
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-
     lastOffset.current = currentOffset;
+
+    setShowHeader(diff < 0);
+    console.log(`${diff}`);
   };
 
   if (!isLoaded) {
@@ -124,7 +136,7 @@ export default function Home() {
       <View style={styles.container}>
         <Animated.View
           style={{
-            transform: [{ translateY }],
+            transform: [{ translateY: fadeAnim }],
             position: "absolute",
             top: 0,
             left: 0,

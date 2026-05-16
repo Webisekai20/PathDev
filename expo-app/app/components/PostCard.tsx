@@ -17,6 +17,8 @@ import { useSelector } from "react-redux";
 export default function PostCard({ post }: { post: Post }) {
   const [pressed, setPressed] = useState<string | null>(null);
   const [author, setAuthor] = useState<any>();
+  const [liked, setLiked] = useState<boolean>(false);
+
   useEffect(() => {
     const fetchAuthor = async () => {
       const author = await getUser(post.authorId);
@@ -43,11 +45,21 @@ export default function PostCard({ post }: { post: Post }) {
   return (
     <View style={styles.card}>
       <Pressable onPress={() => goToPostDetails(post.id)}>
-        <View style={styles.header}>
-          <Pressable
-            style={styles.profilePictureContainer}
-            onPress={() => goToUserDetails(author.id)}
-          >
+        <Pressable
+          style={[
+            styles.header,
+            pressed === "header" ? { backgroundColor: "#efefef" } : null,
+          ]}
+          onTouchStart={() => {
+            setPressed("header");
+          }}
+          onTouchEnd={() => {
+            setPressed(null);
+          }}
+          onTouchCancel={() => setPressed(null)}
+          onPress={() => goToUserDetails(author.id)}
+        >
+          <View style={styles.profilePictureContainer}>
             <Image
               style={styles.profilePicture}
               source={
@@ -59,7 +71,7 @@ export default function PostCard({ post }: { post: Post }) {
               contentFit="cover"
               transition={1000}
             />
-          </Pressable>
+          </View>
           <View>
             <Text style={styles.author}>
               {author?.userName ? author?.userName : "Loading..."}
@@ -78,7 +90,7 @@ export default function PostCard({ post }: { post: Post }) {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Pressable>
         <View style={styles.postContentContainer}>
           <Text
             style={[
@@ -98,13 +110,22 @@ export default function PostCard({ post }: { post: Post }) {
           onTouchEnd={() => {
             setPressed(null);
           }}
+          onPress={() => setLiked(!liked)}
           style={[
             postAction.actionBtn,
             pressed === "like" ? postAction.press : null,
           ]}
         >
-          <IconsAlt name="thumbs-up" size={20} color="#fff" />
-          <Text style={{ color: "#fff" }}>Like</Text>
+          <IconsAlt
+            name="thumbs-up"
+            size={20}
+            color={liked ? "#549cfa" : "#cccccc"}
+          />
+          <Text
+            style={[{ color: "#fff" }, liked ? { color: "#549cfa" } : null]}
+          >
+            Like
+          </Text>
         </Pressable>
         <Pressable
           onTouchStart={() => {
@@ -144,7 +165,6 @@ export default function PostCard({ post }: { post: Post }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "#ffffff",
-    paddingTop: 16,
   },
   author: {
     fontWeight: "bold",
@@ -153,6 +173,8 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
+    padding: 8,
+    paddingTop: 16,
     marginBottom: 12,
     gap: 12,
   },
