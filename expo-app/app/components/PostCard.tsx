@@ -18,13 +18,13 @@ export default function PostCard({ post }: { post: Post }) {
   const [pressed, setPressed] = useState<string | null>(null);
   const [author, setAuthor] = useState<any>();
   const [liked, setLiked] = useState<boolean>(false);
+  const [likeCount, setLikeCount] = useState<number>(0);
 
   useEffect(() => {
     const fetchAuthor = async () => {
       const author = await getUser(post.authorId);
       setAuthor(author);
     };
-
     fetchAuthor();
   }, [post.authorId]);
 
@@ -42,120 +42,116 @@ export default function PostCard({ post }: { post: Post }) {
     router.push(`/PostDetails?data=${id}`);
   }
 
+  function handleLike() {
+    setLiked((prev) => {
+      setLikeCount((c) => (prev ? c - 1 : c + 1));
+      return !prev;
+    });
+  }
+
   return (
     <View style={styles.card}>
-      <Pressable onPress={() => goToPostDetails(post.id)}>
-        <Pressable
-          style={[
-            styles.header,
-            pressed === "header" ? { backgroundColor: "#efefef" } : null,
-          ]}
-          onTouchStart={() => {
-            setPressed("header");
-          }}
-          onTouchEnd={() => {
-            setPressed(null);
-          }}
-          onTouchCancel={() => setPressed(null)}
-          onPress={() => goToUserDetails(author.id)}
-        >
-          <View style={styles.profilePictureContainer}>
-            <Image
-              style={styles.profilePicture}
-              source={
-                author?.profileImg
-                  ? { uri: author?.profileImg }
-                  : require("../../assets/img/user-default.jpg")
-              }
-              placeholder={"banner"}
-              contentFit="cover"
-              transition={1000}
-            />
-          </View>
-          <View>
-            <Text style={styles.author}>
-              {author?.userName ? author?.userName : "Loading..."}
-            </Text>
-            <Text>
-              -{" "}
-              {post?.createdAt
-                ? new Date(post.createdAt).toLocaleDateString()
-                : ""}
-            </Text>
-          </View>
-          <View>
-            <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
-              <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>
-                Follow
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </Pressable>
-        <View style={styles.postContentContainer}>
-          <Text
-            style={[
-              styles.content,
-              post.content.length > 24 ? { fontSize: 16 } : null,
-            ]}
-          >
-            {post.content}
+      {/* Header */}
+      <Pressable
+        style={({ pressed: p }) => [styles.header, p && styles.headerPressed]}
+        onPress={() => author && goToUserDetails(author.id)}
+      >
+        <View style={styles.avatarWrapper}>
+          <Image
+            style={styles.avatar}
+            source={
+              author?.profileImg
+                ? { uri: author?.profileImg }
+                : require("../../assets/img/user-default.jpg")
+            }
+            contentFit="cover"
+            transition={400}
+          />
+          <View style={styles.onlineDot} />
+        </View>
+
+        <View style={styles.authorInfo}>
+          <Text style={styles.authorName}>
+            {author?.userName ?? "Loading..."}
+          </Text>
+          <Text style={styles.timestamp}>
+            {post?.createdAt
+              ? new Date(post.createdAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : ""}
           </Text>
         </View>
+
+        {user.id === author.id ? null : (
+          <TouchableOpacity style={styles.followBtn} activeOpacity={0.75}>
+            <Text style={styles.followBtnText}>Follow</Text>
+          </TouchableOpacity>
+        )}
       </Pressable>
-      <View style={postAction.nav}>
-        <Pressable
-          onTouchStart={() => {
-            setPressed("like");
-          }}
-          onTouchEnd={() => {
-            setPressed(null);
-          }}
-          onPress={() => setLiked(!liked)}
+
+      {/* Body */}
+      <Pressable
+        onPress={() => goToPostDetails(post.id)}
+        style={({ pressed: p }) => [styles.body, p && styles.bodyPressed]}
+      >
+        <Text
           style={[
-            postAction.actionBtn,
-            pressed === "like" ? postAction.press : null,
+            styles.content,
+            post.content.length > 80 && styles.contentSmall,
+          ]}
+        >
+          {post.content}
+        </Text>
+      </Pressable>
+
+      {/* Divider */}
+      <View style={styles.divider} />
+
+      {/* Actions */}
+      <View style={styles.actions}>
+        <Pressable
+          onPress={handleLike}
+          style={({ pressed: p }) => [
+            styles.actionBtn,
+            p && styles.actionBtnPressed,
           ]}
         >
           <IconsAlt
-            name="thumbs-up"
-            size={20}
-            color={liked ? "#549cfa" : "#cccccc"}
+            name={liked ? "thumbs-up" : "thumbs-o-up"}
+            size={18}
+            color={liked ? "#4f8ef7" : "#8a8f9e"}
           />
-          <Text
-            style={[{ color: "#fff" }, liked ? { color: "#549cfa" } : null]}
-          >
-            Like
+          <Text style={[styles.actionLabel, liked && styles.actionLabelActive]}>
+            {likeCount}
           </Text>
         </Pressable>
+
+        <View style={styles.actionDivider} />
+
         <Pressable
-          onTouchStart={() => {
-            setPressed("comment");
-          }}
-          onTouchEnd={() => {
-            setPressed(null);
-          }}
-          style={[
-            postAction.actionBtn,
-            pressed === "comment" ? postAction.press : null,
+          onPress={() => goToPostDetails(post.id)}
+          style={({ pressed: p }) => [
+            styles.actionBtn,
+            p && styles.actionBtnPressed,
           ]}
         >
-          <Icons name="message-circle" size={20} color="#fff" />
-          <Text style={{ color: "#fff" }}>Comment</Text>
+          <Icons name="message-circle" size={18} color="#8a8f9e" />
+          <Text style={styles.actionLabel}>Comment</Text>
         </Pressable>
+
+        <View style={styles.actionDivider} />
+
         <Pressable
-          onTouchStart={() => {
-            setPressed("share");
-          }}
-          onTouchEnd={() => {
-            setPressed(null);
-          }}
-          style={[
-            postAction.actionBtn,
-            pressed === "share" ? postAction.press : null,
+          style={({ pressed: p }) => [
+            styles.actionBtn,
+            p && styles.actionBtnPressed,
           ]}
         >
-          <Icons name="share" size={20} color="#fff" />
-          <Text style={{ color: "#fff" }}>Share</Text>
+          <Icons name="share-2" size={18} color="#8a8f9e" />
+          <Text style={styles.actionLabel}>Share</Text>
         </Pressable>
       </View>
     </View>
@@ -165,56 +161,134 @@ export default function PostCard({ post }: { post: Post }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "#ffffff",
+    borderRadius: 16,
+    marginHorizontal: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
+    overflow: "hidden",
   },
-  author: {
-    fontWeight: "bold",
-  },
+
+  // Header
   header: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    padding: 8,
+    paddingHorizontal: 16,
     paddingTop: 16,
-    marginBottom: 12,
-    gap: 12,
+    paddingBottom: 12,
+    gap: 10,
   },
-  postContentContainer: {
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+  headerPressed: {
+    backgroundColor: "#f7f8fa",
+  },
+  avatarWrapper: {
+    position: "relative",
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#e0e4ef",
+  },
+  onlineDot: {
+    position: "absolute",
+    bottom: 1,
+    right: 1,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#34d399",
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+  authorInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  authorName: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#1a1d27",
+    letterSpacing: 0.1,
+  },
+  timestamp: {
+    fontSize: 12,
+    color: "#9ba3b8",
+  },
+  followBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: "#eef2ff",
+    borderWidth: 1,
+    borderColor: "#c7d2fe",
+  },
+  followBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#4f6ef7",
+    letterSpacing: 0.2,
+  },
+
+  // Body
+  body: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+  bodyPressed: {
+    backgroundColor: "#fafbff",
   },
   content: {
-    fontSize: 24,
-    marginBottom: 8,
+    fontSize: 22,
+    fontWeight: "600",
+    color: "#1a1d27",
+    lineHeight: 30,
+    letterSpacing: -0.2,
   },
-  profilePicture: {
-    width: 48,
-    height: 48,
-    borderRadius: 50,
-    backgroundColor: "#000",
+  contentSmall: {
+    fontSize: 15,
+    fontWeight: "400",
+    lineHeight: 22,
+    color: "#3a3f52",
   },
-  profilePictureContainer: {
-    borderColor: "#9cb6fe",
-    borderWidth: 2,
-    borderRadius: 50,
-  },
-});
 
-const postAction = StyleSheet.create({
-  nav: {
-    display: "flex",
-    justifyContent: "space-evenly",
+  // Divider
+  divider: {
+    height: 1,
+    backgroundColor: "#f0f2f7",
+    marginHorizontal: 16,
+  },
+
+  // Actions
+  actions: {
     flexDirection: "row",
-    backgroundColor: "#2f323a",
+    alignItems: "center",
   },
   actionBtn: {
     flex: 1,
     flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 10,
-    gap: 10,
+    justifyContent: "center",
+    paddingVertical: 12,
+    gap: 6,
   },
-  press: {
-    backgroundColor: "#1d1d1d",
+  actionBtnPressed: {
+    backgroundColor: "#f5f7ff",
+  },
+  actionLabel: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#8a8f9e",
+  },
+  actionLabelActive: {
+    color: "#4f8ef7",
+    fontWeight: "700",
+  },
+  actionDivider: {
+    width: 1,
+    height: 18,
+    backgroundColor: "#eef0f5",
   },
 });

@@ -3,261 +3,332 @@ import {
   Text,
   View,
   Pressable,
-  // Pressable,
-  Button,
   Modal,
+  TouchableOpacity,
+  Platform,
 } from "react-native";
-import { router, usePathname, Redirect } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
 
+const NAV_TABS = [
+  { icon: "home", route: "/" },
+  { icon: "search", route: "/search" },
+  { icon: "users", route: "/friends" },
+  { icon: "bell", route: "/notification" },
+];
+
+function DrawerItem({
+  icon,
+  label,
+  onPress,
+  danger,
+}: {
+  icon: string;
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [drawer.item, pressed && drawer.itemPressed]}
+    >
+      <Icons
+        name={icon as any}
+        size={18}
+        color={danger ? "#ef5350" : "#5c6bc0"}
+      />
+      <Text style={[drawer.itemLabel, danger && drawer.itemLabelDanger]}>
+        {label}
+      </Text>
+      <Icons
+        name="chevron-right"
+        size={16}
+        color={danger ? "#ef5350" : "#bdc3e8"}
+        style={{ marginLeft: "auto" }}
+      />
+    </Pressable>
+  );
+}
+
 export default function Header() {
   const { isSignedIn, signOut } = useClerk();
   const pathName = usePathname();
-  const [visible, setVisible] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   if (!isSignedIn) {
     router.replace("/sign-in");
+    return null;
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.headingContainer}>
-        <Text style={styles.heading}>PathDev</Text>
-        {isSignedIn ? (
-          <View style={styles.menu}>
-            <Pressable
-              onPress={() =>
-                visible == false ? setVisible(true) : setVisible(false)
-              }
-              style={pop_up.menuButton}
-            >
-              <Icons name="menu" size={30} color="#fff" />
-            </Pressable>
-            <Modal
-              transparent={true}
-              visible={visible}
-              animationType="fade"
-              onRequestClose={() => setVisible(false)}
-            >
-              <View style={pop_up.overlay}>
-                <View style={pop_up.popup}>
-                  <Pressable
-                    onPress={() => setVisible(false)}
-                    style={pop_up.group}
-                  >
-                    <Text
-                      style={[pop_up.linkButtonText, { alignSelf: "center" }]}
-                    >
-                      Close
-                    </Text>
-                  </Pressable>
+      {/* Top bar */}
+      <View style={styles.topBar}>
+        <Text style={styles.wordmark}>PathDev</Text>
 
-                  <Text style={pop_up.groupTitle}> Settings</Text>
-                  <View style={pop_up.group}>
-                    <Pressable
-                      onPress={() => {
-                        // setVisible(false);
-                        // alert("Settings clicked");
-                        router.push("../settings");
-                      }}
-                      style={pop_up.linkButton}
-                    >
-                      <Icons name="settings" size={24} color="#fff" />
-                      <Text style={pop_up.linkButtonText}>Settings</Text>
-                    </Pressable>
-
-                    <Pressable
-                      style={pop_up.linkButton}
-                      onPress={() => signOut()}
-                    >
-                      <Icons name="log-out" size={24} color="#fff" />
-                      <Text style={pop_up.linkButtonText}>Sign Out</Text>
-                    </Pressable>
-                  </View>
-
-                  <Text style={pop_up.groupTitle}> Groups</Text>
-                  <View style={pop_up.group}>
-                    <Pressable
-                      style={pop_up.linkButton}
-                      onPress={() => {
-                        router.push("../createGroup");
-                      }}
-                    >
-                      <Icons name="plus" size={24} color="#fff" />
-                      <Text style={pop_up.linkButtonText}>Create Group</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-            </Modal>
-          </View>
-        ) : (
-          <View>
-            <Button
-              title="Sign In"
-              onPress={() => router.replace("/sign-in")}
-            />
-          </View>
-        )}
+        <Pressable
+          onPress={() => setMenuVisible(true)}
+          style={({ pressed }) => [
+            styles.menuBtn,
+            pressed && styles.menuBtnPressed,
+          ]}
+          hitSlop={8}
+        >
+          <Icons name="menu" size={22} color="#e8eaf6" />
+        </Pressable>
       </View>
+
+      {/* Nav tabs */}
       <View style={styles.nav}>
+        {NAV_TABS.map(({ icon, route }) => {
+          const active = pathName === route;
+          return (
+            <Pressable
+              key={route}
+              onPress={() => router.replace(route)}
+              style={({ pressed }) => [
+                styles.tabBtn,
+                pressed && styles.tabBtnPressed,
+                active && styles.tabBtnActive,
+              ]}
+            >
+              <Icons
+                name={icon as any}
+                size={22}
+                color={active ? "#fff" : "#9fa8da"}
+              />
+              {active && <View style={styles.activeIndicator} />}
+            </Pressable>
+          );
+        })}
+
+        {/* Profile tab */}
         <Pressable
-          onPress={() => {
-            router.replace("/");
-          }}
-          style={[styles.tabBtn, pathName === "/" ? styles.focused : null]}
-        >
-          <Icons name="home" size={24} color="#fff" />
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            router.push("/search");
-          }}
-          style={[
+          onPress={() => router.push("/profile")}
+          style={({ pressed }) => [
             styles.tabBtn,
-            pathName === "/explore" ? styles.focused : null,
+            pressed && styles.tabBtnPressed,
+            pathName === "/profile" && styles.tabBtnActive,
           ]}
         >
-          <Icons name="search" size={24} color="#fff" />
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            router.push("/friends");
-          }}
-          style={[
-            styles.tabBtn,
-            pathName === "/friends" ? styles.focused : null,
-          ]}
-        >
-          <Icons name="users" size={24} color="#fff" />
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            router.push("/notification");
-          }}
-          style={[
-            styles.tabBtn,
-            pathName === "/notifications" ? styles.focused : null,
-          ]}
-        >
-          <Icons name="bell" size={24} color="#fff" />
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            router.push("/profile");
-          }}
-          style={[
-            styles.tabBtn,
-            pathName === "/profile" ? styles.focused : null,
-          ]}
-        >
-          <UserAvatar borderColor="#ffffff47" borderWidth={2} />
+          <UserAvatar
+            borderColor={pathName === "/profile" ? "#fff" : "#9fa8da"}
+            borderWidth={2}
+          />
+          {pathName === "/profile" && <View style={styles.activeIndicator} />}
         </Pressable>
       </View>
+
+      {/* Slide-in drawer/sidebar */}
+      <Modal
+        transparent
+        visible={menuVisible}
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+        statusBarTranslucent
+      >
+        <Pressable style={drawer.overlay} onPress={() => setMenuVisible(false)}>
+          <Pressable style={drawer.panel} onPress={(e) => e.stopPropagation()}>
+            {/* Drawer header */}
+            <View style={drawer.panelHeader}>
+              <Text style={drawer.panelTitle}>Menu</Text>
+              <Pressable
+                onPress={() => setMenuVisible(false)}
+                style={({ pressed }) => [
+                  drawer.closeBtn,
+                  pressed && drawer.closeBtnPressed,
+                ]}
+                hitSlop={8}
+              >
+                <Icons name="x" size={20} color="#5c6bc0" />
+              </Pressable>
+            </View>
+
+            <Text style={drawer.sectionLabel}>ACCOUNT</Text>
+            <View style={drawer.section}>
+              <DrawerItem
+                icon="settings"
+                label="Settings"
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push("../settings");
+                }}
+              />
+              <View style={drawer.itemDivider} />
+              <DrawerItem
+                icon="log-out"
+                label="Sign Out"
+                danger
+                onPress={() => {
+                  setMenuVisible(false);
+                  signOut();
+                }}
+              />
+            </View>
+
+            <Text style={drawer.sectionLabel}>GROUPS</Text>
+            <View style={drawer.section}>
+              <DrawerItem
+                icon="plus-circle"
+                label="Create Group"
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push("../createGroup");
+                }}
+              />
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#302175",
-    paddingTop: 12,
+    backgroundColor: "#2a1f6e",
+    paddingTop: Platform.OS === "ios" ? 52 : 32,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
   },
-  nav: {
-    display: "flex",
+
+  topBar: {
     flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 18,
+    paddingBottom: 10,
+  },
+  wordmark: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#ffffff",
+    letterSpacing: 1.2,
+    fontFamily: Platform.OS === "ios" ? "Courier New" : "monospace",
+  },
+  menuBtn: {
+    padding: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#ffffff22",
+    backgroundColor: "#ffffff0d",
+  },
+  menuBtnPressed: {
+    backgroundColor: "#ffffff22",
+  },
+
+  // Nav tabs
+  nav: {
+    flexDirection: "row",
+    paddingHorizontal: 4,
   },
   tabBtn: {
     flex: 1,
+    alignItems: "center",
     justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 12,
+    position: "relative",
+    borderRadius: 8,
+    marginHorizontal: 2,
+    marginBottom: 6,
   },
-  headingContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
+  tabBtnPressed: {
+    backgroundColor: "#ffffff12",
   },
-  heading: {
-    fontFamily: "monospace, sans-serif",
-    color: "#fff",
-    fontSize: 24,
+  tabBtnActive: {
+    backgroundColor: "#ffffff18",
   },
-
-  menu: {},
-  linkButton: {
-    backgroundColor: "#007AFF00",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  linkButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  userSignOut: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    gap: 12,
-  },
-  focused: {
-    backgroundColor: "#0000004f",
-    boxShadow: "inset 0px -55px 12px -50px #478dcf",
-  },
-
-  item: {
-    padding: 10,
-    fontSize: 16,
+  activeIndicator: {
+    position: "absolute",
+    bottom: -2,
+    width: 20,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "#7c8ef7",
   },
 });
 
-const pop_up = StyleSheet.create({
-  menuButton: {
-    padding: 6,
-    // backgroundColor: "#007AFF",
-    borderWidth: 1,
-    borderColor: "#007bffad",
-    borderRadius: 5,
-  },
+const drawer = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.3)",
-    // justifyContent: "center",
-    alignItems: "flex-end",
-  },
-  popup: {
-    backgroundColor: "white",
-    padding: 10,
-    height: "100%",
-    width: 200,
-    gap: 5,
-  },
-  linkButton: {
-    display: "flex",
+    backgroundColor: "rgba(10, 8, 30, 0.55)",
+    justifyContent: "flex-end",
     flexDirection: "row",
-    gap: 8,
-
-    padding: 6,
+  },
+  panel: {
+    width: 260,
+    height: "100%",
+    backgroundColor: "#ffffff",
+    paddingTop: Platform.OS === "ios" ? 56 : 36,
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+    gap: 4,
+  },
+  panelHeader: {
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 20,
   },
-  linkButtonText: {
-    color: "#fff",
-    fontSize: 16,
+  panelTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#1a1d27",
+    letterSpacing: 0.2,
+  },
+  closeBtn: {
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: "#eef0ff",
+  },
+  closeBtnPressed: {
+    backgroundColor: "#dde0ff",
+  },
+
+  sectionLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#9fa8da",
+    letterSpacing: 1.4,
+    marginTop: 12,
+    marginBottom: 4,
+    marginLeft: 4,
+  },
+  section: {
+    backgroundColor: "#f7f8ff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e8eaf6",
+    overflow: "hidden",
+  },
+  item: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+  },
+  itemPressed: {
+    backgroundColor: "#eef0ff",
+  },
+  itemLabel: {
+    fontSize: 15,
     fontWeight: "600",
+    color: "#2a1f6e",
   },
-  group: {
-    backgroundColor: "#007AFF",
-    padding: 6,
+  itemLabelDanger: {
+    color: "#ef5350",
   },
-  groupTitle: {
-    marginTop: 8,
-    // alignItems: "center",
+  itemDivider: {
+    height: 1,
+    backgroundColor: "#e8eaf6",
+    marginHorizontal: 14,
   },
 });

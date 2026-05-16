@@ -5,47 +5,74 @@ import {
   ActivityIndicator,
   Pressable,
   Animated,
-  FlatList,
   useAnimatedValue,
 } from "react-native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
-import { router, Redirect } from "expo-router";
+import { router } from "expo-router";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/clerk-expo";
-import { getUser, getUsers } from "../lib/user";
+import { getUser } from "../lib/user";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../store/user";
 import { getPosts } from "../lib/post";
+import Icons from "@expo/vector-icons/Feather";
 
 const PostForm = ({ profileImg }: { profileImg?: string }) => {
   return (
-    <View style={postFormStyles.postForm}>
-      <View style={{ flexDirection: "row", gap: 12 }}>
-        <Image
-          style={postFormStyles.profilePicture}
-          source={
-            profileImg
-              ? { uri: profileImg }
-              : require("../../assets/img/user-default.jpg")
-          }
-          placeholder={"banner"}
-          contentFit="cover"
-          transition={1000}
-        ></Image>
+    <View style={postFormStyles.card}>
+      <View style={postFormStyles.row}>
+        <View style={postFormStyles.avatarWrapper}>
+          <Image
+            style={postFormStyles.avatar}
+            source={
+              profileImg
+                ? { uri: profileImg }
+                : require("../../assets/img/user-default.jpg")
+            }
+            contentFit="cover"
+            transition={400}
+          />
+        </View>
+
         <Pressable
-          onPress={() => {
-            router.push("/CreatePost");
-          }}
-          style={postFormStyles.actionPost}
+          onPress={() => router.push("/CreatePost")}
+          style={({ pressed }) => [
+            postFormStyles.input,
+            pressed && postFormStyles.inputPressed,
+          ]}
         >
-          <Text>What's on your mind?</Text>
+          <Text style={postFormStyles.inputText}>What's on your mind?</Text>
         </Pressable>
       </View>
-      <Pressable onPress={() => {}} style={postFormStyles.actionStory}>
-        <Text>+</Text>
-      </Pressable>
+
+      <View style={postFormStyles.divider} />
+
+      <View style={postFormStyles.quickActions}>
+        <Pressable
+          style={({ pressed }) => [
+            postFormStyles.quickBtn,
+            pressed && postFormStyles.quickBtnPressed,
+          ]}
+          onPress={() => router.push("/CreatePost")}
+        >
+          <Icons name="image" size={16} color="#34d399" />
+          <Text style={postFormStyles.quickBtnText}>Photo</Text>
+        </Pressable>
+
+        <View style={postFormStyles.quickDivider} />
+
+        <Pressable
+          style={({ pressed }) => [
+            postFormStyles.quickBtn,
+            pressed && postFormStyles.quickBtnPressed,
+          ]}
+        >
+          <Icons name="smile" size={16} color="#a78bfa" />
+          <Text style={postFormStyles.quickBtnText}>Feeling</Text>
+        </Pressable>
+      </View>
     </View>
   );
 };
@@ -65,11 +92,9 @@ export default function Home() {
   useEffect(() => {
     const loadUser = async () => {
       if (!userId) return;
-
       const user = await getUser(userId);
       dispatch(setUser(user));
     };
-
     if (userId) loadUser();
   }, [userId]);
 
@@ -80,132 +105,203 @@ export default function Home() {
       const userFeed = await getPosts();
       setFeed(userFeed);
     };
-
     fetchPosts();
   }, []);
 
   useEffect(() => {
-    const fadeIn = () => {
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-    };
-    const fadeOut = () => {
-      Animated.timing(fadeAnim, {
-        toValue: -150,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-    };
-
-    if (showHeader) {
-      fadeIn();
-    } else {
-      fadeOut();
-    }
+    Animated.timing(fadeAnim, {
+      toValue: showHeader ? 0 : -150,
+      duration: 280,
+      useNativeDriver: true,
+    }).start();
   }, [showHeader]);
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
   }) => {
     const currentOffset = event.nativeEvent.contentOffset.y;
-
     const diff = currentOffset - lastOffset.current;
-
     lastOffset.current = currentOffset;
-    setShowHeader(diff < 0);
+    setShowHeader(diff < 0 || currentOffset < 10);
   };
 
   if (!isLoaded) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color="#4f6ef7" />
+        <Text style={styles.loadingText}>Loading your feed…</Text>
       </View>
     );
   }
+
   if (!isSignedIn) {
     router.replace("/(auth)");
+    return null;
   }
 
   return (
-    <>
-      <View style={styles.container}>
-        <Animated.View
-          style={{
-            transform: [{ translateY: fadeAnim }],
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 1,
-          }}
-        >
-          <Header />
-        </Animated.View>
-        <Animated.FlatList
-          onScroll={handleScroll}
-          scrollEventThrottle={0}
-          data={feed}
-          contentContainerStyle={{ gap: 24 }}
-          ListHeaderComponentStyle={{ paddingTop: 128 }}
-          renderItem={({ item }) => <PostCard post={item} />}
-          keyExtractor={(item) => item.id.toString()}
-          ListHeaderComponent={
-            <>
-              <PostForm profileImg={user?.profileImg} />
-            </>
-          }
-        />
-      </View>
-    </>
+    <View style={styles.container}>
+      {/* Show/Hide Header */}
+      <Animated.View
+        style={[
+          styles.headerContainer,
+          { transform: [{ translateY: fadeAnim }] },
+        ]}
+      >
+        <Header />
+      </Animated.View>
+
+      {/* Feet */}
+      <Animated.FlatList
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        data={feed}
+        contentContainerStyle={styles.feedContent}
+        ListHeaderComponentStyle={styles.feedHeader}
+        renderItem={({ item }) => <PostCard post={item} />}
+        keyExtractor={(item) => item.id.toString()}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        // Header(Everything above the feed)
+        ListHeaderComponent={<PostForm profileImg={user?.profileImg} />}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Icons name="inbox" size={40} color="#c7cad6" />
+            <Text style={styles.emptyTitle}>Nothing here yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Follow people to see their posts
+            </Text>
+          </View>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#e7e7e7",
+    flex: 1,
+    backgroundColor: "#f0f2f8",
   },
-  focused: {
-    backgroundColor: "#0000001a",
+  headerContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
+  feedContent: {
+    paddingBottom: 32,
+    gap: 0,
+  },
+  feedHeader: {
+    paddingTop: 120,
+    paddingBottom: 12,
+    paddingHorizontal: 12,
   },
   centered: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#fff",
-    padding: 40,
+    backgroundColor: "#f0f2f8",
+    gap: 12,
+  },
+  loadingText: {
+    fontSize: 14,
+    color: "#9ba3b8",
+    fontWeight: "500",
+  },
+  emptyState: {
+    alignItems: "center",
+    paddingTop: 60,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#3a3f52",
+    marginTop: 8,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: "#9ba3b8",
   },
 });
+
 const postFormStyles = StyleSheet.create({
-  postForm: {
+  card: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
+    overflow: "hidden",
+  },
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 24,
+    gap: 12,
     padding: 14,
-    backgroundColor: "#ffffff",
   },
-  actionPost: {
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#000",
-    borderRadius: 50,
+  avatarWrapper: {
+    shadowColor: "#4f6ef7",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
   },
-  actionStory: {
-    display: "flex",
-    height: 32,
-    width: 32,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 5,
-    borderWidth: 1,
-    borderColor: "#000",
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#e0e4ef",
   },
-  profilePicture: {
-    width: 48,
-    height: 48,
+  input: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    backgroundColor: "#f5f7fc",
     borderRadius: 24,
-    backgroundColor: "#000",
+    borderWidth: 1,
+    borderColor: "#e8eaf2",
+  },
+  inputPressed: {
+    backgroundColor: "#eceffe",
+    borderColor: "#c7d2fe",
+  },
+  inputText: {
+    fontSize: 14,
+    color: "#9ba3b8",
+    fontWeight: "500",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#f0f2f7",
+  },
+  quickActions: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  quickBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 11,
+    gap: 6,
+  },
+  quickBtnPressed: {
+    backgroundColor: "#f5f7ff",
+  },
+  quickBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#6b7280",
+  },
+  quickDivider: {
+    width: 1,
+    height: 16,
+    backgroundColor: "#eef0f5",
   },
 });
