@@ -1,55 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import prisma from "@/lib/prisma";
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    console.log("Body received:", body);
-    const { likerId, postId } = body;
-
-    if (!likerId || !postId) {
-      console.log("Missing fields!");
-      return NextResponse.json(
-        { error: "Missing required fields!" },
-        { status: 400 },
-      );
-    }
-
-    let like = await prisma.postLike.create({
-      data: { likerId, postId },
-    });
-
-    return NextResponse.json(like);
-  } catch (error) {
-    console.error("POST /api/posts error:", error);
-    return NextResponse.json(
-      { error: (error as Error).message },
-      { status: 500 },
-    );
-  }
-}
-
-export async function DELETE(
+export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ userId: string; postId: string }> },
+  { params }: { params: Promise<{ id: string }> },
 ) {
-  try {
-    const { userId, postId } = await params;
+  const { userId } = await auth();
+  const { id } = await params;
+  const postId = Number(id);
+  const body = await req.json();
+  console.log("Body received:", body);
+  const { type } = body;
 
-    let like = await prisma.postLike.delete({
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const existing = await prisma.postLike.findUnique({
+    where: {
+      postId_likerId: {
+        postId,
+        likerId: userId,
+      },
+    },
+  });
+
+  if (existing) {
+    await prisma.postLike.delete({
       where: {
         postId_likerId: {
-          postId: Number(postId),
+          postId,
           likerId: userId,
         },
       },
     });
-    if (!like) {
-      return NextResponse.json({ error: "Like not found" }, { status: 404 });
-    }
-    return NextResponse.json(like);
-  } catch (e) {
-    console.log("DELETE /api/postLike", e);
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+
+    return NextResponse.json({ liked: false });
   }
+
+  await prisma.postLike.create({
+    data: {
+      postId,
+      likerId: userId,
+      type,
+    },
+  });
+
+  return NextResponse.json({ liked: true });
 }

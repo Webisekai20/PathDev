@@ -87,9 +87,6 @@ export async function patchUser(
   id: string,
   dispatch: any,
 ) {
-  // if (api === undefined) {
-  //   throw new Error("API URL is not defined");
-  // }
   try {
     console.log("PATCH PAYLOAD:", request);
     const cleanRequest = cleanObject(request);

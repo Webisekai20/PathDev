@@ -12,10 +12,13 @@ import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
 import { router } from "expo-router";
 import { getUser } from "../lib/user";
+import { likePost } from "../lib/post";
 import { useSelector } from "react-redux";
+import { useAuth } from "@clerk/clerk-expo";
 
 export default function PostCard({ post }: { post: Post }) {
-  const [pressed, setPressed] = useState<string | null>(null);
+  const { getToken } = useAuth();
+
   const [author, setAuthor] = useState<any>();
   const [liked, setLiked] = useState<boolean>(false);
   const [likeCount, setLikeCount] = useState<number>(0);
@@ -42,11 +45,22 @@ export default function PostCard({ post }: { post: Post }) {
     router.push(`/PostDetails?data=${id}`);
   }
 
-  function handleLike() {
-    setLiked((prev) => {
-      setLikeCount((c) => (prev ? c - 1 : c + 1));
-      return !prev;
-    });
+  async function handleLike() {
+    const nextLiked = !liked;
+
+    setLiked(nextLiked);
+    setLikeCount((c) => (nextLiked ? c + 1 : c - 1));
+
+    try {
+      const token = await getToken();
+
+      await likePost({ type: "like" }, token, post.id);
+    } catch (err) {
+      setLiked(!nextLiked);
+      setLikeCount((c) => (nextLiked ? c - 1 : c + 1));
+
+      console.log("LIKE ERROR:", err);
+    }
   }
 
   return (
@@ -67,6 +81,7 @@ export default function PostCard({ post }: { post: Post }) {
             contentFit="cover"
             transition={400}
           />
+
           <View style={styles.onlineDot} />
         </View>
 
@@ -85,7 +100,7 @@ export default function PostCard({ post }: { post: Post }) {
           </Text>
         </View>
 
-        {user.id === author.id ? null : (
+        {user?.id === author?.id ? null : (
           <TouchableOpacity style={styles.followBtn} activeOpacity={0.75}>
             <Text style={styles.followBtnText}>Follow</Text>
           </TouchableOpacity>

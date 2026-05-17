@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/clerk-expo";
 const api = process.env.NEXT_PUBLIC_API_URL!;
 
 export async function getPosts() {
@@ -112,6 +113,36 @@ export async function patchPost(
     return data;
   } catch (err) {
     console.log("PATCH POST ERROR:", err);
+    throw err;
+  }
+}
+
+export async function likePost(
+  request: { type: string },
+  token: any,
+  id: number,
+) {
+  try {
+    console.log("Liking Post");
+    console.log("LIKE PAYLOAD:", request);
+
+    const res = await fetch(
+      `https://probable-guacamole-alpha.vercel.app/api/post/${id}/likes`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(request),
+      },
+    );
+
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("Like POST ERROR:", err);
     throw err;
   }
 }
