@@ -8,4 +8,7 @@ export default interface Post {
   tags: string[];
   createdAt: Date;
   status: "published" | "draft" | "archived";
+  _count: {
+    likedPost: number;
+  };
 }

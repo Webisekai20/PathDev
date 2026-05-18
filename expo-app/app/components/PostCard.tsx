@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Pressable,
+  ScrollView,
 } from "react-native";
 import { Image } from "expo-image";
 import Post from "../types/post";
@@ -18,10 +19,13 @@ import { useAuth } from "@clerk/clerk-expo";
 
 export default function PostCard({ post }: { post: Post }) {
   const { getToken } = useAuth();
-
   const [author, setAuthor] = useState<any>();
   const [liked, setLiked] = useState<boolean>(false);
   const [likeCount, setLikeCount] = useState<number>(0);
+
+  useEffect(() => {
+    setLikeCount(post._count.likedPost);
+  }, []);
 
   useEffect(() => {
     const fetchAuthor = async () => {
@@ -121,6 +125,18 @@ export default function PostCard({ post }: { post: Post }) {
           {post.content}
         </Text>
       </Pressable>
+
+      <ScrollView horizontal={true} style={{ flexGrow: 0 }}>
+        <View style={styles.tagsContainer}>
+          {post?.tags?.map((tag) => {
+            return (
+              <View key={tag} style={styles.tagPills}>
+                <Text style={{ fontSize: 10, color: "#888" }}>#{tag}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
 
       {/* Divider */}
       <View style={styles.divider} />
@@ -305,5 +321,22 @@ const styles = StyleSheet.create({
     width: 1,
     height: 18,
     backgroundColor: "#eef0f5",
+  },
+  // Tags
+  tagsContainer: {
+    flex: 1,
+    flexDirection: "row",
+    gap: 4,
+    paddingBottom: 12,
+    paddingHorizontal: 12,
+  },
+  tagPills: {
+    backgroundColor: "#ffffffa0",
+    alignSelf: "flex-start",
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#00000048",
   },
 });

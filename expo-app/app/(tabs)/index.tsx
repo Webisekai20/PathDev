@@ -7,11 +7,12 @@ import {
   Animated,
   useAnimatedValue,
 } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
 import { router } from "expo-router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import { getUser } from "../lib/user";
 import { useDispatch, useSelector } from "react-redux";
@@ -100,13 +101,16 @@ export default function Home() {
 
   const user = useSelector((state: any) => state.user.user);
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      const userFeed = await getPosts();
-      setFeed(userFeed);
-    };
-    fetchPosts();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const fetchPosts = async () => {
+        const userFeed = await getPosts();
+        setFeed(userFeed);
+      };
+
+      fetchPosts();
+    }, []),
+  );
 
   useEffect(() => {
     Animated.timing(fadeAnim, {

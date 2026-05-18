@@ -17,17 +17,18 @@ import { useState } from "react";
 export default function CreatePost() {
   const user = useSelector((state: any) => state.user.user);
   const [draftContent, setDraftContent] = useState("");
-  const [draftTags, setDraftTags] = useState<Array<string>>([]);
   const [draftImages, setDraftImages] = useState<Array<string>>([]);
+  const [draftTag, setDraftTag] = useState<string>("");
+  const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
+  const [tagCollection, setTagCollection] = useState<Array<string>>([]);
 
   const createPost = async () => {
     try {
-      if (!draftContent && draftTags.length === 0 && draftImages.length === 0)
-        return;
+      if (!draftContent && draftImages.length === 0) return;
       await postPost({
         title: `${user.userName}-${Date.now()}`,
         content: draftContent,
-        tags: draftTags,
+        tags: tagCollection,
         images: draftImages,
         status: "published",
         authorId: user.id,
@@ -37,6 +38,17 @@ export default function CreatePost() {
     } catch (err: any) {
       console.log(err);
     }
+  };
+
+  const addTag = () => {
+    const cleanTag = draftTag.trim();
+    if (cleanTag.length === 0) return;
+
+    setTagCollection([...tagCollection, draftTag]);
+  };
+
+  const removeTag = (target: string) => {
+    setTagCollection((prev) => prev.filter((tag) => tag !== target));
   };
 
   return (
@@ -56,18 +68,54 @@ export default function CreatePost() {
               </View>
             </View>
           </View>
-          <ScrollView horizontal={true} style={{ flexGrow: 0 }}>
-            <View style={styles.tagsContainer}>
-              <Pressable
-                style={[styles.tagPills, { backgroundColor: "#00b7ff4b" }]}
-              >
-                <Text>Add Tag +</Text>
-              </Pressable>
-              <View style={styles.tagPills}>
-                <Text>#Tag</Text>
+          <View style={styles.tagCollectionContainer}>
+            <ScrollView horizontal={true} style={{ flexGrow: 0 }}>
+              <View style={styles.tagsContainer}>
+                <Pressable
+                  style={[styles.tagPills, { backgroundColor: "#00b7ff4b" }]}
+                  onPress={() => {
+                    if (showTagCreator === true) {
+                      addTag();
+                    }
+                    setShowTagCreator(!showTagCreator);
+                  }}
+                >
+                  <Text>{showTagCreator === false ? "Add Tag +" : "Done"}</Text>
+                </Pressable>
+                {tagCollection.map((tag) => {
+                  return (
+                    <Pressable
+                      key={tag}
+                      style={styles.tagPills}
+                      onPress={() => removeTag(tag)}
+                    >
+                      <Text>#{tag}</Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
+            {showTagCreator ? (
+              <View style={styles.tagCreatorContainer}>
+                <TextInput
+                  value={draftTag}
+                  onChangeText={setDraftTag}
+                  placeholder="Add tag"
+                  placeholderTextColor="#9ca3af"
+                  style={styles.input}
+                ></TextInput>
+                <Pressable
+                  style={styles.addTagBtn}
+                  onPress={() => {
+                    addTag();
+                    setDraftTag("");
+                  }}
+                >
+                  <Text style={{ color: "#999" }}>Add</Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
         </View>
         <View style={styles.textEntry}>
           <TextInput
@@ -132,6 +180,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 16,
   },
+  tagCollectionContainer: {},
   tagsContainer: {
     flex: 1,
     flexDirection: "row",
@@ -164,5 +213,33 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 20,
+  },
+  tagCreatorContainer: {
+    flexDirection: "row",
+  },
+  input: {
+    alignSelf: "flex-start",
+    backgroundColor: "#f3f4f6",
+    borderTopLeftRadius: 15,
+    borderBottomLeftRadius: 15,
+    paddingHorizontal: 12,
+    paddingRight: 24,
+    paddingVertical: 10,
+    color: "#111827",
+    fontWeight: "600",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+  },
+  addTagBtn: {
+    alignSelf: "flex-start",
+    backgroundColor: "#f3f4f6",
+    borderTopRightRadius: 15,
+    borderBottomRightRadius: 15,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: "#858585",
+    fontWeight: "600",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 });

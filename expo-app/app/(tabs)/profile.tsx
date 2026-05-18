@@ -357,6 +357,7 @@ export default function UserProfile() {
             </View>
           </View>
         }
+        ListFooterComponent={<View style={styles.footerDivider}></View>}
       />
     </View>
   );
@@ -583,5 +584,11 @@ const styles = StyleSheet.create({
   composerText: {
     color: "#6b7280",
     fontWeight: "600",
+  },
+  footerDivider: {
+    height: 1,
+    backgroundColor: "#dadada",
+    marginHorizontal: 16,
+    margin: 24,
   },
 });
