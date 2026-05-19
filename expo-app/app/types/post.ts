@@ -9,6 +9,7 @@ export default interface Post {
   title: string;
   subject: string;
   content: string;
+  images: string[];
   tags: string[];
   createdAt: Date;
   status: "published" | "draft" | "archived";

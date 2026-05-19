@@ -118,6 +118,18 @@ export default function PostCard({ post }: { post: Post }) {
           {post.content}
         </Text>
       </Pressable>
+      {post.images?.length > 0 ? (
+        <View style={styles.imageContainer}>
+          {post.images.map((image, i) => (
+            <Image
+              key={i}
+              source={{ uri: image }}
+              style={styles.image}
+              contentFit="cover"
+            />
+          ))}
+        </View>
+      ) : null}
 
       <ScrollView horizontal={true} style={{ flexGrow: 0 }}>
         <View style={styles.tagsContainer}>
@@ -320,7 +332,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     gap: 4,
-    paddingBottom: 12,
+    paddingVertical: 12,
     paddingHorizontal: 12,
   },
   tagPills: {
@@ -331,5 +343,13 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: "#00000048",
+  },
+  // Images
+  imageContainer: {
+    flex: 1,
+  },
+  image: {
+    width: "100%",
+    minHeight: 320,
   },
 });

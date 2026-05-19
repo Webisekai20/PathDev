@@ -6,35 +6,58 @@ import {
   Pressable,
   TextInput,
   ScrollView,
+  Alert,
 } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useSelector } from "react-redux";
 import UserAvatar from "./components/UserAvatar";
+import * as ImagePicker from "expo-image-picker";
+import Icons from "@expo/vector-icons/Feather";
 import { postPost } from "./lib/post";
 import { useState } from "react";
 import { useAuth } from "@clerk/clerk-expo";
+import { uploadImage } from "./util/storage";
 
 export default function CreatePost() {
   const user = useSelector((state: any) => state.user.user);
   const [draftContent, setDraftContent] = useState("");
-  const [draftImages, setDraftImages] = useState<Array<string>>([]);
+  const [draftImages, setDraftImages] = useState<Array<any>>([]);
   const [draftTag, setDraftTag] = useState<string>("");
-  const
+  const [usesImages, setUsesImages] = useState<boolean>(false);
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
   const { getToken } = useAuth();
 
   const createPost = async () => {
     try {
-      const token = await getToken();
       if (!draftContent && draftImages.length === 0) return;
+      const token = await getToken();
+
+      let uploadedImageUrls: string[] = [];
+
+      if (draftImages.length > 0) {
+        uploadedImageUrls = await Promise.all(
+          draftImages.map(async (image, i) => {
+            const uploaded = await uploadImage({
+              imageUri: image.uri,
+              bucket: "pancit-canton-sns",
+              path: `user/${user.id}/post-${Date.now()}-${i}.jpg`,
+            });
+
+            if (!uploaded) throw new Error("Upload failed");
+
+            return uploaded;
+          }),
+        );
+      }
+
       await postPost(
         {
           title: `${user.userName}-${Date.now()}`,
           content: draftContent,
           tags: tagCollection,
-          images: draftImages,
+          images: uploadedImageUrls,
           status: "published",
           authorId: user.id,
         },
@@ -45,6 +68,38 @@ export default function CreatePost() {
     } catch (err: any) {
       console.log(err);
     }
+  };
+
+  const addImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+
+    setDraftImages([...draftImages, image]);
+  };
+
+  const removeImage = (target: string) => {
+    setDraftImages((prev) => prev.filter((image) => image.uri !== target));
   };
 
   const addTag = () => {
@@ -78,17 +133,18 @@ export default function CreatePost() {
           <View style={styles.tagCollectionContainer}>
             <ScrollView horizontal={true} style={{ flexGrow: 0 }}>
               <View style={styles.tagsContainer}>
-                <Pressable
-                  style={[styles.tagPills, { backgroundColor: "#00b7ff4b" }]}
-                  onPress={() => {
-                    if (showTagCreator === true) {
-                      addTag();
-                    }
-                    setShowTagCreator(!showTagCreator);
-                  }}
-                >
-                  <Text>{showTagCreator === false ? "Add Tag +" : "Done"}</Text>
-                </Pressable>
+                {showTagCreator ? (
+                  <Pressable
+                    style={[styles.tagPills, { backgroundColor: "#00b7ff4b" }]}
+                    onPress={() => {
+                      if (showTagCreator === true) {
+                        addTag();
+                      }
+                    }}
+                  >
+                    <Text>Done</Text>
+                  </Pressable>
+                ) : null}
                 {tagCollection.map((tag) => {
                   return (
                     <Pressable
@@ -132,9 +188,57 @@ export default function CreatePost() {
             onChangeText={(text) => setDraftContent(text)}
           />
         </View>
-        <View style={styles.imageEntry}>
-
+      </View>
+      {usesImages ? (
+        <View style={[styles.imageEntries]}>
+          {draftImages.map((image, i) => {
+            return (
+              <Pressable
+                style={styles.imageEntry}
+                onPress={() => removeImage(image.uri)}
+              >
+                <Image
+                  key={i}
+                  style={{ width: "100%", height: "100%" }}
+                  source={{ uri: image.uri }}
+                  contentFit="cover"
+                ></Image>
+              </Pressable>
+            );
+          })}
+          <Pressable
+            style={({ pressed: p }) => [
+              styles.imageEntry,
+              {
+                backgroundColor: "#aaa",
+                justifyContent: "center",
+                alignItems: "center",
+              },
+              p && styles.actionBtnPressed,
+            ]}
+            onPress={addImage}
+          >
+            <Icons name="plus" size={32} color={"#eee"}></Icons>
+          </Pressable>
         </View>
+      ) : null}
+      <View style={styles.additionsNav}>
+        <Pressable
+          style={styles.additionsBtn}
+          onPress={() => setUsesImages(!usesImages)}
+        >
+          <Icons name="image" size={28} color={"#aaa"}></Icons>
+        </Pressable>
+        <View style={styles.additionsDivider} />
+        <Pressable
+          style={styles.additionsBtn}
+          onPress={() => {
+            setShowTagCreator(!showTagCreator);
+          }}
+        >
+          <Icons name="tag" size={28} color={"#aaa"}></Icons>
+        </Pressable>
+        <View style={styles.additionsDivider} />
       </View>
       <View style={styles.postSubmission}>
         <Pressable style={styles.createPostBtn} onPress={createPost}>
@@ -190,6 +294,21 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 16,
   },
+  additionsNav: {
+    backgroundColor: "#ffffff",
+    alignItems: "center",
+    flexDirection: "row",
+    paddingVertical: 6,
+  },
+  additionsBtn: {
+    padding: 6,
+    aspectRatio: 1,
+  },
+  additionsDivider: {
+    width: 1,
+    height: "100%",
+    backgroundColor: "#eef0f5",
+  },
   tagCollectionContainer: {},
   tagsContainer: {
     flex: 1,
@@ -224,8 +343,31 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 20,
   },
+  imageEntryContainer: {
+    justifyContent: "center",
+    backgroundColor: "#000",
+  },
+  imageEntries: {
+    backgroundColor: "#ffffff",
+    padding: 6,
+    paddingTop: 24,
+    flexWrap: "wrap",
+    flexDirection: "row",
+    gap: 2,
+  },
   imageEntry: {
-    flex: 1,
+    width: "32%",
+    height: 64,
+    aspectRatio: 1,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#f0f2f7",
+  },
+  addImageBtn: {
+    alignSelf: "flex-start",
+    backgroundColor: "#222",
+    padding: 32,
   },
   tagCreatorContainer: {
     flexDirection: "row",
@@ -254,5 +396,8 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
+  },
+  actionBtnPressed: {
+    backgroundColor: "#999",
   },
 });

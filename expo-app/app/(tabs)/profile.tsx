@@ -23,6 +23,7 @@ import { useAuth } from "@clerk/clerk-expo";
 import { router } from "expo-router";
 import { getPostsByAuthor } from "../lib/post";
 import UserAvatar from "../components/UserAvatar";
+import Post from "../types/post";
 
 export default function UserProfile() {
   const user = useSelector((state: any) => state.user.user);
@@ -42,7 +43,7 @@ export default function UserProfile() {
     useCallback(() => {
       const fetchPosts = async () => {
         const token = await getToken();
-        const userFeed = await getPostsByAuthor(user.id, token);
+        const userFeed = await getPostsByAuthor(user?.id, token);
         setFeed(userFeed);
       };
 

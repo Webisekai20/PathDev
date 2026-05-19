@@ -1,36 +1,41 @@
 import { Image } from "expo-image";
+import { useFocusEffect } from "@react-navigation/native";
 import { StyleSheet, Text, View, FlatList } from "react-native";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import PostCard from "./components/PostCard";
 import { useLocalSearchParams } from "expo-router";
 import { getUser } from "./lib/user";
 import { getPostsByAuthor } from "./lib/post";
+import { useAuth } from "@clerk/clerk-expo";
 
 export default function UserDetails() {
+  const { getToken } = useAuth();
   const [feed, setFeed] = useState<Array<any>>();
-  const [user, setUser] = useState<any>();
+  const [member, setMember] = useState<any>();
   const { data } = useLocalSearchParams();
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchMember = async () => {
       if (typeof data === "string") {
-        const user = await getUser(data);
-        setUser(user);
+        const member = await getUser(data);
+        setMember(member);
       }
     };
 
-    fetchUser();
+    fetchMember();
   }, [data]);
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      if (!user) return;
-      const userFeed = await getPostsByAuthor(user?.id);
-      setFeed(userFeed);
-    };
+  useFocusEffect(
+    useCallback(() => {
+      const fetchPosts = async () => {
+        const token = await getToken();
+        const memberFeed = await getPostsByAuthor(member?.id, token);
+        setFeed(memberFeed);
+      };
 
-    fetchPosts();
-  }, [user?.id]);
+      fetchPosts();
+    }, [member]),
+  );
 
   return (
     <View style={styles.container}>
@@ -38,6 +43,7 @@ export default function UserDetails() {
         scrollEventThrottle={200}
         data={feed}
         renderItem={({ item }) => <PostCard post={item} />}
+        contentContainerStyle={{ gap: 24 }}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={
           <View style={styles.profileHeader}>
@@ -45,9 +51,9 @@ export default function UserDetails() {
               <Image
                 style={styles.cover}
                 source={
-                  user?.bannerImg
-                    ? { uri: user?.bannerImg }
-                    : require("../assets/img/banner.png")
+                  member?.bannerImg
+                    ? { uri: member?.bannerImg }
+                    : require("../assets/img/user-default.jpg")
                 }
                 contentFit="cover"
                 transition={250}
@@ -60,9 +66,9 @@ export default function UserDetails() {
                   <Image
                     style={styles.avatar}
                     source={
-                      user?.profileImg
-                        ? { uri: user?.profileImg }
-                        : require("../assets/img/image.png")
+                      member?.profileImg
+                        ? { uri: member?.profileImg }
+                        : require("../assets/img/user-default.jpg")
                     }
                     contentFit="cover"
                     transition={250}
@@ -71,27 +77,21 @@ export default function UserDetails() {
               </View>
               <View style={styles.nameBlock}>
                 <Text style={styles.name}>
-                  {(user?.fName || user?.lName
-                    ? `${user?.fName} ${user?.lName}`.trim()
-                    : (user?.userName ?? "Your Name")) || "Your Name"}
+                  {(member?.fName || member?.lName
+                    ? `${member?.fName} ${member?.lName}`.trim()
+                    : (member?.memberName ?? "Your Name")) || "Your Name"}
                 </Text>
                 <Text style={styles.username}>
-                  {user?.userName ? `@${user?.userName}` : "@username"}
+                  {member?.memberName ? `@${member?.userName}` : "@username"}
                 </Text>
                 <Text style={styles.email}>
-                  {user?.email?.toLowerCase() ?? ""}
+                  {member?.email?.toLowerCase() ?? ""}
                 </Text>
                 <View style={styles.bioBlock}>
                   <Text style={styles.bio}>
-                    {user?.bio ? user?.bio : "Im just me."}
+                    {member?.bio ? member?.bio : "Im just me."}
                   </Text>
                 </View>
-              </View>
-            </View>
-
-            <View style={[styles.card, { marginHorizontal: 12 }]}>
-              <View style={styles.cardHeaderRow}>
-                <Text style={styles.cardTitle}>Posts</Text>
               </View>
             </View>
           </View>
@@ -310,5 +310,9 @@ const styles = StyleSheet.create({
   composerText: {
     color: "#6b7280",
     fontWeight: "600",
+  },
+  userFeedTitle: {
+    marginStart: 24,
+    fontSize: 28,
   },
 });
