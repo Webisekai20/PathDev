@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Image } from "expo-image";
 import { getPost } from "./lib/post";
 import { getUser } from "./lib/user";
+import { useAuth } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
 
@@ -11,6 +12,7 @@ export default function PostDetails() {
   const [post, setPost] = useState<any>();
   const [user, setUser] = useState<any>();
 
+  const { getToken } = useAuth();
   const [pressed, setPressed] = useState<string | null>(null);
   const [liked, setLiked] = useState<boolean>(false);
 
@@ -19,7 +21,8 @@ export default function PostDetails() {
   useEffect(() => {
     const fetchPost = async () => {
       if (typeof data === "string") {
-        const post = await getPost(data);
+        const token = await getToken();
+        const post = await getPost(data, token);
         setPost(post);
       }
     };
@@ -46,7 +49,7 @@ export default function PostDetails() {
                 source={
                   user?.profileImg
                     ? { uri: user?.profileImg }
-                    : require("../assets/img/image.png")
+                    : require("../assets/img/user-default.jpg")
                 }
                 contentFit="cover"
                 transition={250}
@@ -136,6 +139,9 @@ export default function PostDetails() {
           </Pressable>
         </View>
       </View>
+      <View style={commentStyles.commentSection}>
+        <View style={commentStyles.commentCard}></View>
+      </View>
     </View>
   );
 }
@@ -200,6 +206,25 @@ const styles = StyleSheet.create({
   },
   postContent: {
     fontSize: 18,
+  },
+});
+
+const commentStyles = StyleSheet.create({
+  commentSection: {
+    flex: 1,
+    gap: 12,
+    marginVertical: 12,
+    padding: 24,
+  },
+  commentCard: {
+    backgroundColor: "#fff",
+    padding: 24,
+    borderRadius: 15,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 4,
   },
 });
 

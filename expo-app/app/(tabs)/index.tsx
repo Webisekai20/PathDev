@@ -19,6 +19,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../store/user";
 import { getPosts } from "../lib/post";
 import Icons from "@expo/vector-icons/Feather";
+import Post from "../types/post";
 
 const PostForm = ({ profileImg }: { profileImg?: string }) => {
   return (
@@ -79,7 +80,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
 };
 
 export default function Home() {
-  const { userId, isSignedIn, isLoaded } = useAuth({
+  const { userId, isSignedIn, isLoaded, getToken } = useAuth({
     treatPendingAsSignedOut: false,
   });
   const [feed, setFeed] = useState<Array<any>>();
@@ -104,7 +105,8 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       const fetchPosts = async () => {
-        const userFeed = await getPosts();
+        const token = await getToken();
+        const userFeed = await getPosts(token);
         setFeed(userFeed);
       };
 
@@ -143,6 +145,10 @@ export default function Home() {
     return null;
   }
 
+  const renderItem = useCallback(({ item }: { item: Post }) => {
+    return <PostCard post={item} />;
+  }, []);
+
   return (
     <View style={styles.container}>
       {/* Show/Hide Header */}
@@ -162,7 +168,7 @@ export default function Home() {
         data={feed}
         contentContainerStyle={styles.feedContent}
         ListHeaderComponentStyle={styles.feedHeader}
-        renderItem={({ item }) => <PostCard post={item} />}
+        renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}

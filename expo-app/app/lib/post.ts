@@ -1,12 +1,19 @@
 import { useAuth } from "@clerk/clerk-expo";
 const api = process.env.NEXT_PUBLIC_API_URL!;
 
-export async function getPosts() {
+export async function getPosts(token: any) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   const res = await fetch(
-    `https://probable-guacamole-alpha.vercel.app/api/post`,
+    "https://probable-guacamole-alpha.vercel.app/api/post",
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   if (!res.ok) {
     throw new Error("Failed to fetch posts");
@@ -15,12 +22,19 @@ export async function getPosts() {
   return res.json();
 }
 
-export async function getPost(id: string) {
+export async function getPost(id: string, token: any) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   const res = await fetch(
     `https://probable-guacamole-alpha.vercel.app/api/post/${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   if (!res.ok) {
     if (res.status === 404) {
@@ -31,9 +45,16 @@ export async function getPost(id: string) {
 
   return res.json();
 }
-export async function getPostsByAuthor(id: string) {
+export async function getPostsByAuthor(id: string, token: any) {
   const res = await fetch(
     `https://probable-guacamole-alpha.vercel.app/api/post?authorId=${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   if (!res.ok) {
     if (res.status === 404) {
@@ -45,14 +66,17 @@ export async function getPostsByAuthor(id: string) {
   return res.json();
 }
 
-export async function postPost(request: {
-  title: string;
-  content: string;
-  tags: string[];
-  images: string[];
-  status: string;
-  authorId: string;
-}) {
+export async function postPost(
+  request: {
+    title: string;
+    content: string;
+    tags: string[];
+    images: string[];
+    status: string;
+    authorId: string;
+  },
+  token: any,
+) {
   try {
     console.log("Posting Post");
     console.log("POST PAYLOAD:", request);
@@ -63,6 +87,7 @@ export async function postPost(request: {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(request),
       },

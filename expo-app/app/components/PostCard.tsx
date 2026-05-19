@@ -23,9 +23,13 @@ export default function PostCard({ post }: { post: Post }) {
   const [liked, setLiked] = useState<boolean>(false);
   const [likeCount, setLikeCount] = useState<number>(0);
 
+  const user = useSelector((state: any) => state.user.user);
+
   useEffect(() => {
-    setLikeCount(post._count.likedPost);
-  }, []);
+    if (!post) return;
+    setLiked(post.isLiked);
+    setLikeCount(post.likesCount);
+  }, [post, user?.id]);
 
   useEffect(() => {
     const fetchAuthor = async () => {
@@ -34,8 +38,6 @@ export default function PostCard({ post }: { post: Post }) {
     };
     fetchAuthor();
   }, [post.authorId]);
-
-  const user = useSelector((state: any) => state.user.user);
 
   function goToUserDetails(id: string) {
     if (id === user.id) {

@@ -9,10 +9,11 @@ import {
   Alert,
   useAnimatedValue,
 } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { PatchUserRequest } from "../lib/user";
 import Header from "../components/Header";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import PostCard from "../components/PostCard";
 import { patchUser } from "../lib/user";
@@ -26,7 +27,7 @@ import UserAvatar from "../components/UserAvatar";
 export default function UserProfile() {
   const user = useSelector((state: any) => state.user.user);
   const dispatch = useDispatch();
-  const { userId } = useAuth();
+  const { userId, getToken } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [draftFirstName, setDraftFirstName] = useState<any>();
   const [draftLastName, setDraftLastName] = useState<any>();
@@ -37,14 +38,17 @@ export default function UserProfile() {
   const lastOffset = useRef(0);
   const fadeAnim = useAnimatedValue(-150);
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      const userFeed = await getPostsByAuthor(user.id);
-      setFeed(userFeed);
-    };
+  useFocusEffect(
+    useCallback(() => {
+      const fetchPosts = async () => {
+        const token = await getToken();
+        const userFeed = await getPostsByAuthor(user.id, token);
+        setFeed(userFeed);
+      };
 
-    fetchPosts();
-  }, [user?.id]);
+      fetchPosts();
+    }, []),
+  );
 
   useEffect(() => {
     const fadeIn = () => {
@@ -214,7 +218,7 @@ export default function UserProfile() {
         onScroll={handleScroll}
         scrollEventThrottle={0}
         data={feed}
-        renderItem={({ item }) => <PostCard post={item} />}
+        renderItem={({ item }) => <PostCard key={item.id} post={item} />}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={{ gap: 24 }}
         ListHeaderComponentStyle={{ paddingTop: 128 }}

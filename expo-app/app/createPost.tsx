@@ -13,6 +13,7 @@ import { useSelector } from "react-redux";
 import UserAvatar from "./components/UserAvatar";
 import { postPost } from "./lib/post";
 import { useState } from "react";
+import { useAuth } from "@clerk/clerk-expo";
 
 export default function CreatePost() {
   const user = useSelector((state: any) => state.user.user);
@@ -21,18 +22,23 @@ export default function CreatePost() {
   const [draftTag, setDraftTag] = useState<string>("");
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
+  const { getToken } = useAuth();
 
   const createPost = async () => {
     try {
+      const token = await getToken();
       if (!draftContent && draftImages.length === 0) return;
-      await postPost({
-        title: `${user.userName}-${Date.now()}`,
-        content: draftContent,
-        tags: tagCollection,
-        images: draftImages,
-        status: "published",
-        authorId: user.id,
-      });
+      await postPost(
+        {
+          title: `${user.userName}-${Date.now()}`,
+          content: draftContent,
+          tags: tagCollection,
+          images: draftImages,
+          status: "published",
+          authorId: user.id,
+        },
+        token,
+      );
 
       router.back();
     } catch (err: any) {
@@ -125,6 +131,7 @@ export default function CreatePost() {
             onChangeText={(text) => setDraftContent(text)}
           />
         </View>
+        <View style={styles.imageEntry}></View>
       </View>
       <View style={styles.postSubmission}>
         <Pressable style={styles.createPostBtn} onPress={createPost}>
@@ -213,6 +220,9 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 20,
+  },
+  imageEntry: {
+    flex: 1,
   },
   tagCreatorContainer: {
     flexDirection: "row",
