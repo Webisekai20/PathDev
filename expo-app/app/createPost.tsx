@@ -20,6 +20,7 @@ export default function CreatePost() {
   const [draftContent, setDraftContent] = useState("");
   const [draftImages, setDraftImages] = useState<Array<string>>([]);
   const [draftTag, setDraftTag] = useState<string>("");
+  const
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
   const { getToken } = useAuth();
@@ -131,7 +132,9 @@ export default function CreatePost() {
             onChangeText={(text) => setDraftContent(text)}
           />
         </View>
-        <View style={styles.imageEntry}></View>
+        <View style={styles.imageEntry}>
+
+        </View>
       </View>
       <View style={styles.postSubmission}>
         <Pressable style={styles.createPostBtn} onPress={createPost}>

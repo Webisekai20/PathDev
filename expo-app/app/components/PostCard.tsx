@@ -19,7 +19,6 @@ import { useAuth } from "@clerk/clerk-expo";
 
 export default function PostCard({ post }: { post: Post }) {
   const { getToken } = useAuth();
-  const [author, setAuthor] = useState<any>();
   const [liked, setLiked] = useState<boolean>(false);
   const [likeCount, setLikeCount] = useState<number>(0);
 
@@ -30,14 +29,6 @@ export default function PostCard({ post }: { post: Post }) {
     setLiked(post.isLiked);
     setLikeCount(post.likesCount);
   }, [post, user?.id]);
-
-  useEffect(() => {
-    const fetchAuthor = async () => {
-      const author = await getUser(post.authorId);
-      setAuthor(author);
-    };
-    fetchAuthor();
-  }, [post.authorId]);
 
   function goToUserDetails(id: string) {
     if (id === user.id) {
@@ -74,14 +65,14 @@ export default function PostCard({ post }: { post: Post }) {
       {/* Header */}
       <Pressable
         style={({ pressed: p }) => [styles.header, p && styles.headerPressed]}
-        onPress={() => author && goToUserDetails(author.id)}
+        onPress={() => post.author && goToUserDetails(post.author.id)}
       >
         <View style={styles.avatarWrapper}>
           <Image
             style={styles.avatar}
             source={
-              author?.profileImg
-                ? { uri: author?.profileImg }
+              post.author?.profileImg
+                ? { uri: post.author?.profileImg }
                 : require("../../assets/img/user-default.jpg")
             }
             contentFit="cover"
@@ -93,7 +84,7 @@ export default function PostCard({ post }: { post: Post }) {
 
         <View style={styles.authorInfo}>
           <Text style={styles.authorName}>
-            {author?.userName ?? "Loading..."}
+            {post.author?.userName ?? "Loading..."}
           </Text>
           <Text style={styles.timestamp}>
             {post?.createdAt
@@ -106,7 +97,7 @@ export default function PostCard({ post }: { post: Post }) {
           </Text>
         </View>
 
-        {user?.id === author?.id ? null : (
+        {user?.id === post.author?.id ? null : (
           <TouchableOpacity style={styles.followBtn} activeOpacity={0.75}>
             <Text style={styles.followBtnText}>Follow</Text>
           </TouchableOpacity>
