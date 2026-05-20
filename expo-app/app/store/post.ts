@@ -7,7 +7,7 @@ const postsSlice = createSlice({
   },
   reducers: {
     setPosts: (state, action) => {
-      state.posts = action.payload;
+      state.posts = action.payload
     },
 
     addPost: (state, action) => {

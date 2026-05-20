@@ -107,8 +107,15 @@ export default function Home() {
       const fetchPosts = async () => {
         const token = await getToken();
         const userFeed = await getPosts(token);
-        setFeed(userFeed);
-      };
+      
+         // sort newest first
+      const sortedFeed = userFeed.sort(
+        (a: Post, b: Post) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+
+      setFeed(sortedFeed);
+    };
 
       fetchPosts();
     }, []),
@@ -168,21 +175,21 @@ export default function Home() {
         data={feed}
         contentContainerStyle={styles.feedContent}
         ListHeaderComponentStyle={styles.feedHeader}
-        renderItem={renderItem}
+        renderItem={renderItem}                                           // get posts
         keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         // Header(Everything above the feed)
-        ListHeaderComponent={<PostForm profileImg={user?.profileImg} />}
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
+        ListHeaderComponent={<PostForm profileImg={user?.profileImg} />} // create post
+        ListEmptyComponent={                                            
+          <View style={styles.emptyState}>                                
             <Icons name="inbox" size={40} color="#c7cad6" />
             <Text style={styles.emptyTitle}>Nothing here yet</Text>
             <Text style={styles.emptySubtitle}>
               Follow people to see their posts
             </Text>
           </View>
-        }
+        }                                                               // as stated empy state
       />
     </View>
   );
@@ -205,6 +212,7 @@ const styles = StyleSheet.create({
     gap: 0,
   },
   feedHeader: {
+    marginTop: 20,
     paddingTop: 120,
     paddingBottom: 12,
     paddingHorizontal: 12,
