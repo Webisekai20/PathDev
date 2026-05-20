@@ -105,7 +105,7 @@ export default function Notification() {
 
 const styles = StyleSheet.create({
   heading: {
-    marginTop: 130,
+    // marginTop: 130,
     backgroundColor: "#ffffff",
     padding: 16,
   },

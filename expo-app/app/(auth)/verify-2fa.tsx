@@ -4,7 +4,8 @@ import {
   Button,
   Text, 
   TouchableOpacity,
-  StyleSheet ,
+  StyleSheet, 
+  Pressable,
 
 } from "react-native";
 
@@ -38,19 +39,26 @@ export default function Verify2FA() {
 
   return (
     <View style={styles.background}>
-      <Text>Enter the 6 digit code sent to your email.</Text>
+      <Text style={[styles.white, {marginTop: 250,}]}>Enter the 6 digit code sent to your email.</Text>
 
-      <TextInput
-        placeholder="ex. 123456"
-        onChangeText={setCode}
-        keyboardType="number-pad"
-      />
+      <View style={styles.inputBox}>
+        <Text style={[styles.white, {alignSelf: "center", paddingEnd: 10,fontSize:17,}]}>Code:</Text>
+        <TextInput
+          placeholder="ex. 123456"
+          placeholderTextColor={styles.white.color}
+          onChangeText={setCode}
+          keyboardType="number-pad"
+          style={styles.input}
+        />
+      </View>
 
-      {error ? <Text>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       <TouchableOpacity onPress={onVerify}>
-        <Text style={{ color: "blue" }}>Resend code</Text>
-      </TouchableOpacity>
-      <Button title="Verify" onPress={onVerify} />
+        <Text style={{ color: "white" }}>Resend code</Text>
+      </TouchableOpacity >
+      <Pressable   onPress={onVerify}>
+        <Text style={styles.verify}>VERIFY</Text>
+      </Pressable>
     </View>
   );
 }
@@ -58,7 +66,7 @@ export default function Verify2FA() {
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    gap: 24,
+    gap: 15,
     padding: 32,
     // justifyContent: "center", 
     backgroundColor: "#10082ce0",
@@ -71,13 +79,15 @@ const styles = StyleSheet.create({
     marginBottom: 1,
   },
   inputBox: {
+    // flex: 1,
     borderWidth: 2,
     borderColor: "#e74545de",
     borderRadius: 30,
-    marginVertical: 15,
+    // marginVertical: 15,
     display: "flex",
     flexDirection: "row",
     width: 330,
+    paddingHorizontal: 20,
   },
   icon: {
     alignSelf: "center",
@@ -93,13 +103,13 @@ const styles = StyleSheet.create({
     // backgroundColor: "#10082ce0",
     
   },
-  logIn: {
+  verify: {
     backgroundColor: "#e74545de",
     color: "#fff",
     alignSelf: "center",
-    marginTop: 20,
+    // marginTop: 20,
     paddingVertical: 10,
-    paddingHorizontal: 140, 
+    paddingHorizontal: 130, 
     fontWeight: "bold",
     fontSize: 15,
     borderRadius: 20,

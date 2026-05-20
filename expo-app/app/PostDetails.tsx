@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f4f6f8",
-    paddingTop: 64,
+    // paddingTop: 64,
   },
   post: {
     backgroundColor: "#fff",
@@ -184,6 +184,10 @@ const styles = StyleSheet.create({
   userBlock: {
     marginTop: 8,
     gap: 4,
+    backgroundColor: "#0ff",
+    display: "flex", 
+    flexDirection: "row",
+    alignItems: "center",
   },
   username: {
     color: "#000",

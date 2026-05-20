@@ -161,16 +161,28 @@ export default function SignUpScreen() {
           </View>
         </>
       ) : (
-        <View>
-          <Text>Enter the 6-digit code sent to your email</Text>
-          <TextInput
-            placeholder="123456"
-            keyboardType="number-pad"
-            onChangeText={setCode}
-          />
-          {error ? <Text style={{ color: "red" }}>{error}</Text> : null}
-          <Button title="Verify Email" onPress={onVerify} />
-        </View>
+        <View >
+              <Text style={[styles.white, {marginTop: 250,}]}>Enter the 6 digit code sent to your email.</Text>
+        
+              <View style={styles.inputBox}>
+                <Text style={[styles.white, {alignSelf: "center", paddingEnd: 10,fontSize:17,}]}>Code:</Text>
+                <TextInput
+                  placeholder="ex. 123456"
+                  placeholderTextColor={styles.white.color}
+                  onChangeText={setCode}
+                  keyboardType="number-pad"
+                  style={styles.input}
+                />
+              </View>
+        
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              <Pressable onPress={onVerify}>
+                <Text style={{ color: "white" }}>Resend code</Text>
+              </Pressable >
+              <Pressable   onPress={onVerify}>
+                <Text style={styles.signUp}>VERIFY</Text>
+              </Pressable>
+            </View>
       )}
     </View>
   );
@@ -199,6 +211,7 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     width: 330,
+    paddingHorizontal: 15,
   },
   icon: {
     alignSelf: "center",
