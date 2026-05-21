@@ -1,16 +1,20 @@
 import { View, StyleSheet, Text, Pressable } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { getPost } from "./lib/post";
+import { getPostComments } from "./lib/comment";
 import { getUser } from "./lib/user";
 import { useAuth } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
+import Comment from "./types/comment";
 
 export default function PostDetails() {
   const [post, setPost] = useState<any>();
   const [user, setUser] = useState<any>();
+  const [comments, setComments] = useState<Array<Comment>>();
 
   const { getToken } = useAuth();
   const [pressed, setPressed] = useState<string | null>(null);
@@ -37,6 +41,18 @@ export default function PostDetails() {
     };
     fetchUser();
   }, [post?.authorId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const fetchPosts = async () => {
+        const token = await getToken();
+        const comments = await getPostComments(post?.id, token);
+        setComments(comments);
+      };
+
+      fetchPosts();
+    }, [comments]),
+  );
 
   return (
     <View style={styles.container}>
@@ -139,7 +155,19 @@ export default function PostDetails() {
           </Pressable>
         </View>
       </View>
+      <View></View>
       <View style={commentStyles.commentSection}>
+        <Text>Comments</Text>
+        {comments?.map((comment, i) => {
+          return (
+            <View key={i} style={commentStyles.commentCard}>
+              <Text>{comment.commenter.userName}</Text>
+              <Text style={commentStyles.commentContent}>
+                {comment.content}
+              </Text>
+            </View>
+          );
+        })}
         <View style={commentStyles.commentCard}></View>
       </View>
     </View>
@@ -226,6 +254,7 @@ const commentStyles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
+  commentContent: {},
 });
 
 const postAction = StyleSheet.create({

@@ -102,24 +102,36 @@ export default function Home() {
 
   const user = useSelector((state: any) => state.user.user);
 
-  useFocusEffect(
-    useCallback(() => {
-      const fetchPosts = async () => {
-        const token = await getToken();
-        const userFeed = await getPosts(token);
-        setFeed(userFeed);
-      };
-
-      fetchPosts();
-    }, []),
-  );
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const token = await getToken();
+      const userFeed = await getPosts(token);
+      setFeed(userFeed);
+    };
+    fetchPosts();
+  }, [user]);
 
   useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: showHeader ? 0 : -150,
-      duration: 280,
-      useNativeDriver: true,
-    }).start();
+    const fadeIn = () => {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    };
+    const fadeOut = () => {
+      Animated.timing(fadeAnim, {
+        toValue: -150,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    };
+
+    if (showHeader) {
+      fadeIn();
+    } else {
+      fadeOut();
+    }
   }, [showHeader]);
 
   const handleScroll = (event: {
@@ -149,14 +161,20 @@ export default function Home() {
     return <PostCard post={item} />;
   }, []);
 
+  const Separator = () => <View style={{ height: 12 }} />;
+
   return (
     <View style={styles.container}>
       {/* Show/Hide Header */}
       <Animated.View
-        style={[
-          styles.headerContainer,
-          { transform: [{ translateY: fadeAnim }] },
-        ]}
+        style={{
+          transform: [{ translateY: fadeAnim }],
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1,
+        }}
       >
         <Header />
       </Animated.View>
@@ -164,14 +182,14 @@ export default function Home() {
       {/* Feet */}
       <Animated.FlatList
         onScroll={handleScroll}
-        scrollEventThrottle={16}
+        scrollEventThrottle={0}
         data={feed}
         contentContainerStyle={styles.feedContent}
         ListHeaderComponentStyle={styles.feedHeader}
         renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ItemSeparatorComponent={Separator}
         // Header(Everything above the feed)
         ListHeaderComponent={<PostForm profileImg={user?.profileImg} />}
         ListEmptyComponent={

@@ -32,9 +32,9 @@ export async function getComment(id: string) {
 }
 
 export async function postComment(request: {
-  content: string,
-  author: string,
-  post: number,
+  content: string;
+  author: string;
+  post: number;
 }) {
   try {
     console.log("Posting Comment");
@@ -60,11 +60,32 @@ export async function postComment(request: {
   }
 }
 
+export async function getPostComments(id: string, token: any) {
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/comment?postId=${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error("Comment not found");
+    }
+    throw new Error("Failed to fetch comment");
+  }
+
+  return res.json();
+}
+
 export async function patchUser(
   request: {
-    content: string,
-    author: string,
-    post: number,
+    content: string;
+    author: string;
+    post: number;
   },
   id: string,
 ) {

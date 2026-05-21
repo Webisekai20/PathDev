@@ -194,6 +194,7 @@ export default function CreatePost() {
           {draftImages.map((image, i) => {
             return (
               <Pressable
+                key={i}
                 style={styles.imageEntry}
                 onPress={() => removeImage(image.uri)}
               >

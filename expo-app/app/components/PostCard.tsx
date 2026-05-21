@@ -23,7 +23,7 @@ export default function PostCard({ post }: { post: Post }) {
   const [likeCount, setLikeCount] = useState<number>(0);
 
   const user = useSelector((state: any) => state.user.user);
-
+  console.log(post.author.userName);
   useEffect(() => {
     if (!post) return;
     setLiked(post.isLiked);
@@ -107,29 +107,31 @@ export default function PostCard({ post }: { post: Post }) {
       {/* Body */}
       <Pressable
         onPress={() => goToPostDetails(post.id)}
-        style={({ pressed: p }) => [styles.body, p && styles.bodyPressed]}
+        style={({ pressed: p }) => p && styles.bodyPressed}
       >
-        <Text
-          style={[
-            styles.content,
-            post.content.length > 80 && styles.contentSmall,
-          ]}
-        >
-          {post.content}
-        </Text>
-      </Pressable>
-      {post.images?.length > 0 ? (
-        <View style={styles.imageContainer}>
-          {post.images.map((image, i) => (
-            <Image
-              key={i}
-              source={{ uri: image }}
-              style={styles.image}
-              contentFit="cover"
-            />
-          ))}
+        <View style={styles.bodyText}>
+          <Text
+            style={[
+              styles.content,
+              post.content.length > 80 && styles.contentSmall,
+            ]}
+          >
+            {post.content}
+          </Text>
         </View>
-      ) : null}
+        {post.images?.length > 0 ? (
+          <View style={styles.imageContainer}>
+            {post.images.map((image, i) => (
+              <Image
+                key={i}
+                source={{ uri: image }}
+                style={styles.image}
+                contentFit="contain"
+              />
+            ))}
+          </View>
+        ) : null}
+      </Pressable>
 
       <ScrollView horizontal={true} style={{ flexGrow: 0 }}>
         <View style={styles.tagsContainer}>
@@ -269,7 +271,7 @@ const styles = StyleSheet.create({
   },
 
   // Body
-  body: {
+  bodyText: {
     paddingHorizontal: 16,
     paddingBottom: 16,
   },
@@ -347,6 +349,7 @@ const styles = StyleSheet.create({
   // Images
   imageContainer: {
     flex: 1,
+    backgroundColor: "#000",
   },
   image: {
     width: "100%",

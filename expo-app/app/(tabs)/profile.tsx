@@ -39,51 +39,45 @@ export default function UserProfile() {
   const lastOffset = useRef(0);
   const fadeAnim = useAnimatedValue(-150);
 
-  useFocusEffect(
-    useCallback(() => {
-      const fetchPosts = async () => {
-        const token = await getToken();
-        const userFeed = await getPostsByAuthor(user?.id, token);
-        setFeed(userFeed);
+  (useEffect(() => {
+    const fetchPosts = async () => {
+      const token = await getToken();
+      const userFeed = await getPostsByAuthor(user?.id, token);
+      setFeed(userFeed);
+    };
+
+    fetchPosts();
+  }, [user]),
+    useEffect(() => {
+      const fadeIn = () => {
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+      };
+      const fadeOut = () => {
+        Animated.timing(fadeAnim, {
+          toValue: -150,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
       };
 
-      fetchPosts();
-    }, []),
-  );
-
-  useEffect(() => {
-    const fadeIn = () => {
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-    };
-    const fadeOut = () => {
-      Animated.timing(fadeAnim, {
-        toValue: -150,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-    };
-
-    if (showHeader) {
-      fadeIn();
-    } else {
-      fadeOut();
-    }
-  }, [showHeader]);
+      if (showHeader) {
+        fadeIn();
+      } else {
+        fadeOut();
+      }
+    }, [showHeader]));
 
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
   }) => {
     const currentOffset = event.nativeEvent.contentOffset.y;
-
     const diff = currentOffset - lastOffset.current;
-
     lastOffset.current = currentOffset;
-
-    setShowHeader(diff < 0);
+    setShowHeader(diff < 0 || currentOffset < 10);
   };
 
   const saveProfile = async () => {
