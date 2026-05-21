@@ -39,7 +39,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
         </View>
 
         <Pressable
-          onPress={() => router.push("/createPost")}
+          onPress={() => router.push("/CreatePost")}
           style={({ pressed }) => [
             postFormStyles.input,
             pressed && postFormStyles.inputPressed,
@@ -106,10 +106,10 @@ export default function Home() {
     const fetchPosts = async () => {
       const token = await getToken();
       const userFeed = await getPosts(token);
-       // sort newest first
+      // sort newest first
       const sortedFeed = userFeed.sort(
         (a: Post, b: Post) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
 
       setFeed(sortedFeed);

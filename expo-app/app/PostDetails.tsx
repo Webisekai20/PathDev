@@ -10,9 +10,9 @@ import { useLocalSearchParams } from "expo-router";
 import { useState, useEffect, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { getPost } from "./lib/post";
-import { getPostComments, postComment } from "./lib/comment";
+import { getPost, likePost } from "./lib/post";
 import { getUser } from "./lib/user";
+import { getPostComments, postComment } from "./lib/comment";
 import { useAuth } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
@@ -24,6 +24,7 @@ export default function PostDetails() {
   const [author, setAuthor] = useState<any>();
   const [comments, setComments] = useState<Array<Comment>>([]);
   const [comment, setComment] = useState<string>("");
+  const [likeCount, setLikeCount] = useState<number>(0);
 
   const { getToken } = useAuth();
   const [pressed, setPressed] = useState<string | null>(null);
@@ -43,6 +44,12 @@ export default function PostDetails() {
     };
     fetchPost();
   }, [data]);
+
+  useEffect(() => {
+    if (!post) return;
+    setLiked(post.isLiked);
+    setLikeCount(post.likesCount);
+  }, [post, user?.id]);
 
   useEffect(() => {
     const fetchAuthor = async () => {
@@ -85,6 +92,24 @@ export default function PostDetails() {
     }
   };
 
+  async function handleLike() {
+    const nextLiked = !liked;
+
+    setLiked(nextLiked);
+    setLikeCount((c) => (nextLiked ? c + 1 : c - 1));
+
+    try {
+      const token = await getToken();
+
+      await likePost({ type: "like" }, token, post.id);
+    } catch (err) {
+      setLiked(!nextLiked);
+      setLikeCount((c) => (nextLiked ? c - 1 : c + 1));
+
+      console.log("LIKE ERROR:", err);
+    }
+  }
+
   return (
     <ScrollView>
       <View style={styles.container}>
@@ -105,9 +130,20 @@ export default function PostDetails() {
               </View>
             </View>
             <View style={styles.authorBlock}>
-              <Text style={styles.authorname}>
-                {author?.userName ? `${author?.userName}` : "@username"}
-              </Text>
+              <View style={styles.authorInfo}>
+                <Text style={styles.authorname}>
+                  {author?.userName ? `${author?.userName}` : "@username"}
+                </Text>
+                <Text style={styles.timestamp}>
+                  {post?.createdAt
+                    ? new Date(post.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })
+                    : ""}
+                </Text>
+              </View>
               <Pressable style={styles.followBtn}>
                 <Text style={styles.actionFollow}>Follow</Text>
               </Pressable>
@@ -143,30 +179,21 @@ export default function PostDetails() {
           </View>
           <View style={postAction.actionsNav}>
             <Pressable
-              onTouchStart={() => {
-                setPressed("like");
-              }}
-              onTouchEnd={() => {
-                setPressed(null);
-                setLiked(!liked);
-              }}
-              style={[
-                postAction.actionBtn,
-                pressed === "like" ? postAction.press : null,
+              onPress={handleLike}
+              style={({ pressed: p }) => [
+                styles.actionBtn,
+                p && styles.actionBtnPressed,
               ]}
             >
               <IconsAlt
-                name="thumbs-up"
-                size={20}
-                color={liked ? "#549cfa" : "#4a4a4a"}
+                name={liked ? "thumbs-up" : "thumbs-o-up"}
+                size={18}
+                color={liked ? "#4f8ef7" : "#8a8f9e"}
               />
               <Text
-                style={[
-                  postAction.actionText,
-                  liked ? { color: "#549cfa" } : null,
-                ]}
+                style={[styles.actionLabel, liked && styles.actionLabelActive]}
               >
-                Like
+                {likeCount}
               </Text>
             </Pressable>
             <Pressable
@@ -242,11 +269,35 @@ export default function PostDetails() {
           <Text>Comments</Text>
           {comments?.map((comment, i) => {
             return (
-              <View key={i} style={commentStyles.commentCard}>
-                <Text>{comment.commenter.userName}</Text>
-                <Text style={commentStyles.commentContent}>
-                  {comment.content}
-                </Text>
+              <View key={i} style={commentStyles.commentRow}>
+                <View style={commentFormStyles.avatarWrapper}>
+                  <Image
+                    style={commentFormStyles.avatar}
+                    source={
+                      user?.profileImg
+                        ? { uri: user?.profileImg }
+                        : require("../assets/img/user-default.jpg")
+                    }
+                    contentFit="cover"
+                    transition={400}
+                  />
+                </View>
+                <View style={commentStyles.commentCard}>
+                  <Text>{comment.commenter.userName}</Text>
+                  <Text style={styles.timestamp}>
+                    {post?.createdAt
+                      ? new Date(comment.createdAt).toLocaleDateString(
+                          "en-US",
+                          {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          },
+                        )
+                      : ""}
+                  </Text>
+                  <Text>{comment.content}</Text>
+                </View>
               </View>
             );
           })}
@@ -264,6 +315,27 @@ const styles = StyleSheet.create({
   },
   post: {
     backgroundColor: "#fff",
+  },
+  // Actions
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    gap: 6,
+  },
+  actionBtnPressed: {
+    backgroundColor: "#f5f7ff",
+  },
+  actionLabel: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#8a8f9e",
+  },
+  actionLabelActive: {
+    color: "#4f8ef7",
+    fontWeight: "700",
   },
   authorHeader: {
     flexDirection: "row",
@@ -291,9 +363,19 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: "#111827",
   },
+  // Author
   authorBlock: {
-    marginTop: 8,
-    gap: 4,
+    flex: 1,
+    justifyContent: "space-between",
+    flexDirection: "row",
+    paddingEnd: 24,
+  },
+  timestamp: {
+    fontSize: 12,
+    color: "#9ba3b8",
+  },
+  authorInfo: {
+    gap: 2,
   },
   authorname: {
     color: "#000",
@@ -308,13 +390,13 @@ const styles = StyleSheet.create({
     color: "rgb(97, 97, 255)",
   },
   contentContainer: {
-    marginHorizontal: 18,
     paddingTop: 16,
-    paddingBottom: 32,
+    paddingBottom: 12,
     borderTopWidth: 1,
     borderTopColor: "#d8d8d8",
   },
   postTextContentWrapper: {
+    paddingHorizontal: 12,
     paddingBottom: 24,
   },
   postContent: {
@@ -341,6 +423,7 @@ const commentStyles = StyleSheet.create({
     padding: 24,
   },
   commentCard: {
+    flex: 1,
     backgroundColor: "#fff",
     padding: 24,
     borderRadius: 15,
@@ -350,7 +433,12 @@ const commentStyles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-  commentContent: {},
+  commentRow: {
+    flex: 1,
+    gap: 12,
+    alignItems: "center",
+    flexDirection: "row",
+  },
 });
 
 const postAction = StyleSheet.create({
