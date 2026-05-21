@@ -39,7 +39,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
         </View>
 
         <Pressable
-          onPress={() => router.push("/CreatePost")}
+          onPress={() => router.push("/createPost")}
           style={({ pressed }) => [
             postFormStyles.input,
             pressed && postFormStyles.inputPressed,
@@ -57,7 +57,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
-          onPress={() => router.push("/CreatePost")}
+          onPress={() => router.push("/createPost")}
         >
           <Icons name="image" size={16} color="#34d399" />
           <Text style={postFormStyles.quickBtnText}>Photo</Text>
@@ -106,7 +106,13 @@ export default function Home() {
     const fetchPosts = async () => {
       const token = await getToken();
       const userFeed = await getPosts(token);
-      setFeed(userFeed);
+       // sort newest first
+      const sortedFeed = userFeed.sort(
+        (a: Post, b: Post) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+
+      setFeed(sortedFeed);
     };
     fetchPosts();
   }, [user]);

@@ -43,7 +43,13 @@ export default function UserProfile() {
     const fetchPosts = async () => {
       const token = await getToken();
       const userFeed = await getPostsByAuthor(user?.id, token);
-      setFeed(userFeed);
+       // sort newest first
+            const sortedFeed = userFeed.sort(
+              (a: Post, b: Post) =>
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+      
+            setFeed(sortedFeed);
     };
 
     fetchPosts();
@@ -348,7 +354,7 @@ export default function UserProfile() {
                 <UserAvatar width={32} height={32} />
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.push("/CreatePost")}
+                  onPress={() => router.push("/createPost")}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>
