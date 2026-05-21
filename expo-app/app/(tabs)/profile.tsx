@@ -241,7 +241,7 @@ export default function UserProfile() {
                 accessibilityRole="button"
                 onPress={pickBannerImage}
               >
-                <Icons name="camera" size={16} color="#111827" />
+                <Icons name="camera" size={16} color="#ffffff" />
                 <Text style={styles.coverEditText}>Edit cover</Text>
               </Pressable>
             </View>
@@ -340,7 +340,7 @@ export default function UserProfile() {
                   </Text>
                 </Pressable>
                 <Pressable style={[styles.iconBtn, styles.secondaryBtn]}>
-                  <Icons name="more-horizontal" size={18} color="#111827" />
+                  <Icons name="more-horizontal" size={18} color="#000000" />
                 </Pressable>
               </View>
             </View>
@@ -370,7 +370,8 @@ export default function UserProfile() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#eef0f3",
+    // backgroundColor: "#eef0f3",
+    backgroundColor: "#191919",
   },
   profileHeader: {
     // marginBottom: 24,
@@ -392,18 +393,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.9)",
+    backgroundColor: "rgba(66, 52, 75, 0.55)",
   },
   coverEditText: {
-    color: "#111827",
+    color: "#ffffff",
     fontWeight: "600",
     fontSize: 12,
   },
   profileTop: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
     paddingHorizontal: 12,
     paddingBottom: 12,
-    marginBottom: 12,
+    // marginBottom: 12,
   },
   avatarRow: {
     marginTop: -44,
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     padding: 4,
-    backgroundColor: "#fff",
+    backgroundColor: "#c4c4c4",
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -432,11 +433,11 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: "rgba(180, 172, 204, 0.95)",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(17,24,39,0.12)",
+    borderColor: "rgba(63, 47, 78, 0.12)",
   },
   nameBlock: {
     marginTop: 8,
@@ -445,26 +446,26 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#111827",
+    color: "#ffffff",
   },
   bioBlock: {
     marginTop: 8,
     gap: 4,
   },
   bio: {
-    color: "#111827",
+    color: "#ffffff",
     fontWeight: "600",
   },
   username: {
-    color: "#6b7280",
+    color: "#969fb1",
     fontWeight: "600",
   },
   email: {
-    color: "#6b7280",
+    color: "#9ca5b8",
     fontWeight: "600",
   },
   subtle: {
-    color: "#6b7280",
+    color: "#9da8bf",
   },
   error: {
     color: "#b91c1c",
@@ -491,12 +492,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: "#380cbd"
   },
   primaryBtn: {
-    backgroundColor: "#1877f2",
+    backgroundColor: "#380cbd",
   },
   secondaryBtn: {
-    backgroundColor: "#e5e7eb",
+    backgroundColor: "#9384c2",
   },
   actionText: {
     fontWeight: "700",
@@ -509,11 +511,13 @@ const styles = StyleSheet.create({
     color: "#111827",
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
     borderRadius: 12,
     padding: 12,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
+     shadowColor: "#ffffff",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    // shadowRadius: 8,
     shadowRadius: 10,
   },
   cardHeaderRow: {
@@ -525,7 +529,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: "800",
-    color: "#111827",
+    color: "#ffffff",
   },
   editBlock: {
     marginTop: 8,
@@ -536,7 +540,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   input: {
-    backgroundColor: "#f3f4f6",
+    backgroundColor: "#303030",
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -581,13 +585,13 @@ const styles = StyleSheet.create({
   },
   composerInput: {
     flex: 1,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: "#303030",
     borderRadius: 999,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
   composerText: {
-    color: "#6b7280",
+    color: "#cdcdcd",
     fontWeight: "600",
   },
   footerDivider: {

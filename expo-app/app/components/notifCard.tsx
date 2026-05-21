@@ -28,16 +28,10 @@ export default function NotifCard({ user }: { user: User }) {
         </View>
         <View>
           <Text style={styles.author}>{user.userName}</Text>
-          {/* <Text>- {user.timestamp.toLocaleDateString()}</Text> */}
         </View>
-        {/* <View style={styles.btn}>
-          <TouchableOpacity>
-            <Icons name="more-vertical" size={20} color="#000000"/>
-          </TouchableOpacity>
-        </View> */}
       </View>
       <View>
-        <Text>Content</Text>
+        <Text style={styles.white}>Content</Text>
       </View>
       
     </View>
@@ -46,11 +40,12 @@ export default function NotifCard({ user }: { user: User }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#000000",
     padding: 16,
   },
   author: {
     fontWeight: "bold",
+    color: "#fff",
   },
   header: {
     flex: 1,
@@ -60,7 +55,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   content: {
-    marginBottom: 1,
+    // marginBottom: 1,
   },
   profilePicture: {
     width: 48,
@@ -76,6 +71,9 @@ const styles = StyleSheet.create({
   btn: {
     // backgroundColor: "#9cb6fe",
     marginLeft: 210,
+  },
+  white: {
+    color: "#fff",
   }
 });
 

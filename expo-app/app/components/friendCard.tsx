@@ -15,7 +15,10 @@ export function PeopleCard({ user }: { user: User }){
   }, [user]);
 
   return (
-    <View style={styles.card}>
+    <Pressable 
+    // onPress={()=> }
+    style={({ pressed: p }) => [styles.card, p && styles.pressed]}
+    >
       <View style={styles.header}>
         <View style={styles.profilePictureContainer}>
           <Image
@@ -28,33 +31,24 @@ export function PeopleCard({ user }: { user: User }){
         </View>
         <View>
           <Text style={styles.author}>{user.userName}</Text>
-          {/* <Text>- {user.timestamp.toLocaleDateString()}</Text> */}
         </View>
-        <View>
-          <TouchableOpacity style={{ marginLeft: 12, marginBottom: 16 }}>
-            {/* <Text style={{ color: "#2a6aff", fontWeight: "bold" }}>Follow</Text> */}
-          </TouchableOpacity>
-        </View>
-      </View>
-      <View>
-        {/* <Text style={styles.content}>{user.email}</Text> */}
       </View>
       <View style={postAction.nav}>
         <Pressable 
           onTouchStart={() => {setPressed("like")}}
           onTouchEnd={() => {setPressed(null)}}
-          style={[postAction.actionBtn, pressed === "like" ? postAction.press:null]}>
-            <Text>Add Friend</Text>
+          style={[postAction.actionBtn, pressed === "like" ? styles.pressed:null]}>
+            <Text style={styles.white}>Add Friend</Text>
         </Pressable>
         <Pressable 
           onTouchStart={() => {setPressed("comment")}}
           onTouchEnd={() => {setPressed(null)}}    
-          style={[postAction.actionBtn, pressed === "comment" ? postAction.press:null]}>
+          style={[postAction.actionBtn, pressed === "comment" ? styles.pressed:null]}>
 
-            <Text>Remove</Text>
+            <Text style={styles.white}>Remove</Text>
             </Pressable>
       </View>
-    </View>
+    </Pressable>
   );
 }
 export default function FriendCard({ user }: { user: User }) {
@@ -67,7 +61,10 @@ export default function FriendCard({ user }: { user: User }) {
   }, [user]);
 
   return (
-    <View style={styles.card}>
+    <Pressable 
+    // onPress={()=> }
+    style={({ pressed: p }) => [styles.card, p && styles.pressed]}
+    >
       <View style={styles.header}>
         <View style={styles.profilePictureContainer}>
           <Image
@@ -83,21 +80,22 @@ export default function FriendCard({ user }: { user: User }) {
         </View>
         <View style={styles.btn}>
           <TouchableOpacity>
-            <Icons name="more-vertical" size={20} color="#000000"/>
+            <Icons name="more-vertical" size={20} color="#ffffff"/>
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#050505",
     padding: 16,
   },
   author: {
     fontWeight: "bold",
+    color: "#fff",
   },
   header: {
     flex: 1,
@@ -123,10 +121,25 @@ const styles = StyleSheet.create({
   btn: {
     // backgroundColor: "#9cb6fe",
     marginLeft: 210,
-  }
+  },
+  pressed: {
+    backgroundColor: "#201938",
+    // backgroundColor: "#cbd3ca82",
+  },
+  white:{
+    color: "#fff",
+  },
 });
 
 const postAction = StyleSheet.create({
+  // card:{
+  //   flex: 1,
+  //   backgroundColor: "#ff",
+  // },
+  // header:{
+  //   flex: 1,
+  //   backgroundColor: "#111"
+  // },
   nav: {
     display: "flex",
     flexDirection: "row",
@@ -134,13 +147,14 @@ const postAction = StyleSheet.create({
   actionBtn: {
     flex: 1,
     alignItems: "center",
-    backgroundColor: "#e2e2e26a",
+    backgroundColor: "#ac8fbb6a",
+    shadowColor: "#ffffff",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
     padding: 8,
     marginHorizontal: 4,
     borderRadius: 8,
   },
-  press: {
-    backgroundColor: "#e2e2e2",
-  }
 
 })

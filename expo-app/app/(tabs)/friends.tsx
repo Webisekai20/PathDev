@@ -63,9 +63,9 @@ export default function Friends() {
   };
 
   return (
-    <>
+    <View style={styles.background}>
       <Header />
-      <View>
+      <View style={styles.container}>
         <View style={styles.heading}>
           <Text style={styles.headingText}>Friends</Text>
           <View style={styles.nav}>
@@ -75,7 +75,7 @@ export default function Friends() {
               }}
               style={pressed === "friends" ? styles.pressed : styles.btn}
             >
-              <Text>Friends</Text>
+              <Text style={styles.white}>Friends</Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -85,7 +85,7 @@ export default function Friends() {
               }}
               style={pressed === "other's_friend" ? styles.pressed : styles.btn}
             >
-              <Text>People You May Know</Text>
+              <Text style={styles.white}>People You May Know</Text>
             </Pressable>
           </View>
           <View
@@ -100,6 +100,7 @@ export default function Friends() {
             />
             <TextInput
               placeholder="Search"
+              placeholderTextColor={"white"}
               style={styles.textinput}
             ></TextInput>
             {/* <Pressable style={styles.btn}>
@@ -146,18 +147,27 @@ export default function Friends() {
           </View>
         </Animated.ScrollView>
       </View>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  background:{
+    flex: 1,
+    backgroundColor: "#191919",
+  },
+  container:{
+    backgroundColor: "#191919",
+  },
   heading: {
     // marginTop: 0,
-    backgroundColor: "#ffffff",
+    // backgroundColor: "#424242",
+    backgroundColor: "#101010",
     padding: 16,
   },
   headingText: {
     fontSize: 24,
+    color: "#fff",
   },
   nav: {
     display: "flex",
@@ -167,7 +177,7 @@ const styles = StyleSheet.create({
     // backgroundColor: "#ffffff",
   },
   btn: {
-    backgroundColor: "#cbd3ca82",
+    backgroundColor: "#5a5a5a82",
     alignItems: "center",
     padding: 10,
     paddingHorizontal: 15,
@@ -180,17 +190,17 @@ const styles = StyleSheet.create({
   },
   feedContainer: {
     flex: 1,
-    backgroundColor: "#ebebeb",
+    backgroundColor: "#1b1b1b",
     flexDirection: "column",
     paddingVertical: 1,
-    gap: 1,
+    gap: 2,
   },
 
   textinput: {
     fontSize: 15,
     height: 40,
     width: "67%",
-    color: "#555",
+    color: "#ffffff",
     // backgroundColor: '#769264',
   },
   filter: {
@@ -210,7 +220,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   pressed: {
-    backgroundColor: "#c5b8b8",
+    backgroundColor: "#9582d2",
     // backgroundColor: "#cbd3ca82",
     alignItems: "center",
     padding: 10,
@@ -218,4 +228,7 @@ const styles = StyleSheet.create({
     margin: 5,
     borderRadius: 15,
   },
+  white: {
+    color: "#fff",
+  }
 });

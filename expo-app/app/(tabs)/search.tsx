@@ -62,32 +62,39 @@ export default function Search() {
     };
 
     return(
-        <>
-         <Header />
-        <View>
-            <View style={styles.heading}>
-                <TextInput placeholder="Search..." style={styles.textinput}></TextInput>
-            </View>
-            
-            
-            <Animated.ScrollView
-                onScroll={handleScroll}
-                scrollEventThrottle={200}
-            >
+        < View style={styles.background}>
+            <Header />
+            <View>
+                <View style={styles.heading}>
+                    <TextInput 
+                    placeholder="Search..." 
+                    placeholderTextColor={"white"}
+                    style={styles.textinput}></TextInput>
+                </View>
+                
+                
+                <Animated.ScrollView
+                    onScroll={handleScroll}
+                    scrollEventThrottle={200}
+                >
 
-            </Animated.ScrollView>
+                </Animated.ScrollView>
+            </View>
         </View>
-        </>
 
     )
 }
 
 
 const styles = StyleSheet.create({
+    background:{
+        flex:1,
+        backgroundColor: "#191919",
+    },
     heading: {
         // marginTop: 130,
-        backgroundColor: "#ffffff",
-        padding: 16,
+        backgroundColor: "#000000",
+        padding: 6,
     },
     headingText: {
         fontSize: 24,
@@ -114,15 +121,22 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#ebebeb",
         flexDirection: "column",
-        paddingVertical: 1,
+        // paddingVertical: 1,
         gap: 12,
     },
 
      textinput: {
          fontSize: 22,
-        // height: 200,
-        color: '#555',
-        // backgroundColor: '#769264',
+        padding: 15,
+        color: '#ffffff',
+        backgroundColor: '#292929',
+        borderRadius: 24,
+        shadowColor: "#ffffff",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.07,
+        shadowRadius: 8,
+        elevation: 3,
+        overflow: "hidden",
     },
 })
 

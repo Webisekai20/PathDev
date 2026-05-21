@@ -215,7 +215,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f0f2f8",
+    backgroundColor: "#191919",
   },
   headerContainer: {
     position: "absolute",
@@ -265,9 +265,9 @@ const styles = StyleSheet.create({
 
 const postFormStyles = StyleSheet.create({
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#040404",
     borderRadius: 16,
-    shadowColor: "#000",
+    shadowColor: "#ffffff",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
@@ -296,13 +296,13 @@ const postFormStyles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
     paddingVertical: 11,
-    backgroundColor: "#f5f7fc",
+    backgroundColor: "#303030",
     borderRadius: 24,
     borderWidth: 1,
     borderColor: "#e8eaf2",
   },
   inputPressed: {
-    backgroundColor: "#eceffe",
+    backgroundColor: "#201938",
     borderColor: "#c7d2fe",
   },
   inputText: {
@@ -327,7 +327,7 @@ const postFormStyles = StyleSheet.create({
     gap: 6,
   },
   quickBtnPressed: {
-    backgroundColor: "#f5f7ff",
+    backgroundColor: "#201938",
   },
   quickBtnText: {
     fontSize: 13,
@@ -337,6 +337,6 @@ const postFormStyles = StyleSheet.create({
   quickDivider: {
     width: 1,
     height: 16,
-    backgroundColor: "#eef0f5",
+    backgroundColor: "#272c36",
   },
 });
