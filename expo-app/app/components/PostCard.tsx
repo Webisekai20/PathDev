@@ -198,10 +198,10 @@ export default function PostCard({ post }: { post: Post }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#000000",
     borderRadius: 16,
     marginHorizontal: 12,
-    shadowColor: "#000",
+    shadowColor: "#ffffff",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
@@ -211,6 +211,7 @@ const styles = StyleSheet.create({
 
   // Header
   header: {
+    backgroundColor: "#101010",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   headerPressed: {
-    backgroundColor: "#f7f8fa",
+    backgroundColor: "#201938",
   },
   avatarWrapper: {
     position: "relative",
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   authorName: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#1a1d27",
+    color: "#cfd9f8",
     letterSpacing: 0.1,
   },
   timestamp: {
@@ -259,14 +260,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 20,
-    backgroundColor: "#eef2ff",
+    backgroundColor: "#2d5aec",
     borderWidth: 1,
     borderColor: "#c7d2fe",
   },
   followBtnText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#4f6ef7",
+    color: "#ffffff",
     letterSpacing: 0.2,
   },
 
@@ -274,14 +275,15 @@ const styles = StyleSheet.create({
   bodyText: {
     paddingHorizontal: 16,
     paddingBottom: 16,
+    backgroundColor: "#9191910c",
   },
   bodyPressed: {
-    backgroundColor: "#fafbff",
+    backgroundColor: "#201938",
   },
   content: {
     fontSize: 22,
     fontWeight: "600",
-    color: "#1a1d27",
+    color: "#ffffff",
     lineHeight: 30,
     letterSpacing: -0.2,
   },
@@ -313,7 +315,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionBtnPressed: {
-    backgroundColor: "#f5f7ff",
+    backgroundColor: "#201938",
   },
   actionLabel: {
     fontSize: 13,

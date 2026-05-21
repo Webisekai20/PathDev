@@ -64,15 +64,6 @@ export default function Notification() {
       <View>
         <View style={styles.heading}>
           <Text style={styles.headingText}>Notifications</Text>
-          {/* <View style={styles.nav}>
-                    <Pressable onPress={() => {}} style={styles.btn}>
-                        <Text></Text>
-                    </Pressable>
-                    <Pressable onPress={() => {}} style={styles.btn}>
-                        <Text>People You May Know</Text>
-                    </Pressable>
-                </View> */}
-          {/* <TextInput placeholder="What's on your mind?" style={styles.textinput}></TextInput> */}
         </View>
 
         <Animated.ScrollView
@@ -106,11 +97,12 @@ export default function Notification() {
 const styles = StyleSheet.create({
   heading: {
     // marginTop: 130,
-    backgroundColor: "#ffffff",
+    backgroundColor: "#191919",
     padding: 16,
   },
   headingText: {
     fontSize: 24,
+    color: "#fff"
   },
   nav: {
     display: "flex",
@@ -128,14 +120,14 @@ const styles = StyleSheet.create({
   },
   mainSection: {
     flex: 1,
-    backgroundColor: "#ebebeb",
+    backgroundColor: "#191919",
   },
   feedContainer: {
     flex: 1,
-    backgroundColor: "#ebebeb",
+    backgroundColor: "#191919",
     flexDirection: "column",
     paddingVertical: 1,
-    gap: 12,
+    gap: 6,
   },
 
   textinput: {
