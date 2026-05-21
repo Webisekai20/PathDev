@@ -215,7 +215,7 @@ export default function UserProfile() {
         data={feed}
         renderItem={({ item }) => <PostCard key={item.id} post={item} />}
         keyExtractor={(item) => item.id.toString()}
-        contentContainerStyle={{ gap: 24 }}
+        contentContainerStyle={{ gap: 20 }}
         ListHeaderComponentStyle={{ paddingTop: 128 }}
         ListHeaderComponent={
           <View style={styles.profileHeader}>
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#eef0f3",
   },
   profileHeader: {
-    marginBottom: 24,
+    // marginBottom: 24,
   },
   coverWrap: {
     backgroundColor: "#111827",

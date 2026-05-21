@@ -63,8 +63,7 @@ export default function Search() {
 
     return(
         <>
-        {showMenu ? <Menu toggleMenu={toggleMenu} /> : null}
-         <Header toggleMenu={toggleMenu} />
+         <Header />
         <View>
             <View style={styles.heading}>
                 <TextInput placeholder="Search..." style={styles.textinput}></TextInput>
@@ -86,7 +85,7 @@ export default function Search() {
 
 const styles = StyleSheet.create({
     heading: {
-        marginTop: 130,
+        // marginTop: 130,
         backgroundColor: "#ffffff",
         padding: 16,
     },

@@ -152,7 +152,7 @@ export default function Friends() {
 
 const styles = StyleSheet.create({
   heading: {
-    marginTop: 130,
+    // marginTop: 0,
     backgroundColor: "#ffffff",
     padding: 16,
   },

@@ -186,12 +186,12 @@ export default function Home() {
         data={feed}
         contentContainerStyle={styles.feedContent}
         ListHeaderComponentStyle={styles.feedHeader}
-        renderItem={renderItem}
+        renderItem={renderItem} // get posts
         keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={Separator}
         // Header(Everything above the feed)
-        ListHeaderComponent={<PostForm profileImg={user?.profileImg} />}
+        ListHeaderComponent={<PostForm profileImg={user?.profileImg} />} // create post
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Icons name="inbox" size={40} color="#c7cad6" />
@@ -200,7 +200,7 @@ export default function Home() {
               Follow people to see their posts
             </Text>
           </View>
-        }
+        } // as stated empy state
       />
     </View>
   );
@@ -223,6 +223,7 @@ const styles = StyleSheet.create({
     gap: 0,
   },
   feedHeader: {
+    marginTop: 20,
     paddingTop: 120,
     paddingBottom: 12,
     paddingHorizontal: 12,
