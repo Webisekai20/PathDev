@@ -54,11 +54,41 @@ export default function CreatePost() {
           <View>
             <Text style={styles.entryLabel}>Group Name</Text>
           <TextInput
-            placeholder="What's on your mind?"
+            placeholder="Name of your Group"
             style={styles.textInput}
             onChangeText={(text) => setDraftContent(text)}
           />
           </View>
+          <View>
+          <Text style={styles.entryLabel}>Group Image</Text>
+                <Pressable style={styles.avatarRing} onPress={()=>{}}>
+                  <Image
+                    style={styles.avatar}
+                    source={
+                      user?.profileImg
+                        ? { uri: user.profileImg }
+                        : require("../assets/img/image.png")
+                    }
+                    contentFit="cover"
+                    transition={250}
+                  />
+                </Pressable>
+                <Pressable
+                  style={styles.avatarCamBtn}
+                  accessibilityRole="button"
+                >
+                  <Icons name="camera" size={16} color="#111827" />
+                </Pressable>
+              </View>
+        </View>
+        <View style={styles.descriptionEntry}>
+        <Text style={styles.entryLabel}>Group Description</Text>
+          <TextInput
+            multiline={true}
+            placeholder="What's your group about?"
+            style={styles.descriptionInput}
+            onChangeText={(text) => setDraftContent(text)}
+          />
         </View>
       </View>
   );
@@ -68,7 +98,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  groupEntries: {
+  groupRowEntries: {
+    flexDirection: "row",
+    gap: 24,
     padding: 24,
   },
   entryLabel: {
@@ -76,8 +108,24 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   textInput: {
+    alignSelf: "flex-start",
     paddingVertical: 6,
     paddingHorizontal: 12,
+    paddingRight: 32,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#000"
+  },
+  descriptionEntry: {
+    flex: 1,
+    padding: 24,
+  },
+  descriptionInput: {
+    flex: 1,
+    fontSize: 16,
+    color: "#555",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
     borderRadius: 15,
     borderWidth: 1,
     borderColor: "#000"
@@ -109,5 +157,34 @@ const styles = StyleSheet.create({
     color: "#111827",
     fontWeight: "600",
     fontSize: 12,
+  },
+  avatarRing: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    padding: 4,
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+  },
+  avatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 60,
+    backgroundColor: "#111827",
+  },
+  avatarCamBtn: {
+    position: "absolute",
+    left: 86,
+    top: 82,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(255,255,255,0.95)",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(17,24,39,0.12)",
   },
 });
