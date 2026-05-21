@@ -106,7 +106,13 @@ export default function Home() {
     const fetchPosts = async () => {
       const token = await getToken();
       const userFeed = await getPosts(token);
-      setFeed(userFeed);
+       // sort newest first
+      const sortedFeed = userFeed.sort(
+        (a: Post, b: Post) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+
+      setFeed(sortedFeed);
     };
     fetchPosts();
   }, [user]);
