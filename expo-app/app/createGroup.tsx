@@ -2,123 +2,112 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   TextInput,
+  ScrollView,
+  Alert,
 } from "react-native";
 import { Image } from "expo-image";
-import { router, useLocalSearchParams } from "expo-router";
-import { getUser } from "./lib/user";
-import { useUser, useAuth } from "@clerk/clerk-expo";
-import { useRef, useState, useEffect } from "react";
+import { router } from "expo-router";
+import { useSelector } from "react-redux";
+import UserAvatar from "./components/UserAvatar";
+import * as ImagePicker from "expo-image-picker";
+import Icons from "@expo/vector-icons/Feather";
+import { postPost } from "./lib/post";
+import { useState } from "react";
+import { useAuth } from "@clerk/clerk-expo";
+import { uploadImage } from "./util/storage";
 
 export default function CreatePost() {
-  const { userId } = useAuth();
-  const [userProfile, setUserProfile] = useState<any>(null);
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (!userId) return;
+  const user = useSelector((state: any) => state.user.user);
+  const [draftContent, setDraftContent] = useState("");
+  const [draftImages, setDraftImages] = useState<Array<any>>([]);
+  const [draftTag, setDraftTag] = useState<string>("");
+  const [usesImages, setUsesImages] = useState<boolean>(false);
+  const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
+  const [tagCollection, setTagCollection] = useState<Array<string>>([]);
+  const { getToken } = useAuth();
 
-      const user = await getUser(userId);
-      setUserProfile(user);
-    };
-
-    fetchUser();
-  }, [userId]);
-
-  // console.log(userProfile)
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.profilePictureContainer}>
-          <Image
-            style={styles.profilePicture}
-            source={
-              require("../assets/icon.png")
-                ? require("../assets/icon.png")
-                : require("../assets/img/user-default.jpg")
-            } //set to users actual profile pic
-            placeholder={"banner"}
-            contentFit="cover"
-            transition={1000}
+      <View style={styles.coverWrap}>
+              <Image
+                style={styles.cover}
+                source={
+                  user?.bannerImg
+                    ? { uri: user.bannerImg }
+                    : require("../assets/img/banner.png")
+                }
+                contentFit="cover"
+                transition={250}
+              />
+              <Pressable
+                style={styles.coverEditBtn}
+                accessibilityRole="button"
+                onPress={()=>{}}
+              >
+                <Icons name="camera" size={16} color="#111827" />
+                <Text style={styles.coverEditText}>Edit cover</Text>
+              </Pressable>
+            </View>
+        <View style={styles.groupRowEntries}>
+          <View>
+            <Text style={styles.entryLabel}>Group Name</Text>
+          <TextInput
+            placeholder="What's on your mind?"
+            style={styles.textInput}
+            onChangeText={(text) => setDraftContent(text)}
           />
+          </View>
         </View>
-        <View>
-          <Text style={styles.author}>{userProfile?.userName}</Text>
-        </View>
-        <TouchableOpacity style={styles.button} onPress={() => router.back()}>
-          <Text style={styles.buttonText}>Create</Text>
-        </TouchableOpacity>
       </View>
-      <View style={styles.body}>
-        <TextInput
-          placeholder="What's on your mind?"
-          style={styles.textinput}
-        ></TextInput>
-      </View>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // alignItems: 'center',
-    justifyContent: "center",
-    backgroundColor: "#fff",
-    padding: 15,
   },
-  header: {
-    flex: 1,
-    flexDirection: "row",
-    padding: 10,
-    height: 10,
-    // alignItems: "center",
-    // marginBottom: 12,
-    gap: 5,
-    backgroundColor: "#8592d2",
+  groupEntries: {
+    padding: 24,
   },
-  profilePicture: {
-    width: 53,
-    height: 53,
-    borderWidth: 2,
-    borderRadius: 50,
-    borderColor: "#9cb6fe",
-    backgroundColor: "#000",
-  },
-  profilePictureContainer: {
-    // borderColor: "#9cb6fe",
-    // borderWidth: 2,
-    // borderRadius: 50,
-  },
-  author: {
-    fontWeight: "bold",
-    width: 210,
-    paddingTop: 5,
-    fontSize: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 16,
-  },
-  body: {
-    flex: 10,
-  },
-  textinput: {
+  entryLabel: {
     fontSize: 22,
-    // height: 200,
-    color: "#555",
-    // backgroundColor: '#769264',
+    marginBottom: 8,
   },
-  button: {
-    backgroundColor: "#769264",
+  textInput: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 15,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 10,
-    marginTop: 6,
-    height: 50,
+    borderColor: "#000"
   },
-  buttonText: {
-    fontSize: 20,
+  divider: {
+    height: 1,
+    backgroundColor: "#f0f2f7",
+  },
+  coverWrap: {
+    backgroundColor: "#111827",
+  },
+  cover: {
+    width: "100%",
+    aspectRatio: "4/3",
+  },
+  coverEditBtn: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.9)",
+  },
+  coverEditText: {
+    color: "#111827",
+    fontWeight: "600",
+    fontSize: 12,
   },
 });

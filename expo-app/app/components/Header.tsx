@@ -177,7 +177,7 @@ export default function Header() {
                 label="Create Group"
                 onPress={() => {
                   setMenuVisible(false);
-                  router.push("../createGroup");
+                  router.push("../CreateGroup");
                 }}
               />
             </View>
