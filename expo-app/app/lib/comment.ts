@@ -1,11 +1,18 @@
 const api = process.env.NEXT_PUBLIC_API_URL!;
 
-export async function getComments() {
+export async function getComments(token: any) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   const res = await fetch(
     `https://probable-guacamole-alpha.vercel.app/api/comment`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   if (!res.ok) {
     throw new Error("Failed to fetch comments");
@@ -14,12 +21,19 @@ export async function getComments() {
   return res.json();
 }
 
-export async function getComment(id: string) {
+export async function getComment(id: string, token: any) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   const res = await fetch(
     `https://probable-guacamole-alpha.vercel.app/api/comment/${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   if (!res.ok) {
     if (res.status === 404) {
@@ -31,11 +45,14 @@ export async function getComment(id: string) {
   return res.json();
 }
 
-export async function postComment(request: {
-  content: string;
-  author: string;
-  post: number;
-}) {
+export async function postComment(
+  request: {
+    content: string;
+    commenterId: string;
+    postId: number;
+  },
+  token: any,
+) {
   try {
     console.log("Posting Comment");
     console.log("POST PAYLOAD:", request);
@@ -46,6 +63,7 @@ export async function postComment(request: {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(request),
       },

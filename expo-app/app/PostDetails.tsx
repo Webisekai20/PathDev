@@ -1,24 +1,35 @@
-import { View, StyleSheet, Text, Pressable } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Text,
+  Pressable,
+  TextInput,
+  ScrollView,
+} from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useState, useEffect, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { getPost } from "./lib/post";
-import { getPostComments } from "./lib/comment";
+import { getPostComments, postComment } from "./lib/comment";
 import { getUser } from "./lib/user";
 import { useAuth } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
 import Comment from "./types/comment";
+import { useSelector } from "react-redux";
 
 export default function PostDetails() {
   const [post, setPost] = useState<any>();
-  const [user, setUser] = useState<any>();
-  const [comments, setComments] = useState<Array<Comment>>();
+  const [author, setAuthor] = useState<any>();
+  const [comments, setComments] = useState<Array<Comment>>([]);
+  const [comment, setComment] = useState<string>("");
 
   const { getToken } = useAuth();
   const [pressed, setPressed] = useState<string | null>(null);
   const [liked, setLiked] = useState<boolean>(false);
+
+  const user = useSelector((state: any) => state.user.user);
 
   const { data } = useLocalSearchParams();
 
@@ -34,12 +45,12 @@ export default function PostDetails() {
   }, [data]);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchAuthor = async () => {
       if (!post?.authorId) return;
-      const user = await getUser(post.authorId);
-      setUser(user);
+      const author = await getUser(post.authorId);
+      setAuthor(author);
     };
-    fetchUser();
+    fetchAuthor();
   }, [post?.authorId]);
 
   useFocusEffect(
@@ -54,123 +65,194 @@ export default function PostDetails() {
     }, [comments]),
   );
 
+  const submitComment = async () => {
+    try {
+      if (!comment.trim()) return;
+      const token = await getToken();
+
+      await postComment(
+        {
+          content: comment,
+          commenterId: user.id,
+          postId: post.id,
+        },
+        token,
+      );
+
+      setComment("");
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
+
   return (
-    <View style={styles.container}>
-      <View style={styles.post}>
-        <View style={styles.authorHeader}>
-          <View style={styles.avatarRow}>
-            <View style={styles.avatarRing}>
-              <Image
-                style={styles.avatar}
-                source={
-                  user?.profileImg
-                    ? { uri: user?.profileImg }
-                    : require("../assets/img/user-default.jpg")
-                }
-                contentFit="cover"
-                transition={250}
-              />
+    <ScrollView>
+      <View style={styles.container}>
+        <View style={styles.post}>
+          <View style={styles.authorHeader}>
+            <View style={styles.avatarRow}>
+              <View style={styles.avatarRing}>
+                <Image
+                  style={styles.avatar}
+                  source={
+                    author?.profileImg
+                      ? { uri: author?.profileImg }
+                      : require("../assets/img/user-default.jpg")
+                  }
+                  contentFit="cover"
+                  transition={250}
+                />
+              </View>
+            </View>
+            <View style={styles.authorBlock}>
+              <Text style={styles.authorname}>
+                {author?.userName ? `${author?.userName}` : "@username"}
+              </Text>
+              <Pressable style={styles.followBtn}>
+                <Text style={styles.actionFollow}>Follow</Text>
+              </Pressable>
             </View>
           </View>
-          <View style={styles.userBlock}>
-            <Text style={styles.username}>
-              {user?.userName ? `${user?.userName}` : "@username"}
-            </Text>
-            <Pressable style={styles.followBtn}>
-              <Text style={styles.actionFollow}>Follow</Text>
+          <View style={styles.contentContainer}>
+            <View style={styles.postTextContentWrapper}>
+              <Text
+                style={[
+                  styles.postContent,
+                  post?.content?.length > 24
+                    ? post?.images?.length > 0
+                      ? { fontSize: 12 }
+                      : { fontSize: 16 }
+                    : null,
+                ]}
+              >
+                {post?.content}
+              </Text>
+            </View>
+            {post?.images?.length > 0 ? (
+              <View style={styles.imageContainer}>
+                {post?.images?.map((image: any, i: number) => (
+                  <Image
+                    key={i}
+                    source={{ uri: image }}
+                    style={styles.image}
+                    contentFit="contain"
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+          <View style={postAction.actionsNav}>
+            <Pressable
+              onTouchStart={() => {
+                setPressed("like");
+              }}
+              onTouchEnd={() => {
+                setPressed(null);
+                setLiked(!liked);
+              }}
+              style={[
+                postAction.actionBtn,
+                pressed === "like" ? postAction.press : null,
+              ]}
+            >
+              <IconsAlt
+                name="thumbs-up"
+                size={20}
+                color={liked ? "#549cfa" : "#4a4a4a"}
+              />
+              <Text
+                style={[
+                  postAction.actionText,
+                  liked ? { color: "#549cfa" } : null,
+                ]}
+              >
+                Like
+              </Text>
+            </Pressable>
+            <Pressable
+              onTouchStart={() => {
+                setPressed("comment");
+              }}
+              onTouchEnd={() => {
+                setPressed(null);
+              }}
+              style={[
+                postAction.actionBtn,
+                pressed === "comment" ? postAction.press : null,
+              ]}
+            >
+              <Icons name="message-circle" size={20} color="#4a4a4a" />
+              <Text style={postAction.actionText}>Comment</Text>
+            </Pressable>
+            <Pressable
+              onTouchStart={() => {
+                setPressed("share");
+              }}
+              onTouchEnd={() => {
+                setPressed(null);
+              }}
+              style={[
+                postAction.actionBtn,
+                pressed === "share" ? postAction.press : null,
+              ]}
+            >
+              <Icons name="share" size={20} color="#4a4a4a" />
+              <Text style={postAction.actionText}>Share</Text>
             </Pressable>
           </View>
         </View>
-        <View style={styles.contentContainer}>
-          <Text
-            style={[
-              styles.postContent,
-              post?.content.length > 24
-                ? post?.images?.length > 0
-                  ? { fontSize: 12 }
-                  : { fontSize: 16 }
-                : null,
-            ]}
-          >
-            {post?.content}
-          </Text>
-        </View>
-        <View style={postAction.actionsNav}>
-          <Pressable
-            onTouchStart={() => {
-              setPressed("like");
-            }}
-            onTouchEnd={() => {
-              setPressed(null);
-              setLiked(!liked);
-            }}
-            style={[
-              postAction.actionBtn,
-              pressed === "like" ? postAction.press : null,
-            ]}
-          >
-            <IconsAlt
-              name="thumbs-up"
-              size={20}
-              color={liked ? "#549cfa" : "#4a4a4a"}
-            />
-            <Text
-              style={[
-                postAction.actionText,
-                liked ? { color: "#549cfa" } : null,
-              ]}
-            >
-              Like
-            </Text>
-          </Pressable>
-          <Pressable
-            onTouchStart={() => {
-              setPressed("comment");
-            }}
-            onTouchEnd={() => {
-              setPressed(null);
-            }}
-            style={[
-              postAction.actionBtn,
-              pressed === "comment" ? postAction.press : null,
-            ]}
-          >
-            <Icons name="message-circle" size={20} color="#4a4a4a" />
-            <Text style={postAction.actionText}>Comment</Text>
-          </Pressable>
-          <Pressable
-            onTouchStart={() => {
-              setPressed("share");
-            }}
-            onTouchEnd={() => {
-              setPressed(null);
-            }}
-            style={[
-              postAction.actionBtn,
-              pressed === "share" ? postAction.press : null,
-            ]}
-          >
-            <Icons name="share" size={20} color="#4a4a4a" />
-            <Text style={postAction.actionText}>Share</Text>
-          </Pressable>
-        </View>
-      </View>
-      <View></View>
-      <View style={commentStyles.commentSection}>
-        <Text>Comments</Text>
-        {comments?.map((comment, i) => {
-          return (
-            <View key={i} style={commentStyles.commentCard}>
-              <Text>{comment.commenter.userName}</Text>
-              <Text style={commentStyles.commentContent}>
-                {comment.content}
-              </Text>
+        <View></View>
+        <View style={commentStyles.commentSection}>
+          <View style={commentFormStyles.card}>
+            <View style={commentFormStyles.row}>
+              <View style={commentFormStyles.avatarWrapper}>
+                <Image
+                  style={commentFormStyles.avatar}
+                  source={
+                    user?.profileImg
+                      ? { uri: user?.profileImg }
+                      : require("../assets/img/user-default.jpg")
+                  }
+                  contentFit="cover"
+                  transition={400}
+                />
+              </View>
+              <View style={commentFormStyles.commentEntry}>
+                <TextInput
+                  multiline={true}
+                  style={commentFormStyles.input}
+                  placeholder="What's on your mind?"
+                  value={comment}
+                  onChangeText={setComment}
+                ></TextInput>
+              </View>
             </View>
-          );
-        })}
-        <View style={commentStyles.commentCard}></View>
+            <View>
+              <Pressable
+                style={({ pressed: p }) => [
+                  commentFormStyles.commentBtn,
+                  p && styles.pressed,
+                ]}
+                onPress={submitComment}
+              >
+                <Text style={{ color: "#fff", fontSize: 12 }}>Comment</Text>
+              </Pressable>
+            </View>
+          </View>
+          <Text>Comments</Text>
+          {comments?.map((comment, i) => {
+            return (
+              <View key={i} style={commentStyles.commentCard}>
+                <Text>{comment.commenter.userName}</Text>
+                <Text style={commentStyles.commentContent}>
+                  {comment.content}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -178,7 +260,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f4f6f8",
-    // paddingTop: 64,
+    paddingTop: 64,
   },
   post: {
     backgroundColor: "#fff",
@@ -209,15 +291,11 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: "#111827",
   },
-  userBlock: {
+  authorBlock: {
     marginTop: 8,
     gap: 4,
-    backgroundColor: "#0ff",
-    display: "flex", 
-    flexDirection: "row",
-    alignItems: "center",
   },
-  username: {
+  authorname: {
     color: "#000",
     fontWeight: "600",
     fontSize: 24,
@@ -236,8 +314,22 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#d8d8d8",
   },
+  postTextContentWrapper: {
+    paddingBottom: 24,
+  },
   postContent: {
     fontSize: 18,
+  },
+  pressed: {
+    backgroundColor: "#00000033",
+  },
+  // Images
+  imageContainer: {
+    backgroundColor: "#000",
+  },
+  image: {
+    width: "100%",
+    minHeight: 320,
   },
 });
 
@@ -283,5 +375,94 @@ const postAction = StyleSheet.create({
   },
   press: {
     backgroundColor: "#dddddd",
+  },
+});
+
+const commentFormStyles = StyleSheet.create({
+  card: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
+    overflow: "hidden",
+    padding: 14,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  avatarWrapper: {
+    shadowColor: "#4f6ef7",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#e0e4ef",
+  },
+  commentEntry: {
+    flex: 1,
+    backgroundColor: "#f5f7fc",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#e8eaf2",
+    paddingHorizontal: 16,
+  },
+  input: {
+    fontSize: 16,
+    color: "#555",
+  },
+  inputPressed: {
+    backgroundColor: "#eceffe",
+    borderColor: "#c7d2fe",
+  },
+  inputText: {
+    fontSize: 14,
+    color: "#9ba3b8",
+    fontWeight: "500",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#f0f2f7",
+  },
+  quickActions: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  quickBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 11,
+    gap: 6,
+  },
+  quickBtnPressed: {
+    backgroundColor: "#f5f7ff",
+  },
+  quickBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#6b7280",
+  },
+  quickDivider: {
+    width: 1,
+    height: 16,
+    backgroundColor: "#eef0f5",
+  },
+  commentBtn: {
+    padding: 8,
+    paddingHorizontal: 12,
+    marginTop: 8,
+    alignSelf: "flex-end",
+    backgroundColor: "#49f",
+    borderRadius: 10,
   },
 });

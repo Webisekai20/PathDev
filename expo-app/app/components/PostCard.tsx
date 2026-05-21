@@ -23,7 +23,7 @@ export default function PostCard({ post }: { post: Post }) {
   const [likeCount, setLikeCount] = useState<number>(0);
 
   const user = useSelector((state: any) => state.user.user);
-  console.log(post.author.userName);
+
   useEffect(() => {
     if (!post) return;
     setLiked(post.isLiked);
@@ -65,7 +65,7 @@ export default function PostCard({ post }: { post: Post }) {
       {/* Header */}
       <Pressable
         style={({ pressed: p }) => [styles.header, p && styles.headerPressed]}
-        onPress={() => post.author && goToUserDetails(post.author.id)}
+        onPress={() => post.author && goToUserDetails(post.authorId)}
       >
         <View style={styles.avatarWrapper}>
           <Image
@@ -97,7 +97,7 @@ export default function PostCard({ post }: { post: Post }) {
           </Text>
         </View>
 
-        {user?.id === post.author?.id ? null : (
+        {user?.id === post?.authorId ? null : (
           <TouchableOpacity style={styles.followBtn} activeOpacity={0.75}>
             <Text style={styles.followBtnText}>Follow</Text>
           </TouchableOpacity>

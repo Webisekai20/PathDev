@@ -1,8 +1,8 @@
 export default interface Post {
   id: number;
   userId: string;
+  authorId: string;
   author: {
-    id: string;
     userName: string;
     profileImg: string;
   };
