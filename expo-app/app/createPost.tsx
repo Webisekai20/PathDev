@@ -8,13 +8,13 @@ import {
   Alert,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 import UserAvatar from "./components/UserAvatar";
 import * as ImagePicker from "expo-image-picker";
 import Icons from "@expo/vector-icons/Feather";
 import { postPost } from "./lib/post";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import { uploadImage } from "./util/storage";
 
@@ -27,6 +27,13 @@ export default function CreatePost() {
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
   const { getToken } = useAuth();
+
+  const { addPhotos, addTags } = useLocalSearchParams();
+
+  useEffect(() => {
+    setUsesImages(addPhotos === "true");
+    setShowTagCreator(addTags === "true");
+  }, [addPhotos, addTags]);
 
   const createPost = async () => {
     try {
