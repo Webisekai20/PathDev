@@ -126,7 +126,7 @@ export default function CreateGroup() {
           </Pressable>
         </View>
         <View style={styles.groupRowEntries}>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.entryLabel}>Group Name</Text>
             <TextInput
               placeholder="Name of your Group"
@@ -134,7 +134,7 @@ export default function CreateGroup() {
               onChangeText={(text) => setDraftName(text)}
             />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.entryLabel}>Group Image</Text>
             <Pressable style={styles.avatarRing} onPress={pickImage}>
               <Image
@@ -160,6 +160,11 @@ export default function CreateGroup() {
           />
         </View>
         <View style={styles.groupCreation}>
+          <View>
+            {error ? (
+              <Text style={{ color: "#f00" }}>Missing fields!</Text>
+            ) : null}
+          </View>
           <Pressable style={styles.createGroupBtn} onPress={createGroupHandler}>
             <Text style={{ color: "#fff" }}>Create Now</Text>
           </Pressable>
@@ -263,7 +268,8 @@ const styles = StyleSheet.create({
   },
   groupCreation: {
     padding: 24,
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
+    flexDirection: "row",
   },
   createGroupBtn: {
     padding: 12,

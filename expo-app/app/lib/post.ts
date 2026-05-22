@@ -102,27 +102,54 @@ export async function postPost(
   }
 }
 
+export async function deletePost(id: number, token: any) {
+  try {
+    console.log("Deleting Post");
+
+    const res = await fetch(
+      `https://probable-guacamole-alpha.vercel.app/api/post/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("DELETE POST ERROR:", err);
+    throw err;
+  }
+}
+
 export async function patchPost(
   request: {
-    title: string;
-    content: string;
-    tags: string[];
-    images: string[];
-    status: string;
+    title?: string;
+    content?: string;
+    tags?: string[];
+    images?: string[];
+    status?: string;
     authorId: string;
   },
-  id: string,
+  id: number,
+  token: any,
 ) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   try {
+    console.log("Editing Post");
+    console.log("PATCH PAYLOAD:", request);
     const res = await fetch(
       `https://probable-guacamole-alpha.vercel.app/api/post/${id}`,
       {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(request),
       },

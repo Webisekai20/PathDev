@@ -83,7 +83,7 @@ export default function Home() {
   const { userId, isSignedIn, isLoaded, getToken } = useAuth({
     treatPendingAsSignedOut: false,
   });
-  const [feed, setFeed] = useState<Array<any>>();
+  const [feed, setFeed] = useState<Array<any>>([]);
   const [showHeader, setShowHeader] = useState<boolean>(true);
 
   const lastOffset = useRef(0);
@@ -102,18 +102,19 @@ export default function Home() {
 
   const user = useSelector((state: any) => state.user.user);
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      const token = await getToken();
-      const userFeed = await getPosts(token);
-      // sort newest first
-      const sortedFeed = userFeed.sort(
-        (a: Post, b: Post) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
+  const fetchPosts = async () => {
+    const token = await getToken();
+    const userFeed = await getPosts(token);
+    // sort newest first
+    const sortedFeed = userFeed.sort(
+      (a: Post, b: Post) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
 
-      setFeed(sortedFeed);
-    };
+    setFeed(sortedFeed);
+  };
+
+  useEffect(() => {
     fetchPosts();
   }, [user]);
 
@@ -149,6 +150,10 @@ export default function Home() {
     setShowHeader(diff < 0 || currentOffset < 10);
   };
 
+  const handleDeletePost = useCallback(() => {
+    fetchPosts();
+  }, []);
+
   if (!isLoaded) {
     return (
       <View style={styles.centered}>
@@ -163,9 +168,12 @@ export default function Home() {
     return null;
   }
 
-  const renderItem = useCallback(({ item }: { item: Post }) => {
-    return <PostCard post={item} />;
-  }, []);
+  const renderItem = useCallback(
+    ({ item }: { item: Post }) => {
+      return <PostCard post={item} onDelete={handleDeletePost} />;
+    },
+    [handleDeletePost],
+  );
 
   const Separator = () => <View style={{ height: 12 }} />;
 
