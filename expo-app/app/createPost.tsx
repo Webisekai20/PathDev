@@ -26,14 +26,18 @@ export default function CreatePost() {
   const [usesImages, setUsesImages] = useState<boolean>(false);
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
+  const [group, setGroup] = useState<number>();
   const { getToken } = useAuth();
 
-  const { addPhotos, addTags } = useLocalSearchParams();
+  const { addPhotos, addTags, groupId } = useLocalSearchParams();
 
   useEffect(() => {
     setUsesImages(addPhotos === "true");
     setShowTagCreator(addTags === "true");
-  }, [addPhotos, addTags]);
+    if (groupId) {
+      setGroup(Number(groupId));
+    }
+  }, [addPhotos, addTags, groupId]);
 
   const createPost = async () => {
     try {
@@ -66,6 +70,7 @@ export default function CreatePost() {
           images: uploadedImageUrls,
           status: "published",
           authorId: user.id,
+          groupId: group ? group : undefined,
         },
         token,
       );

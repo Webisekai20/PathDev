@@ -7,7 +7,6 @@ import {
   Animated,
   useAnimatedValue,
 } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
@@ -151,9 +150,11 @@ export default function Home() {
     setShowHeader(diff < 0 || currentOffset < 10);
   };
 
-  const handleDeletePost = useCallback(() => {
-    fetchPosts();
-  }, []);
+  const handleDeletePost = (postId: string) => {
+    console.log("handle delete ", postId);
+    setFeed((prev) => prev.filter((post) => post.id.toString() !== postId));
+    feed.forEach((feed) => console.log(feed.id));
+  };
 
   if (!isLoaded) {
     return (

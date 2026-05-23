@@ -74,6 +74,7 @@ export async function postPost(
     images: string[];
     status: string;
     authorId: string;
+    groupId?: number;
   },
   token: any,
 ) {

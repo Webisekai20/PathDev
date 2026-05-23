@@ -2,7 +2,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Pressable,
   ScrollView,
   TextInput,
@@ -113,8 +112,6 @@ export default function PostCard({
             contentFit="cover"
             transition={400}
           />
-
-          <View style={styles.onlineDot} />
         </View>
 
         <View style={styles.authorInfo}>
@@ -143,16 +140,23 @@ export default function PostCard({
               <IconsAlt2 name="dots-three-vertical" color={"#fff"} size={16} />
             </MenuTrigger>
 
-            <MenuOptions>
-              <MenuOption onSelect={() => setIsEditing(true)} text="Edit" />
-
+            <MenuOptions optionsContainerStyle={styles.menuContainer}>
               <MenuOption
+                style={styles.menuOption}
+                onSelect={() => setIsEditing(true)}
+              >
+                <Text style={{ color: "#fff" }}>Edit</Text>
+              </MenuOption>
+              <View style={styles.divider}></View>
+              <MenuOption
+                style={styles.menuOption}
                 onSelect={() => {
                   handleDelete();
                   alert("Deleted Post");
                 }}
-                text="Delete"
-              />
+              >
+                <Text style={{ color: "#fff" }}>Delete</Text>
+              </MenuOption>
             </MenuOptions>
           </Menu>
         )}
@@ -307,17 +311,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: "#e0e4ef",
   },
-  onlineDot: {
-    position: "absolute",
-    bottom: 1,
-    right: 1,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: "#34d399",
-    borderWidth: 2,
-    borderColor: "#fff",
-  },
   authorInfo: {
     flex: 1,
     gap: 2,
@@ -431,5 +424,15 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     minHeight: 320,
+  },
+  menuContainer: {
+    borderRadius: 15,
+    backgroundColor: "#202020",
+    borderColor: "#474747",
+    borderWidth: 1,
+  },
+  menuOption: {
+    padding: 12,
+    color: "#fff",
   },
 });

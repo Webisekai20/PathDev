@@ -32,6 +32,7 @@ export async function getGroup(id: string, token: any) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
+  console.log("Getting Group: ", id);
   const res = await fetch(
     `https://probable-guacamole-alpha.vercel.app/api/group/${id}`,
     {
@@ -106,7 +107,7 @@ export async function createGroup(
   }
 }
 
-export async function patchPost(
+export async function patchGroup(
   request: {
     groupName: string;
     description: string;
@@ -172,4 +173,25 @@ export async function followGroup(
     console.log("FOLLOW GROUP ERROR:", err);
     throw err;
   }
+}
+
+export async function getGroupPosts(id: string, token: any) {
+  const res = await fetch(
+    `https://probable-guacamole-alpha.vercel.app/api/post?groupId=${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error("Posts not found");
+    }
+    throw new Error("Failed to fetch group post");
+  }
+
+  return res.json();
 }
