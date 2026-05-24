@@ -6,6 +6,9 @@ import {
   TextInput,
   ScrollView,
   Alert,
+  KeyboardAvoidingView,
+  Keyboard,
+  Platform,
 } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -27,7 +30,10 @@ export default function CreatePost() {
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
   const [group, setGroup] = useState<number>();
+  const [ispressed, setPressed] = useState<boolean>(false);
   const { getToken } = useAuth();
+
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const { addPhotos, addTags, groupId } = useLocalSearchParams();
 
@@ -74,12 +80,17 @@ export default function CreatePost() {
         },
         token,
       );
-
-      router.back();
+    router.back();
     } catch (err: any) {
       console.log(err);
     }
   };
+
+  
+  if(ispressed === true){
+    createPost();
+    
+  }
 
   const addImage = async () => {
     // No permissions request is necessary for launching the image library.
@@ -124,8 +135,33 @@ export default function CreatePost() {
     setTagCollection((prev) => prev.filter((tag) => tag !== target));
   };
 
+
+  useEffect(() => {
+    const hideSub = Keyboard.addListener("keyboardDidShow", () => [setKeyboardVisible(true), console.log("true")]);
+    const showSub= Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
   return (
     <View style={styles.container}>
+      <View style={styles.headerNav}>
+        <Pressable style={styles.back} onPress={() =>router.back()} >
+          <Icons name="arrow-left" size={20} color={"white"}/>
+        </Pressable>
+        <Text style={styles.headerTitle}>Create Post</Text>
+        <Pressable 
+        style={(draftContent && draftImages.length === 0 && ispressed === false)? styles.createPostBtn: styles.btnDeact} 
+        // onPress={createPost}
+        onPress={ () =>  setPressed(true)}
+        disabled = {ispressed}
+        >
+          <Text style={{ color: "#fff" }}>Create Now</Text>
+        </Pressable>
+      </View>
       <View style={styles.creationContainer}>
         <View style={styles.headerContainer}>
           <View style={styles.header}>
@@ -176,7 +212,7 @@ export default function CreatePost() {
                   value={draftTag}
                   onChangeText={setDraftTag}
                   placeholder="Add tag"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor="#e2e2e2"
                   style={styles.input}
                 ></TextInput>
                 <Pressable
@@ -196,80 +232,106 @@ export default function CreatePost() {
           <TextInput
             multiline={true}
             placeholder="What's on your mind?"
+            placeholderTextColor={"white"}
             style={styles.textinput}
             onChangeText={(text) => setDraftContent(text)}
           />
         </View>
       </View>
-      {usesImages ? (
-        <View style={[styles.imageEntries]}>
-          {draftImages.map((image, i) => {
-            return (
-              <Pressable
-                key={i}
-                style={styles.imageEntry}
-                onPress={() => removeImage(image.uri)}
-              >
-                <Image
+      <View 
+        style={keyboardVisible ? {marginBottom: 300}: null}      
+      >
+        {usesImages ? (
+          <View style={[styles.imageEntries]}>
+            {draftImages.map((image, i) => {
+              return (
+                <Pressable
                   key={i}
-                  style={{ width: "100%", height: "100%" }}
-                  source={{ uri: image.uri }}
-                  contentFit="cover"
-                ></Image>
-              </Pressable>
-            );
-          })}
+                  style={styles.imageEntry}
+                  onPress={() => removeImage(image.uri)}
+                >
+                  <Image
+                    key={i}
+                    style={{ width: "100%", height: "100%" }}
+                    source={{ uri: image.uri }}
+                    contentFit="cover"
+                  ></Image>
+                </Pressable>
+              );
+            })}
+            <Pressable
+              style={({ pressed: p }) => [
+                styles.imageEntry,
+                {
+                  backgroundColor: "#aaa",
+                  justifyContent: "center",
+                  alignItems: "center",
+                },
+                p && styles.actionBtnPressed,
+              ]}
+              onPress={addImage}
+            >
+              <Icons name="plus" size={32} color={"#eee"}></Icons>
+            </Pressable>
+          </View>
+        ) : null}
+        <View style={styles.additionsNav}>
           <Pressable
-            style={({ pressed: p }) => [
-              styles.imageEntry,
-              {
-                backgroundColor: "#aaa",
-                justifyContent: "center",
-                alignItems: "center",
-              },
-              p && styles.actionBtnPressed,
-            ]}
-            onPress={addImage}
+            style={styles.additionsBtn}
+            onPress={() => setUsesImages(!usesImages)}
           >
-            <Icons name="plus" size={32} color={"#eee"}></Icons>
+            <Icons name="image" size={28} color={"#aaa"}></Icons>
           </Pressable>
+          <View style={styles.additionsDivider} />
+          <Pressable
+            style={styles.additionsBtn}
+            onPress={() => {
+              setShowTagCreator(!showTagCreator);
+            }}
+          >
+            <Icons name="tag" size={28} color={"#aaa"}></Icons>
+          </Pressable>
+          <View style={styles.additionsDivider} />
         </View>
-      ) : null}
-      <View style={styles.additionsNav}>
-        <Pressable
-          style={styles.additionsBtn}
-          onPress={() => setUsesImages(!usesImages)}
-        >
-          <Icons name="image" size={28} color={"#aaa"}></Icons>
-        </Pressable>
-        <View style={styles.additionsDivider} />
-        <Pressable
-          style={styles.additionsBtn}
-          onPress={() => {
-            setShowTagCreator(!showTagCreator);
-          }}
-        >
-          <Icons name="tag" size={28} color={"#aaa"}></Icons>
-        </Pressable>
-        <View style={styles.additionsDivider} />
       </View>
-      <View style={styles.postSubmission}>
-        <Pressable style={styles.createPostBtn} onPress={createPost}>
-          <Text style={{ color: "#fff" }}>Create Now</Text>
-        </Pressable>
-      </View>
+      {/* <View style={styles.postSubmission}>
+       
+      </View> */}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  headerNav: {
+    display: "flex",
+    flexDirection: "row",
+    padding: 12,
+    alignSelf: "center",
+  },
+  back:{
+    padding: 7,
+    borderColor: "#ffffff",
+    borderWidth: 1,
+    borderRadius: 24,
+    alignSelf: "center",
+  },
+  headerTitle:{
+    padding: 12,
+    fontSize: 18,
+    alignSelf: "center",
+    paddingHorizontal: 60,
+    color: "#fff",
+    fontWeight: 700,
+  },
   container: {
     flex: 1,
+    backgroundColor: "#2a1f6e",
   },
   creationContainer: {
     flex: 1,
     justifyContent: "center",
-    backgroundColor: "#fff",
+    // backgroundColor: "#b33d3d",
+    backgroundColor: "#000000",
     padding: 15,
   },
   postSubmission: {
@@ -279,8 +341,17 @@ const styles = StyleSheet.create({
   createPostBtn: {
     padding: 12,
     alignSelf: "flex-end",
-    backgroundColor: "#5c5c5c",
+    backgroundColor: "rgb(57, 22, 195)",
     borderRadius: 24,
+    
+  },
+  btnDeact:{
+    padding: 12,
+    alignSelf: "flex-end",
+    backgroundColor: "rgba(57, 22, 195, 0.41)",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#fff",
   },
   header: {
     paddingVertical: 8,
@@ -289,7 +360,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     borderBottomWidth: 1,
-    borderColor: "#0000001f",
+    borderColor: "#ffffff3e",
   },
   headerContainer: {},
   userHeading: {
@@ -301,6 +372,7 @@ const styles = StyleSheet.create({
   author: {
     fontWeight: "bold",
     fontSize: 16,
+    color: "#fff",
   },
   title: {
     fontSize: 28,
@@ -343,7 +415,7 @@ const styles = StyleSheet.create({
   },
   textinput: {
     fontSize: 22,
-    color: "#555",
+    color: "#ffffff",
   },
   button: {
     backgroundColor: "#769264",
@@ -393,7 +465,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingRight: 24,
     paddingVertical: 10,
-    color: "#111827",
+    color: "#ffffff",
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
@@ -405,7 +477,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 15,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: "#858585",
+    color: "#ffffff",
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
@@ -414,3 +486,4 @@ const styles = StyleSheet.create({
     backgroundColor: "#999",
   },
 });
+

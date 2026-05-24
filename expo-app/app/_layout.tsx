@@ -15,54 +15,22 @@ if (!publishableKey) {
 export default function RootLayout() {
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+      <MenuProvider>
       <Provider store={store}>
-        <MenuProvider>
-          <SafeAreaView style={{ flex: 1 }}>
-            <Stack>
-              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="PostDetails" options={{ title: "Post" }} />
-              <Stack.Screen
-                name="CreatePost"
-                options={{ title: "Create Post" }}
-              />
-              <Stack.Screen name="settings" options={{ title: "Settings" }} />
-              <Stack.Screen
-                name="CreateGroup"
-                options={{
-                  title: "Create Group",
-                  headerTintColor: "#fff",
-                  headerStyle: { backgroundColor: "#202020" },
-                }}
-              />
-              <Stack.Screen
-                name="User Details"
-                options={{
-                  title: "User Details",
-                  headerTintColor: "#fff",
-                  headerStyle: { backgroundColor: "#202020" },
-                }}
-              />
-              <Stack.Screen
-                name="GroupDetails"
-                options={{
-                  title: "Group Details",
-                  headerTintColor: "#fff",
-                  headerStyle: { backgroundColor: "#202020" },
-                }}
-              />
-              <Stack.Screen
-                name="PostDetail"
-                options={{
-                  title: "Post Details",
-                  headerTintColor: "#fff",
-                  headerStyle: { backgroundColor: "#202020" },
-                }}
-              />
-            </Stack>
-          </SafeAreaView>
-        </MenuProvider>
+        <SafeAreaView style={{ flex: 1 }}>
+          <Stack>
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="PostDetails" options={{ headerShown: false }} />
+            <Stack.Screen name="createPost" options={{ headerShown: false }}/>
+            <Stack.Screen name="settings" options={{ headerShown: false }} />
+            <Stack.Screen name="createGroup" options={{ headerShown: false }}/>
+            <Stack.Screen name="UserDetails" options={{ headerShown: false }}/>
+            <Stack.Screen name="GroupDetails" options={{ headerShown: false }}/>
+          </Stack>
+        </SafeAreaView>
       </Provider>
+      </MenuProvider>
     </ClerkProvider>
   );
 }

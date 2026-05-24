@@ -6,6 +6,7 @@ import {
   TextInput,
   ScrollView,
   Alert,
+  Keyboard,
 } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -13,7 +14,7 @@ import { useSelector } from "react-redux";
 import * as ImagePicker from "expo-image-picker";
 import Icons from "@expo/vector-icons/Feather";
 import { createGroup, PatchGroupRequest } from "./lib/group";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import { uploadImage } from "./util/storage";
 
@@ -24,6 +25,8 @@ export default function CreateGroup() {
   const [draftImage, setDraftImage] = useState<string>("");
   const [draftBanner, setDraftBanner] = useState<string>("");
   const [error, setError] = useState<string>();
+  
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const { getToken } = useAuth();
 
   const createGroupHandler = async () => {
@@ -103,10 +106,25 @@ export default function CreateGroup() {
     setDraftImage(image.uri);
   };
 
+   useEffect(() => {
+      const hideSub = Keyboard.addListener("keyboardDidShow", () => [setKeyboardVisible(true), console.log("true")]);
+      const showSub= Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
+  
+      return () => {
+        showSub.remove();
+        hideSub.remove();
+      };
+    }, []);
+
   return (
-    <ScrollView>
+    <ScrollView style={ keyboardVisible ? {marginBottom: 295}: null}>
       <View style={styles.container}>
         <View style={styles.coverWrap}>
+          <Pressable onPress={() => router.back()}
+                style={styles.back}
+                >
+                <Icons name="x" size={30} color={"black"} ></Icons>
+              </Pressable>
           <Image
             style={styles.cover}
             source={
@@ -127,15 +145,16 @@ export default function CreateGroup() {
           </Pressable>
         </View>
         <View style={styles.groupRowEntries}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.groupNameInput}>
             <Text style={styles.entryLabel}>Group Name</Text>
             <TextInput
               placeholder="Name of your Group"
+              placeholderTextColor={"white"}
               style={styles.textInput}
               onChangeText={(text) => setDraftName(text)}
             />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.groupImg}>
             <Text style={styles.entryLabel}>Group Image</Text>
             <Pressable style={styles.avatarRing} onPress={pickImage}>
               <Image
@@ -156,6 +175,7 @@ export default function CreateGroup() {
           <TextInput
             multiline={true}
             placeholder="What's your group about?"
+            placeholderTextColor={"white"}
             style={styles.descriptionInput}
             onChangeText={(text) => setDraftDescription(text)}
           />
@@ -178,23 +198,43 @@ export default function CreateGroup() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#191919",
+    height: 850,
   },
   groupRowEntries: {
     flexDirection: "row",
     gap: 24,
-    padding: 24,
+    padding: 15,
+    borderWidth: 1,
+  },
+  groupNameInput: {
+    // borderWidth: 1,
+    flex: 1,
+    
+    
+  },
+  groupImg: {
+    // borderWidth: 1,
   },
   entryLabel: {
     fontSize: 22,
     marginBottom: 8,
+    color: "#fff",
   },
   textInput: {
     paddingVertical: 6,
     paddingHorizontal: 12,
     paddingRight: 32,
     borderRadius: 15,
+    color: "#fff",
     borderWidth: 1,
-    borderColor: "#000",
+    borderColor: "#ffffff67",
+    backgroundColor: "#000000",
+    shadowColor: "#ffffff",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
   },
   descriptionEntry: {
     flex: 1,
@@ -203,12 +243,17 @@ const styles = StyleSheet.create({
   descriptionInput: {
     flex: 1,
     fontSize: 16,
-    color: "#555",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    color: "#ffffff",
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#000",
+    borderColor: "#ffffff67",
+    backgroundColor: "#000000",
+    shadowColor: "#ffffff",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
+    padding: 67,
   },
   divider: {
     height: 1,
@@ -253,6 +298,7 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 60,
     backgroundColor: "#111827",
+    
   },
   avatarCamBtn: {
     position: "absolute",
@@ -277,5 +323,12 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     backgroundColor: "#5c5c5c",
     borderRadius: 24,
+  },
+  back: {
+    // flex: 1, 
+    position: "absolute", 
+    zIndex: 10,
+    marginLeft: 350,
+    marginTop: 20,
   },
 });

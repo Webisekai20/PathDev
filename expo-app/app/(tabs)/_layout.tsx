@@ -1,7 +1,9 @@
 import { Tabs } from "expo-router";
+import { MenuProvider } from "react-native-popup-menu";
 
 export default function TabLayout() {
   return (
+     <MenuProvider>
     <Tabs tabBar={() => null}>
       <Tabs.Screen
         name="index"
@@ -46,5 +48,6 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+  </MenuProvider>
   );
 }

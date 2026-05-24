@@ -4,7 +4,6 @@ import {
   View,
   Pressable,
   Modal,
-  TouchableOpacity,
   Platform,
 } from "react-native";
 import { router, usePathname } from "expo-router";
@@ -193,7 +192,7 @@ export default function Header() {
                 label="Create Group"
                 onPress={() => {
                   setMenuVisible(false);
-                  router.push("../CreateGroup");
+                  router.push("../createGroup");
                 }}
               />
             </View>
