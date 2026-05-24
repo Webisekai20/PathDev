@@ -42,6 +42,7 @@ export default function CreateGroup() {
       },
       token,
     );
+    router.back();
   };
 
   const pickBannerImage = async () => {
