@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     console.log("Body received:", body);
-    const { title, content, tags, images, authorId, status } = body;
+
+    const { title, content, tags, images, authorId, status, groupId } = body;
 
     if (!title || !content || !authorId) {
       console.log("Missing fields!");
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
 
     if (!post) {
       post = await prisma.post.create({
-        data: { title, content, tags, images, authorId, status },
+        data: { title, content, tags, images, authorId, status, groupId },
       });
     }
 
@@ -72,34 +73,42 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const authorId = searchParams.get("authorId");
+  const groupId = searchParams.get("groupId");
 
   const posts = await prisma.post.findMany({
-    where: { authorId: authorId || undefined },
-    include: { author: true },
+    where: {
+      authorId: authorId ? authorId : undefined,
+      groupId: groupId ? Number(groupId) : undefined,
+    },
+    include: {
+      author: {
+        select: {
+          userName: true,
+          profileImg: true,
+        },
+      },
+      likedPost: {
+        where: {
+          likerId: userId,
+        },
+        select: {
+          likerId: true,
+        },
+      },
+      _count: {
+        select: {
+          likedPost: true,
+        },
+      },
+    },
   });
 
-  const postsWithLikes = await Promise.all(
-    posts.map(async (post: Post) => {
-      const likesCount = await prisma.postLike.count({
-        where: { postId: post.id },
-      });
+  // Reshape response
+  const result = posts.map((post) => ({
+    ...post,
+    likesCount: post._count.likedPost,
+    isLiked: post.likedPost.length > 0,
+  }));
 
-      const isLiked = await prisma.postLike.findUnique({
-        where: {
-          postId_likerId: {
-            postId: post.id,
-            likerId: userId,
-          },
-        },
-      });
-
-      return {
-        ...post,
-        likesCount,
-        isLiked: !!isLiked,
-      };
-    }),
-  );
-
-  return NextResponse.json(postsWithLikes);
+  return NextResponse.json(result);
 }

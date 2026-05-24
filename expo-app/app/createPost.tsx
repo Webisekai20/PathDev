@@ -11,7 +11,7 @@ import {
   Platform,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 import UserAvatar from "./components/UserAvatar";
 import * as ImagePicker from "expo-image-picker";
@@ -29,10 +29,21 @@ export default function CreatePost() {
   const [usesImages, setUsesImages] = useState<boolean>(false);
   const [showTagCreator, setShowTagCreator] = useState<boolean>(false);
   const [tagCollection, setTagCollection] = useState<Array<string>>([]);
+  const [group, setGroup] = useState<number>();
   const [ispressed, setPressed] = useState<boolean>(false);
   const { getToken } = useAuth();
 
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  const { addPhotos, addTags, groupId } = useLocalSearchParams();
+
+  useEffect(() => {
+    setUsesImages(addPhotos === "true");
+    setShowTagCreator(addTags === "true");
+    if (groupId) {
+      setGroup(Number(groupId));
+    }
+  }, [addPhotos, addTags, groupId]);
 
   const createPost = async () => {
     try {
@@ -65,6 +76,7 @@ export default function CreatePost() {
           images: uploadedImageUrls,
           status: "published",
           authorId: user.id,
+          groupId: group ? group : undefined,
         },
         token,
       );

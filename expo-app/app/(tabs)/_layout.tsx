@@ -38,6 +38,13 @@ export default function TabLayout() {
           headerShown: false,
         }}
       />
+      <Tabs.Screen
+        name="groups"
+        options={{
+          title: "Groups",
+          headerShown: false,
+        }}
+      />
     </Tabs>
   );
 }

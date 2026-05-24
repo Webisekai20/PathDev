@@ -33,7 +33,7 @@ export default function UserProfile() {
   const [draftFirstName, setDraftFirstName] = useState<any>();
   const [draftLastName, setDraftLastName] = useState<any>();
   const [draftBio, setDraftBio] = useState<any>();
-  const [feed, setFeed] = useState<Array<any>>();
+  const [feed, setFeed] = useState<Array<any>>([]);
   const [showHeader, setShowHeader] = useState<boolean>(true);
 
   const lastOffset = useRef(0);
@@ -43,13 +43,13 @@ export default function UserProfile() {
     const fetchPosts = async () => {
       const token = await getToken();
       const userFeed = await getPostsByAuthor(user?.id, token);
-       // sort newest first
-            const sortedFeed = userFeed.sort(
-              (a: Post, b: Post) =>
-                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-            );
-      
-            setFeed(sortedFeed);
+      // sort newest first
+      const sortedFeed = userFeed.sort(
+        (a: Post, b: Post) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+
+      setFeed(sortedFeed);
     };
 
     fetchPosts();
@@ -201,6 +201,10 @@ export default function UserProfile() {
     await updateProfilePicture(image.uri);
   };
 
+  const handleDeletePost = (postId: string) => {
+    setFeed((prev) => prev.filter((p) => p.id !== postId));
+  };
+
   return (
     <View style={styles.container}>
       <Animated.View
@@ -219,7 +223,9 @@ export default function UserProfile() {
         onScroll={handleScroll}
         scrollEventThrottle={0}
         data={feed}
-        renderItem={({ item }) => <PostCard key={item.id} post={item} />}
+        renderItem={({ item }) => (
+          <PostCard key={item.id} post={item} onDelete={handleDeletePost} />
+        )}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={{ gap: 20 }}
         ListHeaderComponentStyle={{ paddingTop: 128 }}
@@ -345,7 +351,7 @@ export default function UserProfile() {
               </View>
             </View>
 
-            <View style={[styles.card, { marginHorizontal: 12 }]}>
+            <View style={[styles.card, { margin: 12 }]}>
               <View style={styles.cardHeaderRow}>
                 <Text style={styles.cardTitle}>Posts</Text>
               </View>
@@ -371,7 +377,7 @@ export default function UserProfile() {
 const styles = StyleSheet.create({
   container: {
     // backgroundColor: "#eef0f3",
-    backgroundColor: "#191919",
+    backgroundColor: "#131313",
   },
   profileHeader: {
     // marginBottom: 24,
@@ -401,7 +407,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   profileTop: {
-    backgroundColor: "#000000",
+    backgroundColor: "#0e0e15",
     paddingHorizontal: 12,
     paddingBottom: 12,
     // marginBottom: 12,
@@ -415,7 +421,7 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     padding: 4,
-    backgroundColor: "#c4c4c4",
+    backgroundColor: "#2c2c2c",
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -437,7 +443,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(63, 47, 78, 0.12)",
+    borderColor: "#3f2f4e1f",
   },
   nameBlock: {
     marginTop: 8,
@@ -492,7 +498,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#380cbd"
+    backgroundColor: "#380cbd",
   },
   primaryBtn: {
     backgroundColor: "#380cbd",
@@ -514,7 +520,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#000000",
     borderRadius: 12,
     padding: 12,
-     shadowColor: "#ffffff",
+    shadowColor: "#ffffff",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     // shadowRadius: 8,

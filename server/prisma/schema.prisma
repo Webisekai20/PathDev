@@ -11,20 +11,22 @@ datasource db {
 }
 
 model User { 
-  id               String   @id @default(uuid())
-  email            String   @unique
-  userName         String   @unique
-  bio              String?
-  fName            String?
-  lName            String?
-  profileImg       String?
-  bannerImg        String?
-  posts            Post[]
-  comments         Comment[]
-  likedPost        PostLike[]
-  likedComments    CommentLike[]
-  sentRequests     Friend[] @relation("SentFriendReq")
-  receivedRequests Friend[] @relation("ReceivedFriendReq")
+  id                String           @id @default(uuid())
+  email             String           @unique
+  userName          String           @unique
+  bio               String?
+  fName             String?
+  lName             String?
+  profileImg        String?
+  bannerImg         String?
+  posts             Post[]
+  comments          Comment[]
+  likedPost         PostLike[]
+  likedComments     CommentLike[]
+  sentRequests      Friend[]        @relation("SentFriendReq")
+  receivedRequests  Friend[]        @relation("ReceivedFriendReq")
+
+  groupMemberships GroupMember[]
 }
 model Post { 
   id             Int       @id @default(autoincrement()) 
@@ -39,6 +41,8 @@ model Post {
   viewers        Viewers[]
   comments       Comment[]
   likedPost      PostLike[]
+  groupId        Int?
+  group          Group?      @relation(fields: [groupId], references: [id])
 }
 model Comment {
   id           Int            @id @default(autoincrement())
@@ -47,18 +51,28 @@ model Comment {
   commenterId  String
   commenter    User           @relation(fields: [commenterId], references: [id])
   postId       Int
-  post         Post           @relation(fields: [postId], references: [id])
+  post         Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
   likes        CommentLike[]
 }
 model Group{ 
-  id               Number   @id @default(uuid())
+  id               Int      @id @default(autoincrement())
   groupName        String   @unique
   description      String
   groupImg         String
   bannerImg        String
-  groupTheme       String[]
+  groupThemes      String[]
   posts            Post[]
-  followers        User[]
+  groupMembers     GroupMember[]
+}
+model GroupMember{
+  memberId  String
+  member    User     @relation(fields: [memberId], references: [id])
+  groupId   Int
+  group     Group    @relation(fields: [groupId], references: [id])
+  joinedAt  DateTime @default(now())
+  role      String   @default("member")
+
+  @@id([memberId, groupId])
 }
 model Notifications {
   id         Int      @id @default(autoincrement())
@@ -87,7 +101,7 @@ model PostLike {
   id         Int       @id @default(autoincrement())
   type       String
   postId     Int
-  post       Post      @relation(fields: [postId], references: [id]) 
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade) 
   likerId    String
   liker      User     @relation(fields: [likerId], references: [id])
   @@unique([postId, likerId])

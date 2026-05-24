@@ -7,7 +7,6 @@ import {
   Animated,
   useAnimatedValue,
 } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
@@ -39,7 +38,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
         </View>
 
         <Pressable
-          onPress={() => router.push("/createPost")}
+          onPress={() => router.push("/CreatePost")}
           style={({ pressed }) => [
             postFormStyles.input,
             pressed && postFormStyles.inputPressed,
@@ -57,7 +56,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
-          onPress={() => router.push("/createPost")}
+          onPress={() => router.push("/CreatePost?addPhotos=true")}
         >
           <Icons name="image" size={16} color="#34d399" />
           <Text style={postFormStyles.quickBtnText}>Photo</Text>
@@ -70,9 +69,10 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
+          onPress={() => router.push("/CreatePost?addTags=true")}
         >
           <Icons name="smile" size={16} color="#a78bfa" />
-          <Text style={postFormStyles.quickBtnText}>Feeling</Text>
+          <Text style={postFormStyles.quickBtnText}>Topic</Text>
         </Pressable>
       </View>
     </View>
@@ -83,7 +83,7 @@ export default function Home() {
   const { userId, isSignedIn, isLoaded, getToken } = useAuth({
     treatPendingAsSignedOut: false,
   });
-  const [feed, setFeed] = useState<Array<any>>();
+  const [feed, setFeed] = useState<Array<any>>([]);
   const [showHeader, setShowHeader] = useState<boolean>(true);
 
   const lastOffset = useRef(0);
@@ -102,18 +102,19 @@ export default function Home() {
 
   const user = useSelector((state: any) => state.user.user);
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      const token = await getToken();
-      const userFeed = await getPosts(token);
-       // sort newest first
-      const sortedFeed = userFeed.sort(
-        (a: Post, b: Post) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
+  const fetchPosts = async () => {
+    const token = await getToken();
+    const userFeed = await getPosts(token);
+    // sort newest first
+    const sortedFeed = userFeed.sort(
+      (a: Post, b: Post) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
 
-      setFeed(sortedFeed);
-    };
+    setFeed(sortedFeed);
+  };
+
+  useEffect(() => {
     fetchPosts();
   }, [user]);
 
@@ -149,6 +150,12 @@ export default function Home() {
     setShowHeader(diff < 0 || currentOffset < 10);
   };
 
+  const handleDeletePost = (postId: string) => {
+    console.log("handle delete ", postId);
+    setFeed((prev) => prev.filter((post) => post.id.toString() !== postId));
+    feed.forEach((feed) => console.log(feed.id));
+  };
+
   if (!isLoaded) {
     return (
       <View style={styles.centered}>
@@ -163,9 +170,12 @@ export default function Home() {
     return null;
   }
 
-  const renderItem = useCallback(({ item }: { item: Post }) => {
-    return <PostCard post={item} />;
-  }, []);
+  const renderItem = useCallback(
+    ({ item }: { item: Post }) => {
+      return <PostCard post={item} onDelete={handleDeletePost} />;
+    },
+    [handleDeletePost],
+  );
 
   const Separator = () => <View style={{ height: 12 }} />;
 

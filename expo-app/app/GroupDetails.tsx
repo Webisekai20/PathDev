@@ -1,0 +1,435 @@
+import { Image } from "expo-image";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  Alert,
+  useAnimatedValue,
+} from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
+import { useRef, useState, useEffect, useCallback } from "react";
+import Icons from "@expo/vector-icons/Feather";
+import PostCard from "./components/PostCard";
+import { useAuth } from "@clerk/clerk-expo";
+import { router } from "expo-router";
+import { getGroup, getGroupPosts } from "./lib/group";
+import Post from "./types/post";
+import Group from "./types/group";
+
+export default function GroupDetails() {
+  const [group, setGroup] = useState<Group>();
+  const { getToken } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftFirstName, setDraftFirstName] = useState<any>();
+  const [draftLastName, setDraftLastName] = useState<any>();
+  const [draftBio, setDraftBio] = useState<any>();
+  const [feed, setFeed] = useState<Array<any>>([]);
+
+  const { data } = useLocalSearchParams();
+
+  useEffect(() => {
+    const fetchGroup = async () => {
+      if (typeof data === "string") {
+        const token = await getToken();
+        const group = await getGroup(data, token);
+        setGroup(group);
+      }
+    };
+    fetchGroup();
+  }, [data]);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      if (!group) return;
+      const token = await getToken();
+      const groupFeed = await getGroupPosts(group.id.toString(), token);
+      // sort newest first
+      const sortedFeed = groupFeed.sort(
+        (a: Post, b: Post) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+      setFeed(sortedFeed);
+    };
+    fetchPosts();
+  }, [group]);
+
+  const handleDeletePost = (postId: string) => {
+    setFeed((prev) => prev.filter((p) => p.id !== postId));
+  };
+
+  return (
+    <View style={styles.container}>
+      <Animated.FlatList
+        scrollEventThrottle={0}
+        data={feed}
+        renderItem={({ item }) => (
+          <PostCard key={item.id} post={item} onDelete={handleDeletePost} />
+        )}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={{ gap: 20 }}
+        ListHeaderComponent={
+          <View style={styles.profileHeader}>
+            <View style={styles.coverWrap}>
+              <Image
+                style={styles.cover}
+                source={
+                  group?.bannerImg
+                    ? { uri: group.bannerImg }
+                    : require("./../assets/img/banner.png")
+                }
+                contentFit="cover"
+                transition={250}
+              />
+              <Pressable style={styles.coverEditBtn} accessibilityRole="button">
+                <Icons name="camera" size={16} color="#ffffff" />
+                <Text style={styles.coverEditText}>Edit cover</Text>
+              </Pressable>
+            </View>
+            <View style={styles.profileTop}>
+              <View style={styles.avatarRow}>
+                <Pressable style={styles.avatarRing}>
+                  <Image
+                    style={styles.avatar}
+                    source={
+                      group?.groupImg
+                        ? { uri: group.groupImg }
+                        : require("./../assets/img/image.png")
+                    }
+                    contentFit="cover"
+                    transition={250}
+                  />
+                </Pressable>
+                <Pressable
+                  style={styles.avatarCamBtn}
+                  accessibilityRole="button"
+                >
+                  <Icons name="camera" size={16} color="#111827" />
+                </Pressable>
+              </View>
+              <View style={styles.nameBlock}>
+                <Text style={styles.username}>
+                  {group?.groupName ? `${group.groupName}` : "@groupname"}
+                </Text>
+                <View style={styles.bioBlock}>
+                  <Text style={styles.bio}>
+                    {group?.description ? group?.description : "Im just me."}
+                  </Text>
+                </View>
+                {isEditing ? (
+                  <View style={styles.editBlock}>
+                    <TextInput
+                      value={draftBio}
+                      onChangeText={setDraftBio}
+                      placeholder="Add a bio (e.g. Student · Mobile Development)"
+                      placeholderTextColor="#9ca3af"
+                      style={styles.input}
+                    />
+                    <View style={styles.nameInputsRow}>
+                      <TextInput
+                        value={draftFirstName}
+                        onChangeText={setDraftFirstName}
+                        placeholder="First name"
+                        placeholderTextColor="#9ca3af"
+                        style={[styles.input, styles.halfInput]}
+                      />
+                      <TextInput
+                        value={draftLastName}
+                        onChangeText={setDraftLastName}
+                        placeholder="Last name"
+                        placeholderTextColor="#9ca3af"
+                        style={[styles.input, styles.halfInput]}
+                      />
+                    </View>
+                    <View style={styles.editActions}>
+                      <Pressable
+                        style={[styles.smallBtn, styles.secondaryBtn]}
+                        onPress={() => {
+                          setIsEditing(false);
+                        }}
+                      >
+                        <Text
+                          style={[styles.smallBtnText, styles.secondaryText]}
+                        >
+                          Done
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ) : draftBio ? (
+                  <Text style={styles.bio}>{draftBio}</Text>
+                ) : null}
+              </View>
+              <View style={styles.actionRow}>
+                <Pressable
+                  style={[styles.actionBtn, styles.primaryBtn]}
+                  onPress={() => setIsEditing(true)}
+                >
+                  <Icons name="edit-2" size={16} color="#fff" />
+                  <Text style={[styles.actionText, styles.primaryText]}>
+                    Edit profile
+                  </Text>
+                </Pressable>
+                <Pressable style={[styles.iconBtn, styles.secondaryBtn]}>
+                  <Icons name="more-horizontal" size={18} color="#000000" />
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={[styles.card, { margin: 12 }]}>
+              <View style={styles.cardHeaderRow}>
+                <Text style={styles.cardTitle}>Posts</Text>
+              </View>
+              <View style={styles.postComposer}>
+                <Pressable
+                  style={styles.composerInput}
+                  onPress={() => router.push(`CreatePost?groupId=${group?.id}`)}
+                >
+                  <Text style={styles.composerText}>Write something…</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        }
+        ListFooterComponent={<View style={styles.footerDivider}></View>}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    // backgroundColor: "#eef0f3",
+    backgroundColor: "#131313",
+  },
+  profileHeader: {
+    // marginBottom: 24,
+  },
+  coverWrap: {
+    backgroundColor: "#111827",
+  },
+  cover: {
+    width: "100%",
+    aspectRatio: "4/3",
+  },
+  coverEditBtn: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(66, 52, 75, 0.55)",
+  },
+  coverEditText: {
+    color: "#ffffff",
+    fontWeight: "600",
+    fontSize: 12,
+  },
+  profileTop: {
+    backgroundColor: "#0e0e15",
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    // marginBottom: 12,
+  },
+  avatarRow: {
+    marginTop: -44,
+    alignItems: "flex-start",
+  },
+  avatarRing: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    padding: 4,
+    backgroundColor: "#2c2c2c",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+  },
+  avatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 60,
+    backgroundColor: "#111827",
+  },
+  avatarCamBtn: {
+    position: "absolute",
+    left: 86,
+    top: 82,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(180, 172, 204, 0.95)",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#3f2f4e1f",
+  },
+  nameBlock: {
+    marginTop: 8,
+    gap: 4,
+  },
+  name: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#ffffff",
+  },
+  bioBlock: {
+    marginTop: 8,
+    gap: 4,
+  },
+  bio: {
+    color: "#ffffff",
+    fontWeight: "600",
+  },
+  username: {
+    color: "#969fb1",
+    fontWeight: "600",
+  },
+  email: {
+    color: "#9ca5b8",
+    fontWeight: "600",
+  },
+  subtle: {
+    color: "#9da8bf",
+  },
+  error: {
+    color: "#b91c1c",
+    fontWeight: "600",
+  },
+  actionRow: {
+    marginTop: 12,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  iconBtn: {
+    width: 44,
+    height: 40,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#380cbd",
+  },
+  primaryBtn: {
+    backgroundColor: "#380cbd",
+  },
+  secondaryBtn: {
+    backgroundColor: "#9384c2",
+  },
+  actionText: {
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  primaryText: {
+    color: "#fff",
+  },
+  secondaryText: {
+    color: "#111827",
+  },
+  card: {
+    backgroundColor: "#000000",
+    borderRadius: 12,
+    padding: 12,
+    shadowColor: "#ffffff",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    // shadowRadius: 8,
+    shadowRadius: 10,
+  },
+  cardHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#ffffff",
+  },
+  editBlock: {
+    marginTop: 8,
+    gap: 10,
+  },
+  nameInputsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  input: {
+    backgroundColor: "#303030",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: "#111827",
+    fontWeight: "600",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+  },
+  halfInput: {
+    flex: 1,
+  },
+  editActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  smallBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  smallBtnText: {
+    fontWeight: "800",
+  },
+  postComposer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  smallAvatarRing: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    padding: 2,
+    backgroundColor: "#dbeafe",
+  },
+  smallAvatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 20,
+  },
+  composerInput: {
+    flex: 1,
+    backgroundColor: "#303030",
+    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  composerText: {
+    color: "#cdcdcd",
+    fontWeight: "600",
+  },
+  footerDivider: {
+    height: 1,
+    backgroundColor: "#dadada",
+    marginHorizontal: 16,
+    margin: 24,
+  },
+});

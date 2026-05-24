@@ -2,25 +2,40 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Pressable,
   ScrollView,
+  TextInput,
 } from "react-native";
+import {
+  Menu,
+  MenuOptions,
+  MenuOption,
+  MenuTrigger,
+} from "react-native-popup-menu";
 import { Image } from "expo-image";
 import Post from "../types/post";
 import React, { useState, useEffect } from "react";
 import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
+import IconsAlt2 from "@expo/vector-icons/Entypo";
 import { router } from "expo-router";
-import { getUser } from "../lib/user";
+import { deletePost, patchPost } from "../lib/post";
 import { likePost } from "../lib/post";
 import { useSelector } from "react-redux";
 import { useAuth } from "@clerk/clerk-expo";
 
-export default function PostCard({ post }: { post: Post }) {
+export default function PostCard({
+  post,
+  onDelete,
+}: {
+  post: Post;
+  onDelete: (id: string) => void;
+}) {
   const { getToken } = useAuth();
   const [liked, setLiked] = useState<boolean>(false);
   const [likeCount, setLikeCount] = useState<number>(0);
+  const [content, setContent] = useState<string>(post.content);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
 
   const user = useSelector((state: any) => state.user.user);
 
@@ -42,7 +57,7 @@ export default function PostCard({ post }: { post: Post }) {
     router.push(`/PostDetails?data=${id}`);
   }
 
-  async function handleLike() {
+  const handleLike = async () => {
     const nextLiked = !liked;
 
     setLiked(nextLiked);
@@ -58,7 +73,26 @@ export default function PostCard({ post }: { post: Post }) {
 
       console.log("LIKE ERROR:", err);
     }
-  }
+  };
+  const handleEdit = async () => {
+    if (!content) {
+      setIsEditing(false);
+      setContent(post.content);
+      return;
+    }
+    const token = await getToken();
+    await patchPost(
+      { content: content, authorId: post.authorId },
+      post?.id,
+      token,
+    );
+    setIsEditing(false);
+  };
+  const handleDelete = async () => {
+    const token = await getToken();
+    onDelete(post.id.toString());
+    await deletePost(post?.id, token);
+  };
 
   return (
     <View style={styles.card}>
@@ -78,8 +112,6 @@ export default function PostCard({ post }: { post: Post }) {
             contentFit="cover"
             transition={400}
           />
-
-          <View style={styles.onlineDot} />
         </View>
 
         <View style={styles.authorInfo}>
@@ -96,28 +128,76 @@ export default function PostCard({ post }: { post: Post }) {
               : ""}
           </Text>
         </View>
+        {user?.id !== post?.authorId ? null : (
+          <Menu>
+            <MenuTrigger
+              style={{
+                padding: 12,
+                backgroundColor: "#1a1a1a",
+                borderRadius: 24,
+              }}
+            >
+              <IconsAlt2 name="dots-three-vertical" color={"#fff"} size={16} />
+            </MenuTrigger>
 
-        {user?.id === post?.authorId ? null : (
-          <TouchableOpacity style={styles.followBtn} activeOpacity={0.75}>
-            <Text style={styles.followBtnText}>Follow</Text>
-          </TouchableOpacity>
+            <MenuOptions optionsContainerStyle={styles.menuContainer}>
+              <MenuOption
+                style={styles.menuOption}
+                onSelect={() => setIsEditing(true)}
+              >
+                <Text style={{ color: "#fff" }}>Edit</Text>
+              </MenuOption>
+              <View style={styles.divider}></View>
+              <MenuOption
+                style={styles.menuOption}
+                onSelect={() => {
+                  handleDelete();
+                  alert("Deleted Post");
+                }}
+              >
+                <Text style={{ color: "#fff" }}>Delete</Text>
+              </MenuOption>
+            </MenuOptions>
+          </Menu>
         )}
       </Pressable>
 
       {/* Body */}
       <Pressable
         onPress={() => goToPostDetails(post.id)}
-        style={({ pressed: p }) => p && styles.bodyPressed}
+        style={({ pressed: p }) => [p && styles.bodyPressed, styles.postBody]}
       >
         <View style={styles.bodyText}>
-          <Text
-            style={[
-              styles.content,
-              post.content.length > 80 && styles.contentSmall,
-            ]}
-          >
-            {post.content}
-          </Text>
+          {isEditing ? (
+            <View>
+              <TextInput
+                multiline={true}
+                style={[styles.content, { color: "#fff" }]}
+                onChangeText={(text) => setContent(text)}
+              ></TextInput>
+              <Pressable
+                style={{
+                  alignSelf: "flex-end",
+                  paddingHorizontal: 12,
+                  paddingVertical: 5,
+                  backgroundColor: "#0f1731",
+                  borderRadius: 24,
+                }}
+                onPress={handleEdit}
+              >
+                <Text style={{ color: "#fff" }}>Confirm</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Text
+              style={[
+                styles.content,
+                content.length > 80 && styles.contentSmall,
+              ]}
+            >
+              {content}
+            </Text>
+          )}
         </View>
         {post.images?.length > 0 ? (
           <View style={styles.imageContainer}>
@@ -198,7 +278,7 @@ export default function PostCard({ post }: { post: Post }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#000000",
+    backgroundColor: "#111",
     borderRadius: 16,
     marginHorizontal: 12,
     shadowColor: "#ffffff",
@@ -211,7 +291,7 @@ const styles = StyleSheet.create({
 
   // Header
   header: {
-    backgroundColor: "#101010",
+    backgroundColor: "#0d0d0d",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,
@@ -230,17 +310,6 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     backgroundColor: "#e0e4ef",
-  },
-  onlineDot: {
-    position: "absolute",
-    bottom: 1,
-    right: 1,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: "#34d399",
-    borderWidth: 2,
-    borderColor: "#fff",
   },
   authorInfo: {
     flex: 1,
@@ -272,10 +341,10 @@ const styles = StyleSheet.create({
   },
 
   // Body
+  postBody: { paddingTop: 24 },
   bodyText: {
     paddingHorizontal: 16,
     paddingBottom: 16,
-    backgroundColor: "#9191910c",
   },
   bodyPressed: {
     backgroundColor: "#201938",
@@ -291,13 +360,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "400",
     lineHeight: 22,
-    color: "#3a3f52",
+    color: "#ffffff",
   },
 
   // Divider
   divider: {
     height: 1,
-    backgroundColor: "#f0f2f7",
+    backgroundColor: "#4b4b4b",
     marginHorizontal: 16,
   },
 
@@ -329,7 +398,6 @@ const styles = StyleSheet.create({
   actionDivider: {
     width: 1,
     height: 18,
-    backgroundColor: "#eef0f5",
   },
   // Tags
   tagsContainer: {
@@ -340,13 +408,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   tagPills: {
-    backgroundColor: "#ffffffa0",
+    backgroundColor: "#3a3a3aa0",
     alignSelf: "flex-start",
     paddingVertical: 4,
     paddingHorizontal: 6,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: "#00000048",
+    borderColor: "#ffffff48",
   },
   // Images
   imageContainer: {
@@ -356,5 +424,15 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     minHeight: 320,
+  },
+  menuContainer: {
+    borderRadius: 15,
+    backgroundColor: "#202020",
+    borderColor: "#474747",
+    borderWidth: 1,
+  },
+  menuOption: {
+    padding: 12,
+    color: "#fff",
   },
 });

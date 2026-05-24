@@ -9,6 +9,7 @@ import {
 import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
 import Icons from "@expo/vector-icons/Feather";
+import IconsAlt from "@expo/vector-icons/MaterialCommunityIcons";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
 
@@ -104,7 +105,22 @@ export default function Header() {
             </Pressable>
           );
         })}
-
+        {/* Groups tab */}
+        <Pressable
+          onPress={() => router.replace("/groups")}
+          style={({ pressed }) => [
+            styles.tabBtn,
+            pressed && styles.tabBtnPressed,
+            pathName === "/groups" && styles.tabBtnActive,
+          ]}
+        >
+          <IconsAlt
+            name="black-mesa"
+            size={22}
+            color={pathName === "/groups" ? "#fff" : "#9fa8da"}
+          />
+          {pathName === "/groups" && <View style={styles.activeIndicator} />}
+        </Pressable>
         {/* Profile tab */}
         <Pressable
           onPress={() => router.push("/profile")}
