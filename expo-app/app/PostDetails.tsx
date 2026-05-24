@@ -6,7 +6,7 @@ import {
   TextInput,
   ScrollView,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
 import { useState, useEffect, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
@@ -18,6 +18,7 @@ import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
 import Comment from "./types/comment";
 import { useSelector } from "react-redux";
+import { likePost } from "./lib/post";
 
 export default function PostDetails() {
   const [post, setPost] = useState<any>();
@@ -28,8 +29,12 @@ export default function PostDetails() {
   const { getToken } = useAuth();
   const [pressed, setPressed] = useState<string | null>(null);
   const [liked, setLiked] = useState<boolean>(false);
+  const [likeCount, setLikeCount] = useState<number>(0);
 
   const user = useSelector((state: any) => state.user.user);
+
+ 
+  
 
   const { data } = useLocalSearchParams();
 
@@ -58,7 +63,13 @@ export default function PostDetails() {
       const fetchPosts = async () => {
         const token = await getToken();
         const comments = await getPostComments(post?.id, token);
-        setComments(comments);
+         // sort newest first
+        const sortedComments = comments.sort(
+          (a: Comment, b: Comment) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+  
+        setComments(sortedComments);
       };
 
       fetchPosts();
@@ -85,9 +96,36 @@ export default function PostDetails() {
     }
   };
 
+   useEffect(() => {
+    if (!post) return;
+    setLiked(post.isLiked);
+    setLikeCount(post.likesCount);
+  }, [post, user?.id]);
+
+  console.log(post);
+
+  async function handleLike() {
+      const nextLiked = !liked;
+  
+      setLiked(nextLiked);
+      setLikeCount((c) => (nextLiked ? c + 1 : c - 1));
+  
+      try {
+        const token = await getToken();
+  
+        await likePost({ type: "like" }, token, post.id);
+        
+      } catch (err) {
+        setLiked(!nextLiked);
+        setLikeCount((c) => (nextLiked ? c - 1 : c + 1));
+  
+        console.log("LIKE ERROR:", err);
+      }
+    }
+
   return (
-    <ScrollView>
-      <View style={styles.container}>
+    <ScrollView style={styles.container}>
+      <View >
         <View style={styles.post}>
           <View style={styles.authorHeader}>
             <View style={styles.avatarRow}>
@@ -112,6 +150,9 @@ export default function PostDetails() {
                 <Text style={styles.actionFollow}>Follow</Text>
               </Pressable>
             </View>
+            <Pressable style={{marginLeft: "auto"}} onPress={() => router.back()}>
+              <Icons name="x" size={24} color={"white"} ></Icons>
+            </Pressable>
           </View>
           <View style={styles.contentContainer}>
             <View style={styles.postTextContentWrapper}>
@@ -143,27 +184,22 @@ export default function PostDetails() {
           </View>
           <View style={postAction.actionsNav}>
             <Pressable
-              onTouchStart={() => {
-                setPressed("like");
-              }}
-              onTouchEnd={() => {
-                setPressed(null);
-                setLiked(!liked);
-              }}
-              style={[
+              onPress={handleLike}
+              style={({ pressed: p }) => [
                 postAction.actionBtn,
-                pressed === "like" ? postAction.press : null,
+                p ? postAction.press:null,
               ]}
             >
+              <Text style={{color: "#fff"}}>{likeCount}</Text>
               <IconsAlt
                 name="thumbs-up"
                 size={20}
-                color={liked ? "#549cfa" : "#4a4a4a"}
+                color={liked ? "#6254fa" : "#ffffff"}
               />
               <Text
                 style={[
                   postAction.actionText,
-                  liked ? { color: "#549cfa" } : null,
+                  liked ? { color: "#6254fa" } : null,
                 ]}
               >
                 Like
@@ -181,7 +217,7 @@ export default function PostDetails() {
                 pressed === "comment" ? postAction.press : null,
               ]}
             >
-              <Icons name="message-circle" size={20} color="#4a4a4a" />
+              <Icons name="message-circle" size={20} color="#ffffff" />
               <Text style={postAction.actionText}>Comment</Text>
             </Pressable>
             <Pressable
@@ -196,12 +232,11 @@ export default function PostDetails() {
                 pressed === "share" ? postAction.press : null,
               ]}
             >
-              <Icons name="share" size={20} color="#4a4a4a" />
+              <Icons name="share" size={20} color="#ffffff" />
               <Text style={postAction.actionText}>Share</Text>
             </Pressable>
           </View>
         </View>
-        <View></View>
         <View style={commentStyles.commentSection}>
           <View style={commentFormStyles.card}>
             <View style={commentFormStyles.row}>
@@ -222,6 +257,7 @@ export default function PostDetails() {
                   multiline={true}
                   style={commentFormStyles.input}
                   placeholder="What's on your mind?"
+                  placeholderTextColor={"white"}
                   value={comment}
                   onChangeText={setComment}
                 ></TextInput>
@@ -239,11 +275,28 @@ export default function PostDetails() {
               </Pressable>
             </View>
           </View>
-          <Text>Comments</Text>
           {comments?.map((comment, i) => {
             return (
               <View key={i} style={commentStyles.commentCard}>
-                <Text>{comment.commenter.userName}</Text>
+                <View style={commentStyles.commentHeader}>
+                   <Image
+                    style={commentFormStyles.avatar}
+                    source={
+                      user?.profileImg
+                        ? { uri: user?.profileImg }
+                        : require("../assets/img/user-default.jpg")
+                    }
+                    contentFit="cover"
+                    transition={400}
+                  />
+                  <Text style={commentStyles.commentName}>{comment.commenter.userName}</Text>
+                  <Text style={commentStyles.commentTime}>
+                    {!(new Date(comment.createdAt).toLocaleDateString() === new Date().toLocaleDateString())?
+                      new Date(comment.createdAt).toLocaleDateString():
+                      new Date(comment.createdAt).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}
+                  </Text>
+                </View>
+                
                 <Text style={commentStyles.commentContent}>
                   {comment.content}
                 </Text>
@@ -259,16 +312,17 @@ export default function PostDetails() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f4f6f8",
-    paddingTop: 64,
+    // backgroundColor: "#3879b9",
+    backgroundColor: "#191919",
+    // paddingTop: 64,
   },
   post: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
   },
   authorHeader: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#ffffff",
+    backgroundColor: "#101010",
     padding: 16,
     gap: 12,
   },
@@ -294,17 +348,22 @@ const styles = StyleSheet.create({
   authorBlock: {
     marginTop: 8,
     gap: 4,
+    flexDirection: "row",
   },
   authorname: {
-    color: "#000",
+    color: "#ffffff",
     fontWeight: "600",
     fontSize: 24,
   },
   followBtn: {
-    marginLeft: 12,
+    marginLeft: 7,
+    justifyContent: "center",
+    // backgroundColor: "rgb(97, 97, 255)",
+    // borderRadius: 18,
+    // paddingHorizontal: 10,
   },
   actionFollow: {
-    fontSize: 16,
+    fontSize: 14,
     color: "rgb(97, 97, 255)",
   },
   contentContainer: {
@@ -319,6 +378,7 @@ const styles = StyleSheet.create({
   },
   postContent: {
     fontSize: 18,
+    color: "#fff",
   },
   pressed: {
     backgroundColor: "#00000033",
@@ -337,20 +397,39 @@ const commentStyles = StyleSheet.create({
   commentSection: {
     flex: 1,
     gap: 12,
-    marginVertical: 12,
-    padding: 24,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    
   },
   commentCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
     padding: 24,
     borderRadius: 15,
-    shadowColor: "#000",
+    shadowColor: "#ffffff",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
-    elevation: 4,
+    elevation: 3,
   },
-  commentContent: {},
+  commentHeader:{
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingBottom: 12,
+  },
+  commentName:{
+    color: "#fff",
+    marginBottom: 4,
+    fontWeight: 700,
+  },
+  commentContent: {
+    color: "#fff",
+    paddingLeft: 10,
+  },
+   commentTime:{
+    color: "#fff",
+    marginLeft: "auto",
+  },
 });
 
 const postAction = StyleSheet.create({
@@ -358,7 +437,7 @@ const postAction = StyleSheet.create({
     display: "flex",
     justifyContent: "space-evenly",
     flexDirection: "row",
-    backgroundColor: "#ffffff",
+    // backgroundColor: "#ffffff",
     borderTopWidth: 1,
     borderColor: "#b6b6b6",
   },
@@ -371,7 +450,7 @@ const postAction = StyleSheet.create({
     gap: 10,
   },
   actionText: {
-    color: "#4a4a4a",
+    color: "#ffffff",
   },
   press: {
     backgroundColor: "#dddddd",
@@ -380,9 +459,9 @@ const postAction = StyleSheet.create({
 
 const commentFormStyles = StyleSheet.create({
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#000000",
     borderRadius: 16,
-    shadowColor: "#000",
+    shadowColor: "#ffffff",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
@@ -396,7 +475,7 @@ const commentFormStyles = StyleSheet.create({
     gap: 12,
   },
   avatarWrapper: {
-    shadowColor: "#4f6ef7",
+    shadowColor: "#6254fa",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
@@ -409,7 +488,7 @@ const commentFormStyles = StyleSheet.create({
   },
   commentEntry: {
     flex: 1,
-    backgroundColor: "#f5f7fc",
+    backgroundColor: "#000000",
     borderRadius: 24,
     borderWidth: 1,
     borderColor: "#e8eaf2",
@@ -417,7 +496,7 @@ const commentFormStyles = StyleSheet.create({
   },
   input: {
     fontSize: 16,
-    color: "#555",
+    color: "#ffffff",
   },
   inputPressed: {
     backgroundColor: "#eceffe",
@@ -462,7 +541,7 @@ const commentFormStyles = StyleSheet.create({
     paddingHorizontal: 12,
     marginTop: 8,
     alignSelf: "flex-end",
-    backgroundColor: "#49f",
+    backgroundColor: "#6254fa",
     borderRadius: 10,
   },
 });

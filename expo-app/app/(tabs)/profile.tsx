@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: "#111827",
+    color: "#ffffff",
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
