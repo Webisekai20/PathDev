@@ -29,12 +29,15 @@ export default function Groups() {
     const token = await getToken();
     const groupFeed = await getGroups(token);
     setFeed(groupFeed);
-    console.log("fetching");
   };
 
   const displayedFeed = showJoined
     ? feed.filter((group) => group.isFollowed)
     : feed;
+
+  useEffect(() => {
+    fetchGroups();
+  }, []);
 
   useEffect(() => {
     fetchGroups();

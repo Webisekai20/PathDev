@@ -32,9 +32,6 @@ export default function PostDetails() {
 
   const user = useSelector((state: any) => state.user.user);
 
- 
-  
-
   const { data } = useLocalSearchParams();
 
   useEffect(() => {
@@ -68,10 +65,10 @@ export default function PostDetails() {
       const fetchPosts = async () => {
         const token = await getToken();
         const comments = await getPostComments(post?.id, token);
-         // sort newest first
+        // sort newest first
         const sortedComments = comments.sort(
           (a: Comment, b: Comment) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
         setComments(sortedComments);
       };
@@ -118,7 +115,7 @@ export default function PostDetails() {
     }
   }
 
-   useEffect(() => {
+  useEffect(() => {
     if (!post) return;
     setLiked(post.isLiked);
     setLikeCount(post.likesCount);
@@ -128,7 +125,7 @@ export default function PostDetails() {
 
   return (
     <ScrollView style={styles.container}>
-      <View >
+      <View>
         <View style={styles.post}>
           <View style={styles.authorHeader}>
             <View style={styles.avatarRow}>
@@ -164,8 +161,11 @@ export default function PostDetails() {
                 <Text style={styles.actionFollow}>Follow</Text>
               </Pressable>
             </View>
-            <Pressable style={{marginLeft: "auto"}} onPress={() => router.back()}>
-              <Icons name="x" size={24} color={"white"} ></Icons>
+            <Pressable
+              style={{ marginLeft: "auto" }}
+              onPress={() => router.back()}
+            >
+              <Icons name="x" size={24} color={"white"}></Icons>
             </Pressable>
           </View>
           <View style={styles.contentContainer}>
@@ -292,7 +292,7 @@ export default function PostDetails() {
             return (
               <View key={i} style={commentStyles.commentCard}>
                 <View style={commentStyles.commentHeader}>
-                   <Image
+                  <Image
                     style={commentFormStyles.avatar}
                     source={
                       user?.profileImg
@@ -302,14 +302,22 @@ export default function PostDetails() {
                     contentFit="cover"
                     transition={400}
                   />
-                  <Text style={commentStyles.commentName}>{comment.commenter.userName}</Text>
+                  <Text style={commentStyles.commentName}>
+                    {comment.commenter.userName}
+                  </Text>
                   <Text style={commentStyles.commentTime}>
-                    {!(new Date(comment.createdAt).toLocaleDateString() === new Date().toLocaleDateString())?
-                      new Date(comment.createdAt).toLocaleDateString():
-                      new Date(comment.createdAt).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}
+                    {!(
+                      new Date(comment.createdAt).toLocaleDateString() ===
+                      new Date().toLocaleDateString()
+                    )
+                      ? new Date(comment.createdAt).toLocaleDateString()
+                      : new Date(comment.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                   </Text>
                 </View>
-                
+
                 <Text style={commentStyles.commentContent}>
                   {comment.content}
                 </Text>
@@ -384,7 +392,7 @@ const styles = StyleSheet.create({
     gap: 4,
     flexDirection: "row",
   },
-    timestamp: {
+  timestamp: {
     fontSize: 12,
     color: "#9ba3b8",
   },
@@ -440,7 +448,6 @@ const commentStyles = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     paddingHorizontal: 16,
-    
   },
   commentCard: {
     backgroundColor: "#000000",
@@ -452,13 +459,13 @@ const commentStyles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  commentHeader:{
+  commentHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     paddingBottom: 12,
   },
-  commentName:{
+  commentName: {
     color: "#fff",
     marginBottom: 4,
     fontWeight: 700,
@@ -467,7 +474,7 @@ const commentStyles = StyleSheet.create({
     color: "#fff",
     paddingLeft: 10,
   },
-   commentTime:{
+  commentTime: {
     color: "#fff",
     marginLeft: "auto",
   },
@@ -586,4 +593,3 @@ const commentFormStyles = StyleSheet.create({
     borderRadius: 10,
   },
 });
-

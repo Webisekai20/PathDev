@@ -54,6 +54,12 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const { userId } = await auth();
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     console.log("Body received:", body);
     let { groupName, description, groupImg, bannerImg, groupThemes } = body;
@@ -90,6 +96,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const { userId } = await auth();
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const numId = Number(id);
 
@@ -101,9 +113,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Group not found" }, { status: 404 });
     }
 
-    await prisma.groupMember.deleteMany({
-      where: { groupId: numId },
-    });
+    return NextResponse.json(group);
   } catch (error) {
     console.error("GROUP /api/group/[id] error:", error);
     return NextResponse.json(

@@ -6,9 +6,7 @@ import {
   TextInput,
   ScrollView,
   Alert,
-  KeyboardAvoidingView,
   Keyboard,
-  Platform,
 } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -80,16 +78,14 @@ export default function CreatePost() {
         },
         token,
       );
-    router.back();
+      router.back();
     } catch (err: any) {
       console.log(err);
     }
   };
 
-  
-  if(ispressed === true){
+  if (ispressed === true) {
     createPost();
-    
   }
 
   const addImage = async () => {
@@ -135,10 +131,14 @@ export default function CreatePost() {
     setTagCollection((prev) => prev.filter((tag) => tag !== target));
   };
 
-
   useEffect(() => {
-    const hideSub = Keyboard.addListener("keyboardDidShow", () => [setKeyboardVisible(true), console.log("true")]);
-    const showSub= Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
+    const hideSub = Keyboard.addListener("keyboardDidShow", () => [
+      setKeyboardVisible(true),
+      console.log("true"),
+    ]);
+    const showSub = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardVisible(false),
+    );
 
     return () => {
       showSub.remove();
@@ -149,15 +149,19 @@ export default function CreatePost() {
   return (
     <View style={styles.container}>
       <View style={styles.headerNav}>
-        <Pressable style={styles.back} onPress={() =>router.back()} >
-          <Icons name="arrow-left" size={20} color={"white"}/>
+        <Pressable style={styles.back} onPress={() => router.back()}>
+          <Icons name="arrow-left" size={20} color={"white"} />
         </Pressable>
         <Text style={styles.headerTitle}>Create Post</Text>
-        <Pressable 
-        style={(draftContent && draftImages.length === 0 && ispressed === false)? styles.createPostBtn: styles.btnDeact} 
-        // onPress={createPost}
-        onPress={ () =>  setPressed(true)}
-        disabled = {ispressed}
+        <Pressable
+          style={
+            draftContent && draftImages.length === 0 && ispressed === false
+              ? styles.createPostBtn
+              : styles.btnDeact
+          }
+          // onPress={createPost}
+          onPress={() => setPressed(true)}
+          disabled={ispressed}
         >
           <Text style={{ color: "#fff" }}>Create Now</Text>
         </Pressable>
@@ -238,9 +242,7 @@ export default function CreatePost() {
           />
         </View>
       </View>
-      <View 
-        style={keyboardVisible ? {marginBottom: 300}: null}      
-      >
+      <View style={keyboardVisible ? { marginBottom: 300 } : null}>
         {usesImages ? (
           <View style={[styles.imageEntries]}>
             {draftImages.map((image, i) => {
@@ -308,14 +310,14 @@ const styles = StyleSheet.create({
     padding: 12,
     alignSelf: "center",
   },
-  back:{
+  back: {
     padding: 7,
     borderColor: "#ffffff",
     borderWidth: 1,
     borderRadius: 24,
     alignSelf: "center",
   },
-  headerTitle:{
+  headerTitle: {
     padding: 12,
     fontSize: 18,
     alignSelf: "center",
@@ -343,9 +345,8 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     backgroundColor: "rgb(57, 22, 195)",
     borderRadius: 24,
-    
   },
-  btnDeact:{
+  btnDeact: {
     padding: 12,
     alignSelf: "flex-end",
     backgroundColor: "rgba(57, 22, 195, 0.41)",
@@ -486,4 +487,3 @@ const styles = StyleSheet.create({
     backgroundColor: "#999",
   },
 });
-

@@ -33,32 +33,30 @@ export default function UserDetails() {
         const token = await getToken();
         const memberFeed = await getPostsByAuthor(member?.id, token);
         // sort newest first
-           const sortedFeed = memberFeed.sort(
-             (a: Post, b: Post) =>
-               new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-           );
-       
-           setFeed(sortedFeed);
-          };
+        const sortedFeed = memberFeed.sort(
+          (a: Post, b: Post) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+
+        setFeed(sortedFeed);
+      };
       fetchPosts();
     }, [member]),
   );
-// console.log(data);
+  // console.log(data);
   return (
     <View style={styles.container}>
       <FlatList
         scrollEventThrottle={200}
         data={feed}
-        renderItem={({ item }) => <PostCard post={item} onDelete={item}/>} // just placed items to remove error but idl wai
+        renderItem={({ item }) => <PostCard post={item} onDelete={item} />} // just placed items to remove error but idl wai
         contentContainerStyle={{ gap: 20 }}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={
           <View style={styles.profileHeader}>
             <View style={styles.coverWrap}>
-              <Pressable onPress={() => router.back()}
-                style={styles.back}
-                >
-                <Icons name="x" size={30} color={"white"} ></Icons>
+              <Pressable onPress={() => router.back()} style={styles.back}>
+                <Icons name="x" size={30} color={"white"}></Icons>
               </Pressable>
               <Image
                 style={styles.cover}
@@ -108,6 +106,7 @@ export default function UserDetails() {
             </View>
           </View>
         }
+        ListFooterComponent={<View style={styles.footerDivider}></View>}
       />
     </View>
   );
@@ -329,12 +328,18 @@ const styles = StyleSheet.create({
     fontSize: 28,
   },
   back: {
-    flex: 4, 
-    position: "absolute", 
+    flex: 4,
+    position: "absolute",
     zIndex: 10,
     marginLeft: 350,
     marginTop: 20,
     backgroundColor: "rgba(17, 34, 51, 0.73)",
     borderRadius: 12,
+  },
+  footerDivider: {
+    height: 1,
+    backgroundColor: "#505050",
+    marginHorizontal: 16,
+    margin: 24,
   },
 });

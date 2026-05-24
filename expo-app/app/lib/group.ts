@@ -208,3 +208,26 @@ export async function getGroupPosts(id: string, token: any) {
 
   return res.json();
 }
+
+export async function deleteGroup(id: number, token: any) {
+  try {
+    console.log("Deleting Group");
+
+    const res = await fetch(
+      `https://probable-guacamole-alpha.vercel.app/api/group/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("DELETE GROUP ERROR:", err);
+    throw err;
+  }
+}
