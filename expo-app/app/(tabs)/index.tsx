@@ -38,7 +38,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
         </View>
 
         <Pressable
-          onPress={() => router.push("/CreatePost")}
+          onPress={() => router.push("/createPost")}
           style={({ pressed }) => [
             postFormStyles.input,
             pressed && postFormStyles.inputPressed,
@@ -56,7 +56,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
-          onPress={() => router.push("/CreatePost?addPhotos=true")}
+          onPress={() => router.push("/createPost?addPhotos=true")}
         >
           <Icons name="image" size={16} color="#34d399" />
           <Text style={postFormStyles.quickBtnText}>Photo</Text>
@@ -69,7 +69,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
-          onPress={() => router.push("/CreatePost?addTags=true")}
+          onPress={() => router.push("/createPost?addTags=true")}
         >
           <Icons name="smile" size={16} color="#a78bfa" />
           <Text style={postFormStyles.quickBtnText}>Topic</Text>

@@ -342,12 +342,15 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     backgroundColor: "rgb(57, 22, 195)",
     borderRadius: 24,
+    
   },
   btnDeact:{
     padding: 12,
     alignSelf: "flex-end",
     backgroundColor: "rgba(57, 22, 195, 0.41)",
     borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#fff",
   },
   header: {
     paddingVertical: 8,

@@ -260,7 +260,7 @@ export default function UserProfile() {
                     source={
                       user?.profileImg
                         ? { uri: user.profileImg }
-                        : require("../../assets/img/image.png")
+                        : require("../../assets/img/user-default.jpg")
                     }
                     contentFit="cover"
                     transition={250}
@@ -351,7 +351,7 @@ export default function UserProfile() {
               </View>
             </View>
 
-            <View style={[styles.card, { margin: 12 }]}>
+            <View style={styles.card}>
               <View style={styles.cardHeaderRow}>
                 <Text style={styles.cardTitle}>Posts</Text>
               </View>
@@ -407,10 +407,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   profileTop: {
-    backgroundColor: "#0e0e15",
+    backgroundColor: "#000000",
     paddingHorizontal: 12,
     paddingBottom: 12,
-    // marginBottom: 12,
+    marginBottom: 6,
   },
   avatarRow: {
     marginTop: -44,
@@ -525,6 +525,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.07,
     // shadowRadius: 8,
     shadowRadius: 10,
+    marginHorizontal: 12,
   },
   cardHeaderRow: {
     flexDirection: "row",

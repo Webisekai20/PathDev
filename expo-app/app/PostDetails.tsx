@@ -18,7 +18,6 @@ import Icons from "@expo/vector-icons/Feather";
 import IconsAlt from "@expo/vector-icons/FontAwesome";
 import Comment from "./types/comment";
 import { useSelector } from "react-redux";
-import { likePost } from "./lib/post";
 
 export default function PostDetails() {
   const [post, setPost] = useState<any>();
@@ -30,7 +29,6 @@ export default function PostDetails() {
   const { getToken } = useAuth();
   const [pressed, setPressed] = useState<string | null>(null);
   const [liked, setLiked] = useState<boolean>(false);
-  const [likeCount, setLikeCount] = useState<number>(0);
 
   const user = useSelector((state: any) => state.user.user);
 
@@ -75,7 +73,6 @@ export default function PostDetails() {
           (a: Comment, b: Comment) =>
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
-  
         setComments(sortedComments);
       };
 
@@ -127,26 +124,7 @@ export default function PostDetails() {
     setLikeCount(post.likesCount);
   }, [post, user?.id]);
 
-  console.log(post);
-
-  async function handleLike() {
-      const nextLiked = !liked;
-  
-      setLiked(nextLiked);
-      setLikeCount((c) => (nextLiked ? c + 1 : c - 1));
-  
-      try {
-        const token = await getToken();
-  
-        await likePost({ type: "like" }, token, post.id);
-        
-      } catch (err) {
-        setLiked(!nextLiked);
-        setLikeCount((c) => (nextLiked ? c - 1 : c + 1));
-  
-        console.log("LIKE ERROR:", err);
-      }
-    }
+  // console.log(post);
 
   return (
     <ScrollView style={styles.container}>
@@ -226,7 +204,6 @@ export default function PostDetails() {
                 p && styles.actionBtnPressed,
               ]}
             >
-              <Text style={{color: "#fff"}}>{likeCount}</Text>
               <IconsAlt
                 name={liked ? "thumbs-up" : "thumbs-o-up"}
                 size={20}
@@ -314,7 +291,25 @@ export default function PostDetails() {
           {comments?.map((comment, i) => {
             return (
               <View key={i} style={commentStyles.commentCard}>
-                <Text>{comment.commenter.userName}</Text>
+                <View style={commentStyles.commentHeader}>
+                   <Image
+                    style={commentFormStyles.avatar}
+                    source={
+                      user?.profileImg
+                        ? { uri: user?.profileImg }
+                        : require("../assets/img/user-default.jpg")
+                    }
+                    contentFit="cover"
+                    transition={400}
+                  />
+                  <Text style={commentStyles.commentName}>{comment.commenter.userName}</Text>
+                  <Text style={commentStyles.commentTime}>
+                    {!(new Date(comment.createdAt).toLocaleDateString() === new Date().toLocaleDateString())?
+                      new Date(comment.createdAt).toLocaleDateString():
+                      new Date(comment.createdAt).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}
+                  </Text>
+                </View>
+                
                 <Text style={commentStyles.commentContent}>
                   {comment.content}
                 </Text>
@@ -384,10 +379,17 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: "#111827",
   },
-  // Author
   authorBlock: {
     marginTop: 8,
     gap: 4,
+    flexDirection: "row",
+  },
+    timestamp: {
+    fontSize: 12,
+    color: "#9ba3b8",
+  },
+  authorInfo: {
+    gap: 2,
   },
   authorname: {
     color: "#ffffff",
@@ -406,13 +408,13 @@ const styles = StyleSheet.create({
     color: "rgb(97, 97, 255)",
   },
   contentContainer: {
+    marginHorizontal: 18,
     paddingTop: 16,
-    paddingBottom: 12,
+    paddingBottom: 32,
     borderTopWidth: 1,
     borderTopColor: "#d8d8d8",
   },
   postTextContentWrapper: {
-    paddingHorizontal: 12,
     paddingBottom: 24,
   },
   postContent: {
@@ -441,7 +443,7 @@ const commentStyles = StyleSheet.create({
     
   },
   commentCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
     padding: 24,
     borderRadius: 15,
     shadowColor: "#ffffff",
@@ -461,7 +463,14 @@ const commentStyles = StyleSheet.create({
     marginBottom: 4,
     fontWeight: 700,
   },
-  commentContent: {},
+  commentContent: {
+    color: "#fff",
+    paddingLeft: 10,
+  },
+   commentTime:{
+    color: "#fff",
+    marginLeft: "auto",
+  },
 });
 
 const postAction = StyleSheet.create({
@@ -577,3 +586,4 @@ const commentFormStyles = StyleSheet.create({
     borderRadius: 10,
   },
 });
+

@@ -74,6 +74,11 @@ export default function GroupDetails() {
         ListHeaderComponent={
           <View style={styles.profileHeader}>
             <View style={styles.coverWrap}>
+              <Pressable onPress={() => router.back()}
+                style={styles.back}
+                >
+                <Icons name="x" size={30} color={"white"} ></Icons>
+              </Pressable>
               <Image
                 style={styles.cover}
                 source={
@@ -186,7 +191,7 @@ export default function GroupDetails() {
               <View style={styles.postComposer}>
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.push(`CreatePost?groupId=${group?.id}`)}
+                  onPress={() => router.push(`createPost?groupId=${group?.id}`)}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>
@@ -202,8 +207,8 @@ export default function GroupDetails() {
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: "#eef0f3",
-    backgroundColor: "#131313",
+    backgroundColor: "#191919",
+    height: 850,
   },
   profileHeader: {
     // marginBottom: 24,
@@ -431,5 +436,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#dadada",
     marginHorizontal: 16,
     margin: 24,
+  },
+  back: {
+    flex: 4, 
+    position: "absolute", 
+    zIndex: 10,
+    marginLeft: 350,
+    marginTop: 20,
+    backgroundColor: "rgba(17, 34, 51, 0.73)",
+    borderRadius: 12,
   },
 });

@@ -15,6 +15,7 @@ if (!publishableKey) {
 export default function RootLayout() {
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+      <MenuProvider>
       <Provider store={store}>
         <SafeAreaView style={{ flex: 1 }}>
           <Stack>
@@ -24,29 +25,12 @@ export default function RootLayout() {
             <Stack.Screen name="createPost" options={{ headerShown: false }}/>
             <Stack.Screen name="settings" options={{ headerShown: false }} />
             <Stack.Screen name="createGroup" options={{ headerShown: false }}/>
-            <Stack.Screen
-                name="User Details"
-                options={{
-                  headerShown: false
-                }}
-              />
-              <Stack.Screen
-                name="GroupDetails"
-                options={{
-                 headerShown: false
-                }}
-              />
-              <Stack.Screen
-                name="PostDetail"
-                options={{
-                  title: "Post Details",
-                  headerTintColor: "#fff",
-                  headerStyle: { backgroundColor: "#202020" },
-                }}
-              />
+            <Stack.Screen name="UserDetails" options={{ headerShown: false }}/>
+            <Stack.Screen name="GroupDetails" options={{ headerShown: false }}/>
           </Stack>
         </SafeAreaView>
       </Provider>
+      </MenuProvider>
     </ClerkProvider>
   );
 }

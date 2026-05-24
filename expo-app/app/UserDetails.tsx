@@ -1,12 +1,14 @@
 import { Image } from "expo-image";
 import { useFocusEffect } from "@react-navigation/native";
-import { StyleSheet, Text, View, FlatList } from "react-native";
+import { StyleSheet, Text, View, FlatList, Pressable } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import PostCard from "./components/PostCard";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { getUser } from "./lib/user";
 import { getPostsByAuthor } from "./lib/post";
 import { useAuth } from "@clerk/clerk-expo";
+import Post from "./types/post";
+import Icons from "@expo/vector-icons/Feather";
 
 export default function UserDetails() {
   const { getToken } = useAuth();
@@ -30,24 +32,34 @@ export default function UserDetails() {
       const fetchPosts = async () => {
         const token = await getToken();
         const memberFeed = await getPostsByAuthor(member?.id, token);
-        setFeed(memberFeed);
-      };
-
+        // sort newest first
+           const sortedFeed = memberFeed.sort(
+             (a: Post, b: Post) =>
+               new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+           );
+       
+           setFeed(sortedFeed);
+          };
       fetchPosts();
     }, [member]),
   );
-
+// console.log(data);
   return (
     <View style={styles.container}>
       <FlatList
         scrollEventThrottle={200}
         data={feed}
-        renderItem={({ item }) => <PostCard post={item} />}
-        contentContainerStyle={{ gap: 24 }}
+        renderItem={({ item }) => <PostCard post={item} onDelete={item}/>} // just placed items to remove error but idl wai
+        contentContainerStyle={{ gap: 20 }}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={
           <View style={styles.profileHeader}>
             <View style={styles.coverWrap}>
+              <Pressable onPress={() => router.back()}
+                style={styles.back}
+                >
+                <Icons name="x" size={30} color={"white"} ></Icons>
+              </Pressable>
               <Image
                 style={styles.cover}
                 source={
@@ -103,10 +115,11 @@ export default function UserDetails() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#eef0f3",
+    backgroundColor: "#191919",
+    height: 850,
   },
   profileHeader: {
-    marginBottom: 24,
+    // marginBottom: 24,
   },
   coverWrap: {
     backgroundColor: "#111827",
@@ -126,7 +139,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.9)",
+    backgroundColor: "rgba(0, 0, 0, 0.9)",
   },
   coverEditText: {
     color: "#111827",
@@ -134,10 +147,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   profileTop: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
     paddingHorizontal: 12,
     paddingBottom: 12,
-    marginBottom: 12,
+    // marginBottom: 12,
   },
   avatarRow: {
     marginTop: -44,
@@ -166,33 +179,33 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#111827",
+    color: "#ffffff",
   },
   bioBlock: {
     marginTop: 8,
     gap: 4,
   },
   bio: {
-    color: "#111827",
+    color: "#ffffff",
     fontWeight: "600",
   },
   username: {
-    color: "#6b7280",
+    color: "#aeaeae",
     fontWeight: "600",
   },
   email: {
-    color: "#6b7280",
+    color: "#aeaeae",
     fontWeight: "600",
   },
   subtle: {
-    color: "#6b7280",
+    color: "#aeaeae",
   },
   error: {
     color: "#b91c1c",
     fontWeight: "600",
   },
   actionRow: {
-    marginTop: 12,
+    // marginTop: 12,
     flexDirection: "row",
     gap: 8,
     alignItems: "center",
@@ -227,10 +240,10 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   secondaryText: {
-    color: "#111827",
+    color: "#ffffff",
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#000000",
     borderRadius: 12,
     padding: 12,
     shadowColor: "#000",
@@ -314,5 +327,14 @@ const styles = StyleSheet.create({
   userFeedTitle: {
     marginStart: 24,
     fontSize: 28,
+  },
+  back: {
+    flex: 4, 
+    position: "absolute", 
+    zIndex: 10,
+    marginLeft: 350,
+    marginTop: 20,
+    backgroundColor: "rgba(17, 34, 51, 0.73)",
+    borderRadius: 12,
   },
 });
