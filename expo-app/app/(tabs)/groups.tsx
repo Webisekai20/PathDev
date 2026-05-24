@@ -8,33 +8,43 @@ import {
   FlatList,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import FriendCard, { PeopleCard } from "../components/friendCard";
+import { router, useFocusEffect } from "expo-router";
 import Icons from "@expo/vector-icons/Feather";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Header from "../components/Header";
 import { useAuth } from "@clerk/clerk-expo";
 import { useSelector } from "react-redux";
 import { getGroups } from "../lib/group";
 import Group from "../types/group";
+import { followGroup } from "../lib/group";
 
 export default function Groups() {
   const { getToken } = useAuth();
-  const [pressed, setPressed] = useState<string | null>("friends");
   const [feed, setFeed] = useState<Array<any>>([]);
+  const [showJoined, setShowJoined] = useState<boolean>(true);
 
   const user = useSelector((state: any) => state.user.user);
 
   const fetchGroups = async () => {
     const token = await getToken();
-    const feed = await getGroups(token);
-
-    setFeed(feed);
+    const groupFeed = await getGroups(token);
+    setFeed(groupFeed);
+    console.log("fetching");
   };
+
+  const displayedFeed = showJoined
+    ? feed.filter((group) => group.isFollowed)
+    : feed;
 
   useEffect(() => {
     fetchGroups();
   }, [user]);
+
+  const handleFollow = async (id: number) => {
+    const token = await getToken();
+    await followGroup({ role: "member" }, token, id);
+    fetchGroups();
+  };
 
   const renderItem = useCallback(({ item }: { item: Group }) => {
     return (
@@ -60,11 +70,16 @@ export default function Groups() {
               </Text>
             </View>
           </View>
-          <Pressable
-            style={({ pressed: p }) => [styles.btn, p && styles.pressed]}
-          >
-            <Text style={{ color: "#fff" }}>Follow</Text>
-          </Pressable>
+          {item.isAdmin ? null : (
+            <Pressable
+              style={({ pressed: p }) => [styles.btn, p && styles.active]}
+              onPress={() => handleFollow(item.id)}
+            >
+              <Text style={{ color: "#fff" }}>
+                {item.isFollowed ? "Unfollow" : "Follow"}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </Pressable>
     );
@@ -81,19 +96,17 @@ export default function Groups() {
           <View style={styles.nav}>
             <Pressable
               onPress={() => {
-                pressed === "friends" ? null : setPressed("friends");
+                setShowJoined(true);
               }}
-              style={pressed === "friends" ? styles.pressed : styles.btn}
+              style={showJoined === true ? styles.active : styles.btn}
             >
               <Text style={styles.white}>Joined Groups</Text>
             </Pressable>
             <Pressable
               onPress={() => {
-                pressed === "other's_friend"
-                  ? null
-                  : setPressed("other's_friend");
+                setShowJoined(false);
               }}
-              style={pressed === "other's_friend" ? styles.pressed : styles.btn}
+              style={showJoined === false ? styles.active : styles.btn}
             >
               <Text style={styles.white}>Find Groups</Text>
             </Pressable>
@@ -123,7 +136,7 @@ export default function Groups() {
         <View style={styles.feedContainer}>
           <FlatList
             scrollEventThrottle={0}
-            data={feed}
+            data={displayedFeed}
             renderItem={renderItem}
             contentContainerStyle={styles.feedContent}
             keyExtractor={(item) => item.id.toString()}
@@ -202,7 +215,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginLeft: 8,
   },
-  pressed: {
+  active: {
     backgroundColor: "#9582d2",
     // backgroundColor: "#cbd3ca82",
     alignItems: "center",

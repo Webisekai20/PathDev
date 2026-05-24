@@ -16,20 +16,40 @@ import Icons from "@expo/vector-icons/Feather";
 import PostCard from "./components/PostCard";
 import { useAuth } from "@clerk/clerk-expo";
 import { router } from "expo-router";
-import { getGroup, getGroupPosts } from "./lib/group";
+import {
+  getGroup,
+  getGroupPosts,
+  patchGroup,
+  PatchGroupRequest,
+} from "./lib/group";
 import Post from "./types/post";
 import Group from "./types/group";
+import { uploadImage } from "./util/storage";
+import { followGroup } from "./lib/group";
+import { useSelector } from "react-redux";
 
 export default function GroupDetails() {
   const [group, setGroup] = useState<Group>();
-  const { getToken } = useAuth();
+  const [followed, setFollowed] = useState<boolean>(false);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [memberCount, setMemberCount] = useState<number>(0);
   const [isEditing, setIsEditing] = useState(false);
-  const [draftFirstName, setDraftFirstName] = useState<any>();
-  const [draftLastName, setDraftLastName] = useState<any>();
-  const [draftBio, setDraftBio] = useState<any>();
+  const { getToken } = useAuth();
   const [feed, setFeed] = useState<Array<any>>([]);
 
+  const [draftGroupName, setDraftGroupName] = useState<any>();
+  const [draftDescription, setDraftDescription] = useState<any>();
+
+  const user = useSelector((state: any) => state.user.user);
+
   const { data } = useLocalSearchParams();
+
+  useEffect(() => {
+    if (!group) return;
+    setIsAdmin(group?.isAdmin);
+    setFollowed(group?.isFollowed);
+    setMemberCount(group.populationCount);
+  }, [group, user?.id]);
 
   useEffect(() => {
     const fetchGroup = async () => {
@@ -57,8 +77,141 @@ export default function GroupDetails() {
     fetchPosts();
   }, [group]);
 
+  const saveDetails = async () => {
+    if (!group?.id) return;
+
+    const token = getToken();
+
+    const patch: PatchGroupRequest = {};
+
+    if (draftGroupName !== user.fName) {
+      patch.groupName = draftGroupName;
+      setDraftGroupName(null);
+    }
+
+    if (draftDescription !== user.lName) {
+      patch.description = draftDescription;
+      setDraftDescription(null);
+    }
+
+    if (!patch.groupName && !patch.description) return;
+
+    await patchGroup(patch, group?.id, token);
+  };
+
+  const updateBanner = async (bannerUri: string) => {
+    if (!group?.id) return;
+    const token = getToken();
+    const uploaded = await uploadImage({
+      imageUri: bannerUri,
+      bucket: "pancit-canton-sns",
+      path: `group/${group.id}/banner.jpg`,
+    });
+
+    const bannerUrl = uploaded ?? undefined;
+
+    if (!bannerUrl) return;
+
+    await patchGroup({ bannerImg: bannerUrl }, group.id, token);
+  };
+
+  const updateGroupImage = async (groupImageUri: string) => {
+    if (!group?.id) return;
+    const token = getToken();
+    const uploaded = await uploadImage({
+      imageUri: groupImageUri,
+      bucket: "pancit-canton-sns",
+      path: `group/${group?.id}/groupImage.jpg`,
+    });
+
+    const groupImgURL = uploaded ?? undefined;
+
+    if (!groupImgURL) return;
+
+    await patchGroup({ groupImg: groupImgURL }, group?.id, token);
+  };
+
+  const pickBannerImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+    await updateBanner(image.uri);
+  };
+
+  const pickGroupImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Permission required",
+        "Permission to access the media library is required.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+    const image = result.assets[0];
+    await updateGroupImage(image.uri);
+  };
+
   const handleDeletePost = (postId: string) => {
     setFeed((prev) => prev.filter((p) => p.id !== postId));
+  };
+
+  const handleFollow = async () => {
+    const nextFollowed = !followed;
+
+    setFollowed(nextFollowed);
+    setMemberCount((c) => (nextFollowed ? c + 1 : c - 1));
+
+    try {
+      if (!group) {
+        throw Error("No group found");
+      }
+      const token = await getToken();
+
+      await followGroup({ role: "member" }, token, group.id);
+    } catch (err) {
+      setFollowed(!nextFollowed);
+      setMemberCount((c) => (nextFollowed ? c - 1 : c + 1));
+
+      console.log("LIKE ERROR:", err);
+    }
   };
 
   return (
@@ -89,14 +242,20 @@ export default function GroupDetails() {
                 contentFit="cover"
                 transition={250}
               />
-              <Pressable style={styles.coverEditBtn} accessibilityRole="button">
-                <Icons name="camera" size={16} color="#ffffff" />
-                <Text style={styles.coverEditText}>Edit cover</Text>
-              </Pressable>
+              {isEditing ? (
+                <Pressable
+                  style={styles.coverEditBtn}
+                  accessibilityRole="button"
+                  onPress={pickBannerImage}
+                >
+                  <Icons name="camera" size={16} color="#ffffff" />
+                  <Text style={styles.coverEditText}>Edit cover</Text>
+                </Pressable>
+              ) : null}
             </View>
             <View style={styles.profileTop}>
               <View style={styles.avatarRow}>
-                <Pressable style={styles.avatarRing}>
+                <View style={styles.avatarRing}>
                   <Image
                     style={styles.avatar}
                     source={
@@ -107,80 +266,84 @@ export default function GroupDetails() {
                     contentFit="cover"
                     transition={250}
                   />
-                </Pressable>
-                <Pressable
-                  style={styles.avatarCamBtn}
-                  accessibilityRole="button"
-                >
-                  <Icons name="camera" size={16} color="#111827" />
-                </Pressable>
+                </View>
+                {isEditing ? (
+                  <Pressable
+                    style={styles.avatarCamBtn}
+                    accessibilityRole="button"
+                    onPress={pickGroupImage}
+                  >
+                    <Icons name="camera" size={16} color="#111827" />
+                  </Pressable>
+                ) : null}
               </View>
               <View style={styles.nameBlock}>
                 <Text style={styles.username}>
                   {group?.groupName ? `${group.groupName}` : "@groupname"}
                 </Text>
-                <View style={styles.bioBlock}>
-                  <Text style={styles.bio}>
-                    {group?.description ? group?.description : "Im just me."}
+                <Text style={styles.username}>Joined {memberCount}</Text>
+                <View style={styles.descriptionBlock}>
+                  <Text style={styles.description}>
+                    {group?.description ? group?.description : "A group."}
                   </Text>
                 </View>
-                {isEditing ? (
-                  <View style={styles.editBlock}>
-                    <TextInput
-                      value={draftBio}
-                      onChangeText={setDraftBio}
-                      placeholder="Add a bio (e.g. Student · Mobile Development)"
-                      placeholderTextColor="#9ca3af"
-                      style={styles.input}
-                    />
-                    <View style={styles.nameInputsRow}>
-                      <TextInput
-                        value={draftFirstName}
-                        onChangeText={setDraftFirstName}
-                        placeholder="First name"
-                        placeholderTextColor="#9ca3af"
-                        style={[styles.input, styles.halfInput]}
-                      />
-                      <TextInput
-                        value={draftLastName}
-                        onChangeText={setDraftLastName}
-                        placeholder="Last name"
-                        placeholderTextColor="#9ca3af"
-                        style={[styles.input, styles.halfInput]}
-                      />
-                    </View>
-                    <View style={styles.editActions}>
-                      <Pressable
-                        style={[styles.smallBtn, styles.secondaryBtn]}
-                        onPress={() => {
-                          setIsEditing(false);
-                        }}
-                      >
-                        <Text
-                          style={[styles.smallBtnText, styles.secondaryText]}
-                        >
-                          Done
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                ) : draftBio ? (
-                  <Text style={styles.bio}>{draftBio}</Text>
-                ) : null}
               </View>
+              {isEditing ? (
+                <View style={styles.editBlock}>
+                  <TextInput
+                    value={draftDescription}
+                    onChangeText={setDraftDescription}
+                    placeholder="Add a description"
+                    placeholderTextColor="#9ca3af"
+                    style={styles.input}
+                  />
+                  <View style={styles.nameInputsRow}>
+                    <TextInput
+                      value={draftGroupName}
+                      onChangeText={setDraftGroupName}
+                      placeholder="Group name"
+                      placeholderTextColor="#9ca3af"
+                      style={[styles.input, styles.halfInput]}
+                    />
+                  </View>
+                  <View style={styles.editActions}>
+                    <Pressable
+                      style={[styles.smallBtn, styles.secondaryBtn]}
+                      onPress={() => {
+                        setIsEditing(false);
+                        saveDetails();
+                      }}
+                    >
+                      <Text style={[styles.smallBtnText, styles.secondaryText]}>
+                        Done
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : draftDescription ? (
+                <Text style={styles.description}>{draftDescription}</Text>
+              ) : null}
               <View style={styles.actionRow}>
-                <Pressable
-                  style={[styles.actionBtn, styles.primaryBtn]}
-                  onPress={() => setIsEditing(true)}
-                >
-                  <Icons name="edit-2" size={16} color="#fff" />
-                  <Text style={[styles.actionText, styles.primaryText]}>
-                    Edit profile
-                  </Text>
-                </Pressable>
-                <Pressable style={[styles.iconBtn, styles.secondaryBtn]}>
-                  <Icons name="more-horizontal" size={18} color="#000000" />
-                </Pressable>
+                {isAdmin ? (
+                  <Pressable
+                    style={[styles.actionBtn, styles.primaryBtn]}
+                    onPress={() => setIsEditing(true)}
+                  >
+                    <Icons name="edit-2" size={16} color="#fff" />
+                    <Text style={[styles.actionText, styles.primaryText]}>
+                      Edit group
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    style={[styles.actionBtn, styles.primaryBtn]}
+                    onPress={handleFollow}
+                  >
+                    <Text style={[styles.actionText, styles.primaryText]}>
+                      {followed ? "Unfollow" : "Follow"}
+                    </Text>
+                  </Pressable>
+                )}
               </View>
             </View>
 
@@ -285,11 +448,11 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#ffffff",
   },
-  bioBlock: {
+  descriptionBlock: {
     marginTop: 8,
     gap: 4,
   },
-  bio: {
+  description: {
     color: "#ffffff",
     fontWeight: "600",
   },
@@ -433,7 +596,7 @@ const styles = StyleSheet.create({
   },
   footerDivider: {
     height: 1,
-    backgroundColor: "#dadada",
+    backgroundColor: "#505050",
     marginHorizontal: 16,
     margin: 24,
   },

@@ -24,6 +24,7 @@ export async function GET(
         },
         select: {
           memberId: true,
+          role: true,
         },
       },
       _count: {
@@ -42,6 +43,7 @@ export async function GET(
     ...group,
     populationCount: group._count.groupMembers,
     isFollowed: group.groupMembers.length > 0,
+    isAdmin: group?.groupMembers[0]?.role === "admin",
   };
 
   return NextResponse.json(result);
@@ -56,7 +58,7 @@ export async function PATCH(
     console.log("Body received:", body);
     let { groupName, description, groupImg, bannerImg, groupThemes } = body;
 
-    if (!groupName || !description || !groupImg || !bannerImg || !groupThemes) {
+    if (!groupName && !description && !groupImg && !bannerImg && !groupThemes) {
       console.error("No change to add");
       return NextResponse.json({ error: "No change to add" }, { status: 400 });
     }

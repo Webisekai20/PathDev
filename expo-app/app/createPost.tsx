@@ -186,6 +186,7 @@ export default function CreatePost() {
                     onPress={() => {
                       if (showTagCreator === true) {
                         addTag();
+                        setShowTagCreator(!showTagCreator);
                       }
                     }}
                   >

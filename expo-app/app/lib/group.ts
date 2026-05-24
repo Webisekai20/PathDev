@@ -5,12 +5,14 @@ export type PatchGroupRequest = {
   description?: string;
   groupImg?: string;
   bannerImg?: string;
+  groupThemes?: string[];
 };
 
 export async function getGroups(token: any) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
+  console.log("getting groups");
   const res = await fetch(
     "https://probable-guacamole-alpha.vercel.app/api/group",
     {
@@ -109,24 +111,35 @@ export async function createGroup(
 
 export async function patchGroup(
   request: {
-    groupName: string;
-    description: string;
-    groupImg: string;
-    groupBanner: string;
-    groupThemes: string[];
+    groupName?: string;
+    description?: string;
+    groupImg?: string;
+    bannerImg?: string;
+    groupThemes?: string[];
   },
-  id: string,
+  id: number,
+  token: any,
 ) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
   // }
   try {
+    if (
+      !request.groupName &&
+      !request.description &&
+      !request.groupImg &&
+      !request.bannerImg &&
+      !request.groupThemes
+    ) {
+      throw new Error("bad request");
+    }
     const res = await fetch(
       `https://probable-guacamole-alpha.vercel.app/api/group/${id}`,
       {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(request),
       },
@@ -147,7 +160,7 @@ export async function patchGroup(
 }
 
 export async function followGroup(
-  request: { type: string },
+  request: { role: string },
   token: any,
   id: number,
 ) {

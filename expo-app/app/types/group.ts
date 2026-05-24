@@ -6,6 +6,8 @@ export default interface Group {
   bannerImg: string;
   groupThemes: string[];
   populationCount: number;
+  isFollowed: boolean;
+  isAdmin: boolean;
   posts: { id: number };
   groupMembers: {
     id: string;
