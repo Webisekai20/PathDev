@@ -181,6 +181,7 @@ export default function Header() {
                 onPress={() => {
                   setMenuVisible(false);
                   signOut();
+                  router.push("/(auth)");
                 }}
               />
             </View>

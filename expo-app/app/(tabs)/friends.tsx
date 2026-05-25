@@ -3,64 +3,137 @@ import {
   Text,
   View,
   Pressable,
-  Animated,
   TextInput,
+  FlatList,
 } from "react-native";
 import { Image } from "expo-image";
-import FriendCard, { PeopleCard } from "../components/friendCard";
-import { router, Redirect } from "expo-router";
-import { Feather as Icons } from "@expo/vector-icons";
-import { useState, useEffect, useRef } from "react";
-import { useClerk } from "@clerk/clerk-expo";
+import { router } from "expo-router";
+import Icons from "@expo/vector-icons/Feather";
+import { useState, useEffect, useCallback } from "react";
 import Header from "../components/Header";
-import { getUser } from "../lib/user";
-import Menu from "../components/Menu";
-
+import { useAuth } from "@clerk/clerk-expo";
+import { useSelector } from "react-redux";
+import {
+  acceptFriendRequest,
+  getUserFriendRequests,
+  getUsersFriends,
+  deleteFriend,
+} from "../lib/friend";
+import Friend from "../types/friend";
 
 export default function Friends() {
-    const { isSignedIn } = useClerk();
-    const [userProfile, setUserProfile] = useState<any>(null);
-    const lastOffset = useRef(0);
-    const [pressed, setPressed] = useState<string| null>("friends");
-    const [showMenu, setShowMenu] = useState<boolean>(false);
-  const translateY = useRef(new Animated.Value(0)).current;
+  const { getToken } = useAuth();
+  const [friendFeed, setFriendFeed] = useState<Array<any>>([]);
+  const [requestFeed, setRequestFeed] = useState<Array<any>>([]);
+  const [option, setOption] = useState<string>("friend");
 
+  const user = useSelector((state: any) => state.user.user);
 
-  const handleScroll = (event: {
-    nativeEvent: { contentOffset: { y: number } };
-  }) => {
-    const currentOffset = event.nativeEvent.contentOffset.y;
-
-    const diff = currentOffset - lastOffset.current;
-
-    if (diff > 5) {
-      Animated.timing(translateY, {
-        toValue: -120,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-
-    if (diff < -5) {
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-
-    lastOffset.current = currentOffset;
+  const fetchUsersFriends = async () => {
+    const token = await getToken();
+    const usersFriends = await getUsersFriends(token);
+    setFriendFeed(usersFriends);
+  };
+  const fetchUserRequest = async () => {
+    const token = await getToken();
+    const userRequest = await getUserFriendRequests(token);
+    setRequestFeed(userRequest);
   };
 
-  const toggleMenu = () => {
-    console.log("Show Menu");
-    if (showMenu) {
-      setShowMenu(false);
-    } else {
-      setShowMenu(true);
-    }
-    console.log(showMenu);
+  const displayedFeed =
+    option === "friend"
+      ? friendFeed
+      : option === "request"
+        ? requestFeed
+        : null;
+
+  useEffect(() => {
+    const load = async () => {
+      if (option === "friend" && friendFeed.length === 0) {
+        await fetchUsersFriends();
+      }
+
+      if (option === "request" && requestFeed.length === 0) {
+        await fetchUserRequest();
+      }
+    };
+
+    load();
+  }, [option]);
+
+  useEffect(() => {
+    fetchUsersFriends();
+  }, []);
+
+  useEffect(() => {
+    console.log("feed: ", displayedFeed);
+  }, [displayedFeed]);
+
+  const handleAcceptRequest = async (id: number, receiverId: string) => {
+    const token = await getToken();
+    await acceptFriendRequest({ receiverId, status: "ACCEPTED" }, id, token);
+    fetchUserRequest();
   };
+
+  const handleUnfriend = async (id: number) => {
+    const token = await getToken();
+    await deleteFriend(id, token);
+    setFriendFeed((prev) => prev.filter((friend) => friend.id !== id));
+  };
+
+  const renderItem = useCallback(({ item }: { item: Friend }) => {
+    return (
+      <Pressable
+        style={styles.card}
+        onPress={() => {
+          if (item) router.push(`/UserDetails?data=${item.otherUser.id}`);
+        }}
+      >
+        <View style={styles.header}>
+          <View style={styles.friendDetails}>
+            <View style={styles.groupPictureContainer}>
+              <Image
+                style={styles.groupPicture}
+                source={item?.otherUser?.profileImg}
+                placeholder={"image"}
+                contentFit="cover"
+                transition={1000}
+              />
+            </View>
+            <View style={{ gap: 12 }}>
+              <Text style={styles.groupName}>{item?.otherUser?.userName}</Text>
+            </View>
+          </View>
+          {item.status === "ACCEPTED" ? (
+            <Pressable
+              style={({ pressed: p }) => [styles.btn, p && styles.active]}
+              onPress={() => {
+                handleUnfriend(item.id);
+              }}
+            >
+              <Text style={{ color: "#fff" }}>
+                {item.status === "ACCEPTED" ? "Unfriend" : "Friend"}
+              </Text>
+            </Pressable>
+          ) : null}
+          {item.status === "PENDING" ? (
+            <Pressable
+              style={({ pressed: p }) => [styles.btn, p && styles.active]}
+              onPress={() => {
+                handleAcceptRequest(item.id, item.otherUser.id);
+              }}
+            >
+              <Text style={{ color: "#fff" }}>
+                {item.status === "PENDING" ? "Accept" : null}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </Pressable>
+    );
+  }, []);
+
+  const Separator = () => <View style={{ height: 12 }} />;
 
   return (
     <View style={styles.background}>
@@ -71,21 +144,19 @@ export default function Friends() {
           <View style={styles.nav}>
             <Pressable
               onPress={() => {
-                pressed === "friends" ? null : setPressed("friends");
+                setOption("friend");
               }}
-              style={pressed === "friends" ? styles.pressed : styles.btn}
+              style={option === "friend" ? styles.active : styles.btn}
             >
               <Text style={styles.white}>Friends</Text>
             </Pressable>
             <Pressable
               onPress={() => {
-                pressed === "other's_friend"
-                  ? null
-                  : setPressed("other's_friend");
+                setOption("request");
               }}
-              style={pressed === "other's_friend" ? styles.pressed : styles.btn}
+              style={option === "request" ? styles.active : styles.btn}
             >
-              <Text style={styles.white}>People You May Know</Text>
+              <Text style={styles.white}>Friend Request</Text>
             </Pressable>
           </View>
           <View
@@ -103,65 +174,35 @@ export default function Friends() {
               placeholderTextColor={"white"}
               style={styles.textinput}
             ></TextInput>
-            {/* <Pressable style={styles.btn}>
-                        <Text>Search</Text>
-                    </Pressable> */}
           </View>
         </View>
-
-        <Animated.ScrollView
-          //  style={{ paddingTop: 64 }}
-          onScroll={handleScroll}
-          scrollEventThrottle={200}
-        >
-          <View style={styles.mainSection}>
-            <View style={styles.feedContainer}>
-              {Array.from({ length: 10 }, (_, i) =>
-                pressed === "friends" ? (
-                  <FriendCard
-                    key={i}
-                    user={{
-                      id: "i",
-                      email: "{friends}",
-                      userName: "string",
-                      fname: "string",
-                      lName: "string",
-                      bio: "string",
-                    }}
-                  />
-                ) : (
-                  <PeopleCard
-                    key={i}
-                    user={{
-                      id: "i",
-                      email: "{people}",
-                      userName: "people",
-                      fname: "string",
-                      lName: "string",
-                      bio: "string",
-                    }}
-                  />
-                ),
-              )}
-            </View>
-          </View>
-        </Animated.ScrollView>
+      </View>
+      <View style={styles.mainSection}>
+        <View style={styles.feedContainer}>
+          <FlatList
+            scrollEventThrottle={0}
+            data={displayedFeed}
+            renderItem={renderItem}
+            contentContainerStyle={styles.feedContent}
+            keyExtractor={(item) => item.id.toString()}
+            showsVerticalScrollIndicator={false}
+            ItemSeparatorComponent={Separator}
+          />
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background:{
+  background: {
     flex: 1,
     backgroundColor: "#191919",
   },
-  container:{
-    backgroundColor: "#191919",
+  container: {
+    backgroundColor: "#141414",
   },
   heading: {
-    // marginTop: 0,
-    // backgroundColor: "#424242",
     backgroundColor: "#101010",
     padding: 16,
   },
@@ -177,7 +218,7 @@ const styles = StyleSheet.create({
     // backgroundColor: "#ffffff",
   },
   btn: {
-    backgroundColor: "#5a5a5a82",
+    backgroundColor: "#382d42",
     alignItems: "center",
     padding: 10,
     paddingHorizontal: 15,
@@ -219,7 +260,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginLeft: 8,
   },
-  pressed: {
+  active: {
     backgroundColor: "#9582d2",
     // backgroundColor: "#cbd3ca82",
     alignItems: "center",
@@ -230,5 +271,44 @@ const styles = StyleSheet.create({
   },
   white: {
     color: "#fff",
-  }
+  },
+  card: {
+    backgroundColor: "#18161a",
+    padding: 16,
+  },
+  groupName: {
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  header: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    gap: 12,
+  },
+  content: {
+    marginBottom: 8,
+  },
+  groupPicture: {
+    width: 48,
+    height: 48,
+    borderRadius: 50,
+    backgroundColor: "#000",
+  },
+  groupPictureContainer: {
+    borderColor: "#9cb6fe",
+    borderWidth: 2,
+    borderRadius: 50,
+  },
+  friendDetails: { flexDirection: "row", alignItems: "center", gap: 12 },
+  feedContent: {
+    paddingVertical: 20,
+    gap: 0,
+  },
+  followerCount: {
+    fontSize: 12,
+    color: "#9ba3b8",
+  },
 });

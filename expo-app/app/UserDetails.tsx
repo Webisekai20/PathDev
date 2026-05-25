@@ -8,6 +8,7 @@ import { getUser } from "./lib/user";
 import { getPostsByAuthor } from "./lib/post";
 import { useAuth } from "@clerk/clerk-expo";
 import Post from "./types/post";
+import { getFriend, sendFriendRequest } from "./lib/friend";
 import { Feather as Icons } from "@expo/vector-icons";
 
 export default function UserDetails() {
@@ -15,6 +16,7 @@ export default function UserDetails() {
   const [feed, setFeed] = useState<Array<any>>();
   const [member, setMember] = useState<any>();
   const { data } = useLocalSearchParams();
+  const [friendship, setFriendShip] = useState<any>();
 
   useEffect(() => {
     const fetchMember = async () => {
@@ -26,6 +28,18 @@ export default function UserDetails() {
 
     fetchMember();
   }, [data]);
+
+  useEffect(() => {
+    const fetchFriendShip = async () => {
+      if (!member?.id) return;
+
+      const token = await getToken();
+      const friend = await getFriend(member.id, token);
+      setFriendShip(friend);
+    };
+
+    fetchFriendShip();
+  }, [member]);
 
   useFocusEffect(
     useCallback(() => {
@@ -43,7 +57,16 @@ export default function UserDetails() {
       fetchPosts();
     }, [member]),
   );
-  // console.log(data);
+
+  const handleSendFriendRequest = async () => {
+    if (!member) return;
+    const token = await getToken();
+    await sendFriendRequest(
+      { receiverId: member.id, status: "PENDING" },
+      token,
+    );
+  };
+
   return (
     <View style={styles.container}>
       <FlatList
@@ -102,6 +125,56 @@ export default function UserDetails() {
                     {member?.bio ? member?.bio : "Im just me."}
                   </Text>
                 </View>
+              </View>
+              <View style={{ padding: 24 }}>
+                {friendship == null ? (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      styles.primaryBtn,
+                      pressed && { backgroundColor: "#1c2a69" },
+                    ]}
+                    onPress={() => {
+                      handleSendFriendRequest();
+                    }}
+                  >
+                    <Text style={[styles.actionText, styles.primaryText]}>
+                      Add Friend
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {friendship?.status === "PENDING" ? (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      styles.primaryBtn,
+                      pressed && { backgroundColor: "#1c2a69" },
+                    ]}
+                    onPress={() => {
+                      handleSendFriendRequest();
+                    }}
+                  >
+                    <Text style={[styles.actionText, styles.primaryText]}>
+                      Cancel Friend Request
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {friendship?.status === "ACCEPTED" ? (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      styles.primaryBtn,
+                      pressed && { backgroundColor: "#1c2a69" },
+                    ]}
+                    onPress={() => {
+                      handleSendFriendRequest();
+                    }}
+                  >
+                    <Text style={[styles.actionText, styles.primaryText]}>
+                      Unfriend
+                    </Text>
+                  </Pressable>
+                ) : null}
               </View>
             </View>
           </View>
