@@ -61,7 +61,7 @@ export default function PostDetails() {
 
   useFocusEffect(
     useCallback(() => {
-      const fetchPosts = async () => {
+      const fetchComments = async () => {
         const token = await getToken();
         const comments = await getPostComments(post?.id, token);
         // sort newest first
@@ -72,8 +72,8 @@ export default function PostDetails() {
         setComments(sortedComments);
       };
 
-      fetchPosts();
-    }, [comments]),
+      fetchComments();
+    }, [comments, post?.id]),
   );
 
   const submitComment = async () => {
@@ -144,7 +144,7 @@ export default function PostDetails() {
             <View style={styles.authorBlock}>
               <View style={styles.authorInfo}>
                 <Text style={styles.authorname}>
-                  {author?.userName ? `${author?.userName}` : "@username"}
+                  {author?.userName ? `${author?.userName}` : "Loading..."}
                 </Text>
                 <Text style={styles.timestamp}>
                   {post?.createdAt

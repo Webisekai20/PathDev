@@ -117,7 +117,7 @@ export default function Home() {
 
   useEffect(() => {
     fetchPosts();
-  }, [user]);
+  }, [user, feed]);
 
   useEffect(() => {
     const fadeIn = () => {

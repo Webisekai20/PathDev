@@ -53,7 +53,7 @@ export default function UserProfile() {
     };
 
     fetchPosts();
-  }, [user]),
+  }, [user, feed]),
     useEffect(() => {
       const fadeIn = () => {
         Animated.timing(fadeAnim, {

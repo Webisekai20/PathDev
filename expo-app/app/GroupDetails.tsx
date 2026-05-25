@@ -82,7 +82,7 @@ export default function GroupDetails() {
       setFeed(sortedFeed);
     };
     fetchPosts();
-  }, [group]);
+  }, [group,feed]);
 
   const saveDetails = async () => {
     if (!group?.id) return;
