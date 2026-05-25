@@ -145,6 +145,7 @@ export default function Header() {
         animationType="fade"
         onRequestClose={() => setMenuVisible(false)}
         statusBarTranslucent
+        style={drawer.modal}
       >
         <Pressable style={drawer.overlay} onPress={() => setMenuVisible(false)}>
           <Pressable style={drawer.panel} onPress={(e) => e.stopPropagation()}>
@@ -280,7 +281,7 @@ const drawer = StyleSheet.create({
   panel: {
     width: 260,
     height: "100%",
-    backgroundColor: "#ffffff",
+    backgroundColor: "rgb(28, 21, 59)",
     paddingTop: Platform.OS === "ios" ? 56 : 36,
     paddingHorizontal: 16,
     paddingBottom: 32,
@@ -291,11 +292,12 @@ const drawer = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 20,
+    
   },
   panelTitle: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#1a1d27",
+    color: "#fff",
     letterSpacing: 0.2,
   },
   closeBtn: {
@@ -346,4 +348,7 @@ const drawer = StyleSheet.create({
     backgroundColor: "#e8eaf6",
     marginHorizontal: 14,
   },
+  modal: {
+    // backgroundColor: "rgb(17, 34, 17)",
+  }
 });

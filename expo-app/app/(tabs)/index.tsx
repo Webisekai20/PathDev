@@ -6,6 +6,7 @@ import {
   Pressable,
   Animated,
   useAnimatedValue,
+  Platform
 } from "react-native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
@@ -38,7 +39,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
         </View>
 
         <Pressable
-          onPress={() => router.push("/createPost")}
+          onPress={() => router.push("/CreatePost")}
           style={({ pressed }) => [
             postFormStyles.input,
             pressed && postFormStyles.inputPressed,
@@ -56,7 +57,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
-          onPress={() => router.push("/createPost?addPhotos=true")}
+          onPress={() => router.push("/CreatePost?addPhotos=true")}
         >
           <Icons name="image" size={16} color="#34d399" />
           <Text style={postFormStyles.quickBtnText}>Photo</Text>
@@ -69,7 +70,7 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
             postFormStyles.quickBtn,
             pressed && postFormStyles.quickBtnPressed,
           ]}
-          onPress={() => router.push("/createPost?addTags=true")}
+          onPress={() => router.push("/CreatePost?addTags=true")}
         >
           <Icons name="smile" size={16} color="#a78bfa" />
           <Text style={postFormStyles.quickBtnText}>Topic</Text>
@@ -224,8 +225,14 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: "#191919",
+    // flex: 1,
+    // backgroundColor: "#191919",
+    width: "100%",
+        height: "100%",
+        backgroundColor: "rgb(28, 21, 59)",
+        // paddingTop: Platform.OS === "ios" ? 56 : 0,
+        
+        gap: 4,
   },
   headerContainer: {
     position: "absolute",

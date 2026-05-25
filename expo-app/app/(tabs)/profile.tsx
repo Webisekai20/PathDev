@@ -360,7 +360,7 @@ export default function UserProfile() {
                 <UserAvatar width={32} height={32} />
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.push("/createPost")}
+                  onPress={() => router.push("/CreatePost")}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>

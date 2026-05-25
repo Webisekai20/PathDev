@@ -394,7 +394,7 @@ export default function GroupDetails() {
               <View style={styles.postComposer}>
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.push(`createPost?groupId=${group?.id}`)}
+                  onPress={() => router.push(`CreatePost?groupId=${group?.id}`)}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>
