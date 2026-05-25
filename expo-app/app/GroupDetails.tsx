@@ -18,7 +18,7 @@ import {
 import { useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useRef, useState, useEffect, useCallback } from "react";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import PostCard from "./components/PostCard";
 import { useAuth } from "@clerk/clerk-expo";
 import { router } from "expo-router";
@@ -82,7 +82,7 @@ export default function GroupDetails() {
       setFeed(sortedFeed);
     };
     fetchPosts();
-  }, [group]);
+  }, [group,feed]);
 
   const saveDetails = async () => {
     if (!group?.id) return;
@@ -394,7 +394,7 @@ export default function GroupDetails() {
               <View style={styles.postComposer}>
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.push(`createPost?groupId=${group?.id}`)}
+                  onPress={() => router.push(`CreatePost?groupId=${group?.id}`)}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>

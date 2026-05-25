@@ -2,37 +2,23 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
-  Pressable,
   Animated,
   TextInput,
+  Pressable,
 } from "react-native";
-import { Image } from "expo-image";
-import FriendCard from "../components/friendCard";
-import { router, Redirect } from "expo-router";
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@clerk/clerk-expo";
+import { router } from "expo-router";
 import Header from "../components/Header";
-import { getUser } from "../lib/user";
-import Menu from "../components/Menu";
+import { getUsers } from "../lib/user";
 
 
 
 export default function Search() {
     const translateY = useRef(new Animated.Value(0)).current;
-    const [userProfile, setUserProfile] = useState<any>(null);
     const lastOffset = useRef(0);
-    
-     const [showMenu, setShowMenu] = useState<boolean>(false);
-    const toggleMenu = () => {
-    console.log("Show Menu");
-    if (showMenu) {
-      setShowMenu(false);
-    } else {
-      setShowMenu(true);
-    }
-    console.log(showMenu);
-  };
+    const [query, setQuery] = useState("");
+    const [users, setUsers] = useState<Array<any>>([]);
+    const [loading, setLoading] = useState(false);
 
 
     const handleScroll = (event: {
@@ -61,6 +47,28 @@ export default function Search() {
         lastOffset.current = currentOffset;
     };
 
+    useEffect(() => {
+      const loadUsers = async () => {
+        setLoading(true);
+        try {
+          const data = await getUsers();
+          setUsers(data);
+        } catch (err) {
+          console.log("Search load users error:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      loadUsers();
+    }, []);
+
+    const filteredUsers = query
+      ? users.filter((user) =>
+          user.userName?.toLowerCase().includes(query.toLowerCase()),
+        )
+      : [];
+
     return(
         < View style={styles.background}>
             <Header />
@@ -69,15 +77,38 @@ export default function Search() {
                     <TextInput 
                     placeholder="Search..." 
                     placeholderTextColor={"white"}
-                    style={styles.textinput}></TextInput>
+                    style={styles.textinput}
+                    value={query}
+                    onChangeText={setQuery}
+                    ></TextInput>
                 </View>
-                
-                
                 <Animated.ScrollView
                     onScroll={handleScroll}
                     scrollEventThrottle={200}
                 >
-
+                  <View style={styles.resultsContainer}>
+                    {loading ? (
+                      <Text style={styles.emptyText}>Loading users…</Text>
+                    ) : query ? (
+                      filteredUsers.length > 0 ? (
+                        filteredUsers.map((user) => (
+                          <Pressable
+                            key={user.id}
+                            style={styles.resultItem}
+                            onPress={() => router.push(`/UserDetails?data=${user.id}`)}
+                          >
+                            <Text style={styles.resultText}>{user.userName}</Text>
+                          </Pressable>
+                        ))
+                      ) : (
+                        <Text style={styles.emptyText}>No usernames found.</Text>
+                      )
+                    ) : (
+                      <Text style={styles.emptyText}>
+                        Enter a username to search.
+                      </Text>
+                    )}
+                  </View>
                 </Animated.ScrollView>
             </View>
         </View>
@@ -137,6 +168,31 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         elevation: 3,
         overflow: "hidden",
+    },
+    resultsContainer: {
+      padding: 16,
+      gap: 12,
+    },
+    resultItem: {
+      backgroundColor: '#101010',
+      borderRadius: 16,
+      padding: 16,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    resultText: {
+      color: '#ffffff',
+      fontSize: 18,
+      fontWeight: '600',
+    },
+    emptyText: {
+      color: '#9ba3b8',
+      fontSize: 16,
+      textAlign: 'center',
+      paddingVertical: 24,
     },
 })
 

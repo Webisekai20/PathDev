@@ -12,7 +12,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useSelector } from "react-redux";
 import * as ImagePicker from "expo-image-picker";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { createGroup, PatchGroupRequest } from "./lib/group";
 import { useState, useEffect } from "react";
 import { useAuth } from "@clerk/clerk-expo";

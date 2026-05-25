@@ -13,7 +13,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 import UserAvatar from "./components/UserAvatar";
 import * as ImagePicker from "expo-image-picker";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { postPost } from "./lib/post";
 import { useState, useEffect } from "react";
 import { useAuth } from "@clerk/clerk-expo";

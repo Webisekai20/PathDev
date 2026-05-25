@@ -6,7 +6,7 @@ import {
   Pressable,
   StyleSheet,
 } from "react-native";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { useSignUp } from "@clerk/clerk-expo";
 import { useState } from "react";
 import { useRouter } from "expo-router";

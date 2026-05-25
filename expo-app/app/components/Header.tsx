@@ -8,8 +8,7 @@ import {
 } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
-import Icons from "@expo/vector-icons/Feather";
-import IconsAlt from "@expo/vector-icons/MaterialCommunityIcons";
+import { Feather as Icons, MaterialCommunityIcons as IconsAlt } from "@expo/vector-icons";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
 
@@ -17,7 +16,7 @@ const NAV_TABS = [
   { icon: "home", route: "/" },
   { icon: "search", route: "/search" },
   { icon: "users", route: "/friends" },
-  { icon: "bell", route: "/notification" },
+  // { icon: "bell", route: "/notification" },
 ];
 
 function DrawerItem({
@@ -145,6 +144,7 @@ export default function Header() {
         animationType="fade"
         onRequestClose={() => setMenuVisible(false)}
         statusBarTranslucent
+        style={drawer.modal}
       >
         <Pressable style={drawer.overlay} onPress={() => setMenuVisible(false)}>
           <Pressable style={drawer.panel} onPress={(e) => e.stopPropagation()}>
@@ -170,7 +170,7 @@ export default function Header() {
                 label="Settings"
                 onPress={() => {
                   setMenuVisible(false);
-                  router.push("../settings");
+                  router.push("../Settings");
                 }}
               />
               <View style={drawer.itemDivider} />
@@ -193,7 +193,7 @@ export default function Header() {
                 label="Create Group"
                 onPress={() => {
                   setMenuVisible(false);
-                  router.push("../createGroup");
+                  router.push("../CreateGroup");
                 }}
               />
             </View>
@@ -281,7 +281,7 @@ const drawer = StyleSheet.create({
   panel: {
     width: 260,
     height: "100%",
-    backgroundColor: "#ffffff",
+    backgroundColor: "#2a1f6e",
     paddingTop: Platform.OS === "ios" ? 56 : 36,
     paddingHorizontal: 16,
     paddingBottom: 32,
@@ -292,11 +292,12 @@ const drawer = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 20,
+    
   },
   panelTitle: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#1a1d27",
+    color: "#fff",
     letterSpacing: 0.2,
   },
   closeBtn: {
@@ -347,4 +348,7 @@ const drawer = StyleSheet.create({
     backgroundColor: "#e8eaf6",
     marginHorizontal: 14,
   },
+  modal: {
+    // backgroundColor: "rgb(17, 34, 17)",
+  }
 });

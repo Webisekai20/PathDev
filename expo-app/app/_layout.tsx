@@ -22,11 +22,11 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" options={{ headerShown: false }} />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="PostDetails" options={{ headerShown: false }} />
-            <Stack.Screen name="createPost" options={{ headerShown: false }}/>
-            <Stack.Screen name="settings" options={{ headerShown: false }} />
-            <Stack.Screen name="createGroup" options={{ headerShown: false }}/>
-            <Stack.Screen name="UserDetails" options={{ headerShown: false }}/>
-            <Stack.Screen name="GroupDetails" options={{ headerShown: false }}/>
+            <Stack.Screen name="CreatePost" options={{ headerShown: false }} />
+            <Stack.Screen name="Settings" options={{ headerShown: false }} />
+            <Stack.Screen name="CreateGroup" options={{ headerShown: false }} />
+            <Stack.Screen name="UserDetails" options={{ headerShown: false }} />
+            <Stack.Screen name="GroupDetails" options={{ headerShown: false }} />
           </Stack>
         </SafeAreaView>
       </Provider>

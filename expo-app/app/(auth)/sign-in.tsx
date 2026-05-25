@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from "react-native";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { useSignIn, useAuth } from "@clerk/clerk-expo";
 import { useEffect, useState } from "react";
 import { Redirect, useRouter } from "expo-router";

@@ -12,6 +12,7 @@ export default interface Post {
   images: string[];
   tags: string[];
   createdAt: Date;
+  groupId: number | null;
   status: "published" | "draft" | "archived";
   likesCount: number;
   isLiked: boolean;

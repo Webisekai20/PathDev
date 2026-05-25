@@ -14,8 +14,7 @@ import { getPost, likePost } from "./lib/post";
 import { getUser } from "./lib/user";
 import { getPostComments, postComment } from "./lib/comment";
 import { useAuth } from "@clerk/clerk-expo";
-import Icons from "@expo/vector-icons/Feather";
-import IconsAlt from "@expo/vector-icons/FontAwesome";
+import { Feather as Icons, FontAwesome as IconsAlt } from "@expo/vector-icons";
 import Comment from "./types/comment";
 import { useSelector } from "react-redux";
 
@@ -62,7 +61,7 @@ export default function PostDetails() {
 
   useFocusEffect(
     useCallback(() => {
-      const fetchPosts = async () => {
+      const fetchComments = async () => {
         const token = await getToken();
         const comments = await getPostComments(post?.id, token);
         // sort newest first
@@ -73,8 +72,8 @@ export default function PostDetails() {
         setComments(sortedComments);
       };
 
-      fetchPosts();
-    }, [comments]),
+      fetchComments();
+    }, [comments, post?.id]),
   );
 
   const submitComment = async () => {
@@ -121,7 +120,7 @@ export default function PostDetails() {
     setLikeCount(post.likesCount);
   }, [post, user?.id]);
 
-  // console.log(post);
+  // console.log(comments);
 
   return (
     <ScrollView style={styles.container}>
@@ -145,7 +144,7 @@ export default function PostDetails() {
             <View style={styles.authorBlock}>
               <View style={styles.authorInfo}>
                 <Text style={styles.authorname}>
-                  {author?.userName ? `${author?.userName}` : "@username"}
+                  {author?.userName ? `${author?.userName}` : "Loading..."}
                 </Text>
                 <Text style={styles.timestamp}>
                   {post?.createdAt
@@ -295,8 +294,8 @@ export default function PostDetails() {
                   <Image
                     style={commentFormStyles.avatar}
                     source={
-                      user?.profileImg
-                        ? { uri: user?.profileImg }
+                      comment?.commenter?.profileImg
+                        ? { uri: comment?.commenter?.profileImg }
                         : require("../assets/img/user-default.jpg")
                     }
                     contentFit="cover"

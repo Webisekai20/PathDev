@@ -15,9 +15,7 @@ import {
 import { Image } from "expo-image";
 import Post from "../types/post";
 import React, { useState, useEffect } from "react";
-import Icons from "@expo/vector-icons/Feather";
-import IconsAlt from "@expo/vector-icons/FontAwesome";
-import IconsAlt2 from "@expo/vector-icons/Entypo";
+import { Feather as Icons, FontAwesome as IconsAlt, Entypo as IconsAlt2 } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { deletePost, patchPost } from "../lib/post";
 import { likePost } from "../lib/post";
@@ -174,7 +172,7 @@ export default function PostCard({
                 multiline={true}
                 style={[styles.content, { color: "#fff" }]}
                 onChangeText={(text) => setContent(text)}
-              ></TextInput>
+              >{content}</TextInput>
               <Pressable
                 style={{
                   alignSelf: "flex-end",

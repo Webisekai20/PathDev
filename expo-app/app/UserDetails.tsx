@@ -8,8 +8,8 @@ import { getUser } from "./lib/user";
 import { getPostsByAuthor } from "./lib/post";
 import { useAuth } from "@clerk/clerk-expo";
 import Post from "./types/post";
-import Icons from "@expo/vector-icons/Feather";
 import { getFriend, sendFriendRequest } from "./lib/friend";
+import { Feather as Icons } from "@expo/vector-icons";
 
 export default function UserDetails() {
   const { getToken } = useAuth();
