@@ -8,7 +8,10 @@ import {
 } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
-import { Feather as Icons, MaterialCommunityIcons as IconsAlt } from "@expo/vector-icons";
+import {
+  Feather as Icons,
+  MaterialCommunityIcons as IconsAlt,
+} from "@expo/vector-icons";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
 
@@ -181,7 +184,7 @@ export default function Header() {
                 onPress={() => {
                   setMenuVisible(false);
                   signOut();
-                  router.push("/(auth)");
+                  router.replace("/sign-in");
                 }}
               />
             </View>
@@ -292,7 +295,6 @@ const drawer = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 20,
-    
   },
   panelTitle: {
     fontSize: 20,
@@ -350,5 +352,5 @@ const drawer = StyleSheet.create({
   },
   modal: {
     // backgroundColor: "rgb(17, 34, 17)",
-  }
+  },
 });

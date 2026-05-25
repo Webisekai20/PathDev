@@ -31,6 +31,21 @@ export default function SignInScreen() {
   const router = useRouter();
   const { isSignedIn } = useAuth();
 
+  useEffect(() => {
+    if (step === "2fa") {
+      console.log(status);
+      router.push("/verify-2fa");
+    }
+
+    if (step === "complete") {
+      router.replace("/(tabs)");
+    }
+  }, [step]);
+
+  if (isLoaded && isSignedIn) {
+    return <Redirect href="/(tabs)" />;
+  }
+
   const onSignIn = async () => {
     if (!isLoaded || !signIn || loading) return;
 
@@ -77,21 +92,6 @@ export default function SignInScreen() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (step === "2fa") {
-      console.log(status);
-      router.push("/verify-2fa");
-    }
-
-    if (step === "complete") {
-      router.replace("/(tabs)");
-    }
-  }, [step]);
-
-  if (isLoaded && isSignedIn) {
-    return <Redirect href="/(tabs)" />;
-  }
 
   return (
     <View style={styles.background}>

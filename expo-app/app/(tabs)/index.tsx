@@ -6,7 +6,7 @@ import {
   Pressable,
   Animated,
   useAnimatedValue,
-  Platform
+  Platform,
 } from "react-native";
 import { Image } from "expo-image";
 import Header from "../components/Header";
@@ -142,6 +142,21 @@ export default function Home() {
     }
   }, [showHeader]);
 
+  const handleDeletePost = (postId: string) => {
+    console.log("handle delete ", postId);
+    setFeed((prev) => prev.filter((post) => post.id.toString() !== postId));
+    feed.forEach((feed) => console.log(feed.id));
+  };
+
+  const renderItem = useCallback(
+    ({ item }: { item: Post }) => {
+      return <PostCard post={item} onDelete={handleDeletePost} />;
+    },
+    [handleDeletePost],
+  );
+
+  const Separator = () => <View style={{ height: 12 }} />;
+
   const handleScroll = (event: {
     nativeEvent: { contentOffset: { y: number } };
   }) => {
@@ -149,12 +164,6 @@ export default function Home() {
     const diff = currentOffset - lastOffset.current;
     lastOffset.current = currentOffset;
     setShowHeader(diff < 0 || currentOffset < 10);
-  };
-
-  const handleDeletePost = (postId: string) => {
-    console.log("handle delete ", postId);
-    setFeed((prev) => prev.filter((post) => post.id.toString() !== postId));
-    feed.forEach((feed) => console.log(feed.id));
   };
 
   if (!isLoaded) {
@@ -166,19 +175,15 @@ export default function Home() {
     );
   }
 
+  useEffect(() => {
+    if (!isSignedIn) {
+      router.replace("/sign-in");
+    }
+  }, [isSignedIn]);
+
   if (!isSignedIn) {
-    router.replace("/(auth)");
     return null;
   }
-
-  const renderItem = useCallback(
-    ({ item }: { item: Post }) => {
-      return <PostCard post={item} onDelete={handleDeletePost} />;
-    },
-    [handleDeletePost],
-  );
-
-  const Separator = () => <View style={{ height: 12 }} />;
 
   return (
     <View style={styles.container}>
@@ -228,11 +233,11 @@ const styles = StyleSheet.create({
     // flex: 1,
     // backgroundColor: "#191919",
     width: "100%",
-        height: "100%",
-        backgroundColor: "rgb(28, 21, 59)",
-        // paddingTop: Platform.OS === "ios" ? 56 : 0,
-        
-        gap: 4,
+    height: "100%",
+    backgroundColor: "rgb(28, 21, 59)",
+    // paddingTop: Platform.OS === "ios" ? 56 : 0,
+
+    gap: 4,
   },
   headerContainer: {
     position: "absolute",
