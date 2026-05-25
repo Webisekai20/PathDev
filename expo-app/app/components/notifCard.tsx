@@ -1,9 +1,15 @@
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from "react-native";
 import { Image } from "expo-image";
 import User from "../types/user";
 import React, { useState, useEffect } from "react";
 import { Feather as Icons } from "@expo/vector-icons";
-import { router } from "expo-router"
+import { router } from "expo-router";
 
 export default function NotifCard({ user }: { user: User }) {
   const [userData, setUserData] = useState<User | null>(null);
@@ -20,7 +26,7 @@ export default function NotifCard({ user }: { user: User }) {
         <View style={styles.profilePictureContainer}>
           <Image
             style={styles.profilePicture}
-            source={require("../../assets/img/image.png")}
+            source={require("../../assets/img/image.jpg")}
             placeholder={"banner"}
             contentFit="cover"
             transition={1000}
@@ -33,7 +39,6 @@ export default function NotifCard({ user }: { user: User }) {
       <View>
         <Text style={styles.white}>Content</Text>
       </View>
-      
     </View>
   );
 }
@@ -74,7 +79,7 @@ const styles = StyleSheet.create({
   },
   white: {
     color: "#fff",
-  }
+  },
 });
 
 const postAction = StyleSheet.create({
@@ -92,6 +97,5 @@ const postAction = StyleSheet.create({
   },
   press: {
     backgroundColor: "#e2e2e2",
-  }
-
-})
+  },
+});

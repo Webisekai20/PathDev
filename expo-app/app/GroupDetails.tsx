@@ -82,7 +82,7 @@ export default function GroupDetails() {
       setFeed(sortedFeed);
     };
     fetchPosts();
-  }, [group,feed]);
+  }, [group, feed]);
 
   const saveDetails = async () => {
     if (!group?.id) return;
@@ -273,7 +273,7 @@ export default function GroupDetails() {
                     source={
                       group?.groupImg
                         ? { uri: group.groupImg }
-                        : require("./../assets/img/image.png")
+                        : require("./../assets/img/image.jpg")
                     }
                     contentFit="cover"
                     transition={250}

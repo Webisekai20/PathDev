@@ -25,7 +25,7 @@ export default function CreateGroup() {
   const [draftImage, setDraftImage] = useState<string>("");
   const [draftBanner, setDraftBanner] = useState<string>("");
   const [error, setError] = useState<string>();
-  
+
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const { getToken } = useAuth();
 
@@ -106,25 +106,28 @@ export default function CreateGroup() {
     setDraftImage(image.uri);
   };
 
-   useEffect(() => {
-      const hideSub = Keyboard.addListener("keyboardDidShow", () => [setKeyboardVisible(true), console.log("true")]);
-      const showSub= Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
-  
-      return () => {
-        showSub.remove();
-        hideSub.remove();
-      };
-    }, []);
+  useEffect(() => {
+    const hideSub = Keyboard.addListener("keyboardDidShow", () => [
+      setKeyboardVisible(true),
+      console.log("true"),
+    ]);
+    const showSub = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardVisible(false),
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   return (
-    <ScrollView style={ keyboardVisible ? {marginBottom: 295}: null}>
+    <ScrollView style={keyboardVisible ? { marginBottom: 295 } : null}>
       <View style={styles.container}>
         <View style={styles.coverWrap}>
-          <Pressable onPress={() => router.back()}
-                style={styles.back}
-                >
-                <Icons name="x" size={30} color={"black"} ></Icons>
-              </Pressable>
+          <Pressable onPress={() => router.back()} style={styles.back}>
+            <Icons name="x" size={30} color={"black"}></Icons>
+          </Pressable>
           <Image
             style={styles.cover}
             source={
@@ -162,7 +165,7 @@ export default function CreateGroup() {
                 source={
                   draftImage
                     ? { uri: draftImage }
-                    : require("../assets/img/image.png")
+                    : require("../assets/img/image.jpg")
                 }
                 contentFit="cover"
                 transition={250}
@@ -210,8 +213,6 @@ const styles = StyleSheet.create({
   groupNameInput: {
     // borderWidth: 1,
     flex: 1,
-    
-    
   },
   groupImg: {
     // borderWidth: 1,
@@ -298,7 +299,6 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 60,
     backgroundColor: "#111827",
-    
   },
   avatarCamBtn: {
     position: "absolute",
@@ -325,8 +325,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   back: {
-    // flex: 1, 
-    position: "absolute", 
+    // flex: 1,
+    position: "absolute",
     zIndex: 10,
     marginLeft: 350,
     marginTop: 20,

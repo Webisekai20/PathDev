@@ -1,12 +1,18 @@
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from "react-native";
 import { Image } from "expo-image";
 import User from "../types/user";
 import React, { useState, useEffect } from "react";
 import { Feather as Icons } from "@expo/vector-icons";
-import { router } from "expo-router"
+import { router } from "expo-router";
 
-export function PeopleCard({ user }: { user: User }){
-   const [userData, setUserData] = useState<User | null>(null);
+export function PeopleCard({ user }: { user: User }) {
+  const [userData, setUserData] = useState<User | null>(null);
   const [pressed, setPressed] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -15,15 +21,15 @@ export function PeopleCard({ user }: { user: User }){
   }, [user]);
 
   return (
-    <Pressable 
-    // onPress={()=> }
-    style={({ pressed: p }) => [styles.card, p && styles.pressed]}
+    <Pressable
+      // onPress={()=> }
+      style={({ pressed: p }) => [styles.card, p && styles.pressed]}
     >
       <View style={styles.header}>
         <View style={styles.profilePictureContainer}>
           <Image
             style={styles.profilePicture}
-            source={require("../../assets/img/image.png")}
+            source={require("../../assets/img/image.jpg")}
             placeholder={"banner"}
             contentFit="cover"
             transition={1000}
@@ -34,19 +40,34 @@ export function PeopleCard({ user }: { user: User }){
         </View>
       </View>
       <View style={postAction.nav}>
-        <Pressable 
-          onTouchStart={() => {setPressed("like")}}
-          onTouchEnd={() => {setPressed(null)}}
-          style={[postAction.actionBtn, pressed === "like" ? styles.pressed:null]}>
-            <Text style={styles.white}>Add Friend</Text>
+        <Pressable
+          onTouchStart={() => {
+            setPressed("like");
+          }}
+          onTouchEnd={() => {
+            setPressed(null);
+          }}
+          style={[
+            postAction.actionBtn,
+            pressed === "like" ? styles.pressed : null,
+          ]}
+        >
+          <Text style={styles.white}>Add Friend</Text>
         </Pressable>
-        <Pressable 
-          onTouchStart={() => {setPressed("comment")}}
-          onTouchEnd={() => {setPressed(null)}}    
-          style={[postAction.actionBtn, pressed === "comment" ? styles.pressed:null]}>
-
-            <Text style={styles.white}>Remove</Text>
-            </Pressable>
+        <Pressable
+          onTouchStart={() => {
+            setPressed("comment");
+          }}
+          onTouchEnd={() => {
+            setPressed(null);
+          }}
+          style={[
+            postAction.actionBtn,
+            pressed === "comment" ? styles.pressed : null,
+          ]}
+        >
+          <Text style={styles.white}>Remove</Text>
+        </Pressable>
       </View>
     </Pressable>
   );
@@ -61,15 +82,15 @@ export default function FriendCard({ user }: { user: User }) {
   }, [user]);
 
   return (
-    <Pressable 
-    // onPress={()=> }
-    style={({ pressed: p }) => [styles.card, p && styles.pressed]}
+    <Pressable
+      // onPress={()=> }
+      style={({ pressed: p }) => [styles.card, p && styles.pressed]}
     >
       <View style={styles.header}>
         <View style={styles.profilePictureContainer}>
           <Image
             style={styles.profilePicture}
-            source={require("../../assets/img/image.png")}
+            source={require("../../assets/img/image.jpg")}
             placeholder={"banner"}
             contentFit="cover"
             transition={1000}
@@ -80,7 +101,7 @@ export default function FriendCard({ user }: { user: User }) {
         </View>
         <View style={styles.btn}>
           <TouchableOpacity>
-            <Icons name="more-vertical" size={20} color="#ffffff"/>
+            <Icons name="more-vertical" size={20} color="#ffffff" />
           </TouchableOpacity>
         </View>
       </View>
@@ -126,7 +147,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#201938",
     // backgroundColor: "#cbd3ca82",
   },
-  white:{
+  white: {
     color: "#fff",
   },
 });
@@ -156,5 +177,4 @@ const postAction = StyleSheet.create({
     marginHorizontal: 4,
     borderRadius: 8,
   },
-
-})
+});
