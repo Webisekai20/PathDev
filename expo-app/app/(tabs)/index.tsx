@@ -18,7 +18,7 @@ import { getUser } from "../lib/user";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../store/user";
 import { getPosts } from "../lib/post";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import Post from "../types/post";
 
 const PostForm = ({ profileImg }: { profileImg?: string }) => {

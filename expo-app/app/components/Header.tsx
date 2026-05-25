@@ -8,8 +8,7 @@ import {
 } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useClerk } from "@clerk/clerk-expo";
-import Icons from "@expo/vector-icons/Feather";
-import IconsAlt from "@expo/vector-icons/MaterialCommunityIcons";
+import { Feather as Icons, MaterialCommunityIcons as IconsAlt } from "@expo/vector-icons";
 import UserAvatar from "./UserAvatar";
 import { useState } from "react";
 
@@ -171,7 +170,7 @@ export default function Header() {
                 label="Settings"
                 onPress={() => {
                   setMenuVisible(false);
-                  router.push("../settings");
+                  router.push("../Settings");
                 }}
               />
               <View style={drawer.itemDivider} />

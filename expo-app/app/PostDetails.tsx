@@ -14,8 +14,7 @@ import { getPost, likePost } from "./lib/post";
 import { getUser } from "./lib/user";
 import { getPostComments, postComment } from "./lib/comment";
 import { useAuth } from "@clerk/clerk-expo";
-import Icons from "@expo/vector-icons/Feather";
-import IconsAlt from "@expo/vector-icons/FontAwesome";
+import { Feather as Icons, FontAwesome as IconsAlt } from "@expo/vector-icons";
 import Comment from "./types/comment";
 import { useSelector } from "react-redux";
 

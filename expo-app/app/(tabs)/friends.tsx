@@ -9,7 +9,7 @@ import {
 import { Image } from "expo-image";
 import FriendCard, { PeopleCard } from "../components/friendCard";
 import { router, Redirect } from "expo-router";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { useState, useEffect, useRef } from "react";
 import { useClerk } from "@clerk/clerk-expo";
 import Header from "../components/Header";

@@ -18,7 +18,7 @@ import {
 import { useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useRef, useState, useEffect, useCallback } from "react";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import PostCard from "./components/PostCard";
 import { useAuth } from "@clerk/clerk-expo";
 import { router } from "expo-router";

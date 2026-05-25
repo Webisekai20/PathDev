@@ -6,7 +6,7 @@ import {
   Dimensions,
   TouchableOpacity,
 } from "react-native";
-import Icons from "@expo/vector-icons/AntDesign";
+import { AntDesign as Icons } from "@expo/vector-icons";
 import { useRef, useEffect } from "react";
 
 const screenWidth = Dimensions.get("window").width;
