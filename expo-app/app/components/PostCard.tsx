@@ -14,6 +14,7 @@ import {
 } from "react-native-popup-menu";
 import { Image } from "expo-image";
 import Post from "../types/post";
+import Group from "../types/group";  
 import React, { useState, useEffect } from "react";
 import { Feather as Icons, FontAwesome as IconsAlt, Entypo as IconsAlt2 } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -21,6 +22,7 @@ import { deletePost, patchPost } from "../lib/post";
 import { likePost } from "../lib/post";
 import { useSelector } from "react-redux";
 import { useAuth } from "@clerk/clerk-expo";
+import { getGroup } from "../lib/group";
 
 export default function PostCard({
   post,
@@ -34,8 +36,11 @@ export default function PostCard({
   const [likeCount, setLikeCount] = useState<number>(0);
   const [content, setContent] = useState<string>(post.content);
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [group, setGroup] = useState<Group>();
+  const [groupImg, setGroupImg] = useState<Image>();
 
   const user = useSelector((state: any) => state.user.user);
+  // const {data} = useState{};
 
   useEffect(() => {
     if (!post) return;
@@ -43,12 +48,34 @@ export default function PostCard({
     setLikeCount(post.likesCount);
   }, [post, user?.id]);
 
+    // console.log(post.groupId);
+    useEffect(() => {
+      const fetchGroup = async () => {
+        if (typeof post.groupId === "number") {
+          const token = await getToken();
+          const group = await getGroup(post.groupId.toString(), token);
+          setGroup(group);
+          setGroupImg(group.groupImg);
+        }
+      };
+      fetchGroup();
+    }, [post.userId]);
+    // console.log(group);
+
   function goToUserDetails(id: string) {
     if (id === user.id) {
       router.push(`/profile`);
     } else {
       router.push(`/UserDetails?data=${id}`);
     }
+  }
+  function goToGroupDetails(id: number) {
+    // if (id === user.id) {
+    //   router.push(`/profile`);
+    // } else {
+    //   router.push(`/UserDetails?data=${id}`);
+    // }
+    router.push(`/GroupDetails?data=${id}`)
   }
 
   function goToPostDetails(id: number) {
@@ -92,45 +119,108 @@ export default function PostCard({
     await deletePost(post?.id, token);
   };
 
+  // console.log(groupImg);
   return (
     <View style={styles.card}>
       {/* Header */}
       <Pressable
-        style={({ pressed: p }) => [styles.header, p && styles.headerPressed]}
-        onPress={() => post.author && goToUserDetails(post.authorId)}
+        style={!post.groupId ? ({ pressed: p }) => [styles.header, p && styles.headerPressed]: styles.header}
+        onPress={!post.groupId ? () => post.author && goToUserDetails(post.authorId): undefined}
       >
-        <View style={styles.avatarWrapper}>
-          <Image
-            style={styles.avatar}
-            source={
-              post.author?.profileImg
-                ? { uri: post.author?.profileImg }
-                : require("../../assets/img/user-default.jpg")
+        <Pressable
+        style={post.groupId ? 
+          ({ pressed: p }) => [styles.subHeader, p && styles.headerPressed]
+          : ({ pressed: p }) => [styles.subHeader, p && styles.headerPressed,
+            {paddingHorizontal: 16,
+            paddingTop: 16,
+            paddingBottom: 12,
+            gap: 20,
+          }
+           ]}
+        onPress={post.groupId ? () => post.author && goToUserDetails(post.authorId): undefined}
+        >
+          <Pressable style={post.groupId ? ({ pressed: p }) => [p && styles.headerPressed,styles.avatarWrapper]: undefined}
+          onPress={post.groupId ? () => post.author && goToUserDetails(post.authorId): undefined}
+          >
+            {
+            //  groupImg !== undefined?
+            //   <Image
+            //   style={styles.avatar}
+            //   source={
+            //     group?.groupImg
+            //     ? {uri: groupImg}
+            //     : require("../../assets/img/user-default.jpg")
+            //   }
+            //   contentFit="cover"
+            //   transition={400}
+              
+            // />
+            // :
+            <Image
+              style={styles.avatar}
+              source={
+                post.author?.profileImg
+                  ? { uri: post.author?.profileImg }
+                  : require("../../assets/img/user-default.jpg")
+              }
+              contentFit="cover"
+              transition={400}
+            />
             }
-            contentFit="cover"
-            transition={400}
-          />
-        </View>
+          </Pressable>
 
-        <View style={styles.authorInfo}>
-          <Text style={styles.authorName}>
-            {post.author?.userName ?? "Loading..."}
-          </Text>
-          <Text style={styles.timestamp}>
-            {post?.createdAt
-              ? new Date(post.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })
-              : ""}
-          </Text>
+          <View style={[styles.authorInfo]}>
+                <Text style={styles.authorName}>
+                {post.author?.userName ?? "Loading..."}
+              </Text>
+              <Text style={styles.timestamp}>
+                {post?.createdAt
+                  ? new Date(post.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })
+                  : ""}
+              </Text>
+          </View>
+        </Pressable>
+        <View>
+        { post.groupId ? 
+              <View style={{flexDirection: "row"}}>      
+                <View style={{width: 1, backgroundColor:"#ffffff7d", height: 30,alignSelf: "center"}}></View>
+                <Pressable 
+                style={post.groupId ? ({ pressed: p }) => [p && styles.headerPressed, styles.subHeader2]: styles.subHeader2}
+                onPress={post.groupId ? () => post.groupId && goToGroupDetails(post.groupId): undefined}
+                >
+                  
+                  <Text style={{color: "#fff"}}>{group?.id ? group.groupName: ""}</Text>
+                </Pressable>
+              </View>
+              
+              : null
+            }
         </View>
         {user?.id !== post?.authorId ? null : (
           <Menu>
             <MenuTrigger
-              style={{
-                padding: 12,
+              style={post.groupId ?{
+                flex: 4,
+                zIndex: 50,
+                position: "absolute",
+                bottom: -15,
+                right: -10,
+                padding: 3,
+                paddingVertical: 5,
+                backgroundColor: "#1a1a1a",
+                borderRadius: 24,
+              }:{
+                flex: 4,
+                zIndex: 50,
+                position: "absolute",
+                bottom: -15,
+                left: 130,
+                padding: 3,
+                paddingVertical: 5,
                 backgroundColor: "#1a1a1a",
                 borderRadius: 24,
               }}
@@ -292,26 +382,43 @@ const styles = StyleSheet.create({
     backgroundColor: "#000000",
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
-    gap: 10,
+    // gap: 10,
+  },
+  subHeader:{
+    // backgroundColor: "#412794",
+    flexDirection: "row",
+    width: "50%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  subHeader2:{
+    // backgroundColor: "#412794",
+    flexDirection: "row",
+    width: 150,
+    height: 70,
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerPressed: {
     backgroundColor: "#201938",
   },
   avatarWrapper: {
+    // backgroundColor: "#412794",
     position: "relative",
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
   },
   avatar: {
+    zIndex: 50,
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#e0e4ef",
+    // backgroundColor: "#e0e4ef",
   },
   authorInfo: {
     flex: 1,
-    gap: 2,
+    
   },
   authorName: {
     fontSize: 14,
