@@ -46,6 +46,7 @@ export default function SignUpScreen() {
         await signUp.prepareEmailAddressVerification({
           strategy: "email_code",
         });
+        console.log("sending code");
 
         setPendingVerification(true);
       }
@@ -161,28 +162,37 @@ export default function SignUpScreen() {
           </View>
         </>
       ) : (
-        <View >
-              <Text style={[styles.white, {marginTop: 250,}]}>Enter the 6 digit code sent to your email.</Text>
-        
-              <View style={styles.inputBox}>
-                <Text style={[styles.white, {alignSelf: "center", paddingEnd: 10,fontSize:17,}]}>Code:</Text>
-                <TextInput
-                  placeholder="ex. 123456"
-                  placeholderTextColor={styles.white.color}
-                  onChangeText={setCode}
-                  keyboardType="number-pad"
-                  style={styles.input}
-                />
-              </View>
-        
-              {error ? <Text style={styles.error}>{error}</Text> : null}
-              <Pressable onPress={onVerify}>
-                <Text style={{ color: "white" }}>Resend code</Text>
-              </Pressable >
-              <Pressable   onPress={onVerify}>
-                <Text style={styles.signUp}>VERIFY</Text>
-              </Pressable>
-            </View>
+        <View>
+          <Text style={[styles.white, { marginTop: 250 }]}>
+            Enter the 6 digit code sent to your email.
+          </Text>
+
+          <View style={styles.inputBox}>
+            <Text
+              style={[
+                styles.white,
+                { alignSelf: "center", paddingEnd: 10, fontSize: 17 },
+              ]}
+            >
+              Code:
+            </Text>
+            <TextInput
+              placeholder="ex. 123456"
+              placeholderTextColor={styles.white.color}
+              onChangeText={setCode}
+              keyboardType="number-pad"
+              style={styles.input}
+            />
+          </View>
+
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Pressable onPress={onVerify}>
+            <Text style={{ color: "white" }}>Resend code</Text>
+          </Pressable>
+          <Pressable onPress={onVerify}>
+            <Text style={styles.signUp}>VERIFY</Text>
+          </Pressable>
+        </View>
       )}
     </View>
   );
