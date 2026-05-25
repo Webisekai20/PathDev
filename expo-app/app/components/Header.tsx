@@ -16,7 +16,7 @@ const NAV_TABS = [
   { icon: "home", route: "/" },
   { icon: "search", route: "/search" },
   { icon: "users", route: "/friends" },
-  { icon: "bell", route: "/notification" },
+  // { icon: "bell", route: "/notification" },
 ];
 
 function DrawerItem({
@@ -192,7 +192,7 @@ export default function Header() {
                 label="Create Group"
                 onPress={() => {
                   setMenuVisible(false);
-                  router.push("../createGroup");
+                  router.push("../CreateGroup");
                 }}
               />
             </View>
@@ -280,7 +280,7 @@ const drawer = StyleSheet.create({
   panel: {
     width: 260,
     height: "100%",
-    backgroundColor: "rgb(28, 21, 59)",
+    backgroundColor: "#2a1f6e",
     paddingTop: Platform.OS === "ios" ? 56 : 36,
     paddingHorizontal: 16,
     paddingBottom: 32,

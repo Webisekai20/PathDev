@@ -120,7 +120,7 @@ export default function PostDetails() {
     setLikeCount(post.likesCount);
   }, [post, user?.id]);
 
-  // console.log(post);
+  // console.log(comments);
 
   return (
     <ScrollView style={styles.container}>
@@ -294,8 +294,8 @@ export default function PostDetails() {
                   <Image
                     style={commentFormStyles.avatar}
                     source={
-                      user?.profileImg
-                        ? { uri: user?.profileImg }
+                      comment?.commenter?.profileImg
+                        ? { uri: comment?.commenter?.profileImg }
                         : require("../assets/img/user-default.jpg")
                     }
                     contentFit="cover"

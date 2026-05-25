@@ -292,13 +292,6 @@ export default function UserProfile() {
                 </View>
                 {isEditing ? (
                   <View style={styles.editBlock}>
-                    <TextInput
-                      value={draftBio}
-                      onChangeText={setDraftBio}
-                      placeholder="Add a bio (e.g. Student · Mobile Development)"
-                      placeholderTextColor="#9ca3af"
-                      style={styles.input}
-                    />
                     <View style={styles.nameInputsRow}>
                       <TextInput
                         value={draftFirstName}
@@ -306,15 +299,32 @@ export default function UserProfile() {
                         placeholder="First name"
                         placeholderTextColor="#9ca3af"
                         style={[styles.input, styles.halfInput]}
-                      />
+                      > 
+                       {(user.fName
+                        ? `${user.fName}`.trim()
+                        : (user?.userName ?? "Your Name")) || "Your Name"}
+                      </TextInput>
                       <TextInput
                         value={draftLastName}
                         onChangeText={setDraftLastName}
                         placeholder="Last name"
                         placeholderTextColor="#9ca3af"
                         style={[styles.input, styles.halfInput]}
-                      />
+                      >
+                        {( user.lName
+                        ? `${user.lName}`.trim()
+                        : (user?.userName ?? "Your Name")) || "Your Name"}
+                      </TextInput>
                     </View>
+                    <TextInput
+                      value={draftBio}
+                      onChangeText={setDraftBio}
+                      placeholder="Add a bio (e.g. Student · Mobile Development)"
+                      placeholderTextColor="#9ca3af"
+                      style={styles.input}
+                    >
+                      {(user.bio? user.bio: null)}
+                    </TextInput>
                     <View style={styles.editActions}>
                       <Pressable
                         style={[styles.smallBtn, styles.secondaryBtn]}

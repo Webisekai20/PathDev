@@ -172,7 +172,7 @@ export default function PostCard({
                 multiline={true}
                 style={[styles.content, { color: "#fff" }]}
                 onChangeText={(text) => setContent(text)}
-              ></TextInput>
+              >{content}</TextInput>
               <Pressable
                 style={{
                   alignSelf: "flex-end",
