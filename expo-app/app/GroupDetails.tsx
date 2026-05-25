@@ -9,6 +9,12 @@ import {
   Alert,
   useAnimatedValue,
 } from "react-native";
+import {
+  Menu,
+  MenuOptions,
+  MenuOption,
+  MenuTrigger,
+} from "react-native-popup-menu";
 import { useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useRef, useState, useEffect, useCallback } from "react";
@@ -17,6 +23,7 @@ import PostCard from "./components/PostCard";
 import { useAuth } from "@clerk/clerk-expo";
 import { router } from "expo-router";
 import {
+  deleteGroup,
   getGroup,
   getGroupPosts,
   patchGroup,
@@ -214,6 +221,13 @@ export default function GroupDetails() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!group) return;
+    const token = await getToken();
+    await deleteGroup(group.id, token);
+    router.back();
+  };
+
   return (
     <View style={styles.container}>
       <Animated.FlatList
@@ -227,10 +241,8 @@ export default function GroupDetails() {
         ListHeaderComponent={
           <View style={styles.profileHeader}>
             <View style={styles.coverWrap}>
-              <Pressable onPress={() => router.back()}
-                style={styles.back}
-                >
-                <Icons name="x" size={30} color={"white"} ></Icons>
+              <Pressable onPress={() => router.back()} style={styles.back}>
+                <Icons name="x" size={30} color={"white"}></Icons>
               </Pressable>
               <Image
                 style={styles.cover}
@@ -277,11 +289,13 @@ export default function GroupDetails() {
                   </Pressable>
                 ) : null}
               </View>
-              <View style={styles.nameBlock}>
-                <Text style={styles.username}>
-                  {group?.groupName ? `${group.groupName}` : "@groupname"}
-                </Text>
-                <Text style={styles.username}>Joined {memberCount}</Text>
+              <View style={styles.detailBlock}>
+                <View style={styles.nameBlock}>
+                  <Text style={styles.groupName}>
+                    {group?.groupName ? `${group.groupName}` : "@groupname"}
+                  </Text>
+                  <Text style={styles.memberCount}>{memberCount} Joined</Text>
+                </View>
                 <View style={styles.descriptionBlock}>
                   <Text style={styles.description}>
                     {group?.description ? group?.description : "A group."}
@@ -325,15 +339,41 @@ export default function GroupDetails() {
               ) : null}
               <View style={styles.actionRow}>
                 {isAdmin ? (
-                  <Pressable
-                    style={[styles.actionBtn, styles.primaryBtn]}
-                    onPress={() => setIsEditing(true)}
-                  >
-                    <Icons name="edit-2" size={16} color="#fff" />
-                    <Text style={[styles.actionText, styles.primaryText]}>
-                      Edit group
-                    </Text>
-                  </Pressable>
+                  <>
+                    <Pressable
+                      style={[styles.actionBtn, styles.primaryBtn]}
+                      onPress={() => setIsEditing(true)}
+                    >
+                      <Icons name="edit-2" size={16} color="#fff" />
+                      <Text style={[styles.actionText, styles.primaryText]}>
+                        Edit group
+                      </Text>
+                    </Pressable>
+                    <Menu>
+                      <MenuTrigger
+                        style={[styles.iconBtn, styles.secondaryBtn]}
+                      >
+                        <Icons
+                          name="more-horizontal"
+                          size={18}
+                          color="#000000"
+                        />
+                      </MenuTrigger>
+
+                      <MenuOptions optionsContainerStyle={styles.menuContainer}>
+                        <View style={styles.divider}></View>
+                        <MenuOption
+                          style={styles.menuOption}
+                          onSelect={() => {
+                            alert("Disbanded Group");
+                            handleDelete();
+                          }}
+                        >
+                          <Text style={{ color: "#fff" }}>Disband Group</Text>
+                        </MenuOption>
+                      </MenuOptions>
+                    </Menu>
+                  </>
                 ) : (
                   <Pressable
                     style={[styles.actionBtn, styles.primaryBtn]}
@@ -439,8 +479,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#3f2f4e1f",
   },
+  detailBlock: {},
   nameBlock: {
-    marginTop: 8,
+    marginVertical: 8,
     gap: 4,
   },
   name: {
@@ -449,14 +490,19 @@ const styles = StyleSheet.create({
     color: "#ffffff",
   },
   descriptionBlock: {
-    marginTop: 8,
+    margin: 8,
+    marginBottom: 16,
     gap: 4,
   },
   description: {
     color: "#ffffff",
     fontWeight: "600",
   },
-  username: {
+  groupName: {
+    fontSize: 22,
+    color: "#fff",
+  },
+  memberCount: {
     color: "#969fb1",
     fontWeight: "600",
   },
@@ -601,12 +647,27 @@ const styles = StyleSheet.create({
     margin: 24,
   },
   back: {
-    flex: 4, 
-    position: "absolute", 
+    flex: 4,
+    position: "absolute",
     zIndex: 10,
     marginLeft: 350,
     marginTop: 20,
     backgroundColor: "rgba(17, 34, 51, 0.73)",
     borderRadius: 12,
+  },
+  menuContainer: {
+    borderRadius: 15,
+    backgroundColor: "#202020",
+    borderColor: "#474747",
+    borderWidth: 1,
+  },
+  menuOption: {
+    padding: 12,
+    color: "#fff",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#4b4b4b",
+    marginHorizontal: 16,
   },
 });

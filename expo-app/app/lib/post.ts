@@ -142,6 +142,15 @@ export async function patchPost(
   //   throw new Error("API URL is not defined");
   // }
   try {
+    if (
+      !request.title &&
+      !request.content &&
+      !request.tags &&
+      !request.images &&
+      !request.status
+    ) {
+      throw new Error("bad request");
+    }
     console.log("Editing Post");
     console.log("PATCH PAYLOAD:", request);
     const res = await fetch(
