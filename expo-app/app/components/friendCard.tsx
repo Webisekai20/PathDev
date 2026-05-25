@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-nativ
 import { Image } from "expo-image";
 import User from "../types/user";
 import React, { useState, useEffect } from "react";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { router } from "expo-router"
 
 export function PeopleCard({ user }: { user: User }){

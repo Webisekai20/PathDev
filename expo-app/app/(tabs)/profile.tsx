@@ -14,7 +14,7 @@ import * as ImagePicker from "expo-image-picker";
 import { PatchUserRequest } from "../lib/user";
 import Header from "../components/Header";
 import { useRef, useState, useEffect, useCallback } from "react";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import PostCard from "../components/PostCard";
 import { patchUser } from "../lib/user";
 import { uploadImage } from "../util/storage";
@@ -360,7 +360,7 @@ export default function UserProfile() {
                 <UserAvatar width={32} height={32} />
                 <Pressable
                   style={styles.composerInput}
-                  onPress={() => router.push("/createPost")}
+                  onPress={() => router.push("/CreatePost")}
                 >
                   <Text style={styles.composerText}>Write something…</Text>
                 </Pressable>

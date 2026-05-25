@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
-import Icons from "@expo/vector-icons/Feather";
+import { Feather as Icons } from "@expo/vector-icons";
 import { useState, useEffect, useCallback } from "react";
 import Header from "../components/Header";
 import { useAuth } from "@clerk/clerk-expo";
