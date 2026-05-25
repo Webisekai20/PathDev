@@ -13,6 +13,7 @@ import { Image } from "expo-image";
 import { getPost, likePost } from "./lib/post";
 import { getUser } from "./lib/user";
 import { getPostComments, postComment } from "./lib/comment";
+import { getFriend, sendFriendRequest, deleteFriend } from "./lib/friend";
 import { useAuth } from "@clerk/clerk-expo";
 import { Feather as Icons, FontAwesome as IconsAlt } from "@expo/vector-icons";
 import Comment from "./types/comment";
@@ -21,6 +22,7 @@ import { useSelector } from "react-redux";
 export default function PostDetails() {
   const [post, setPost] = useState<any>();
   const [author, setAuthor] = useState<any>();
+  const [friendship, setFriendShip] = useState<any>(null);
   const [comments, setComments] = useState<Array<Comment>>([]);
   const [comment, setComment] = useState<string>("");
   const [likeCount, setLikeCount] = useState<number>(0);
@@ -58,6 +60,42 @@ export default function PostDetails() {
     };
     fetchAuthor();
   }, [post?.authorId]);
+
+  useEffect(() => {
+    const fetchFriendShip = async () => {
+      if (!author?.id) return;
+
+      try {
+        const token = await getToken();
+        const friend = await getFriend(author.id, token);
+        setFriendShip(friend);
+      } catch (err: any) {
+        setFriendShip(null);
+      }
+    };
+
+    fetchFriendShip();
+  }, [author, getToken]);
+
+  const handleFriendAction = async () => {
+    if (!author?.id) return;
+
+    const token = await getToken();
+
+    if (friendship == null) {
+      const nextFriend = await sendFriendRequest(
+        { receiverId: author.id, status: "PENDING" },
+        token,
+      );
+      setFriendShip(nextFriend);
+      return;
+    }
+
+    if (friendship?.id) {
+      await deleteFriend(friendship.id, token);
+      setFriendShip(null);
+    }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -156,8 +194,19 @@ export default function PostDetails() {
                     : ""}
                 </Text>
               </View>
-              <Pressable style={styles.followBtn}>
-                <Text style={styles.actionFollow}>Follow</Text>
+              <Pressable
+                style={styles.followBtn}
+                onPress={handleFriendAction}
+              >
+                <Text style={styles.actionFollow}>
+                  {friendship == null
+                    ? "Add Friend"
+                    : friendship?.status === "PENDING"
+                    ? "Cancel Friend Request"
+                    : friendship?.status === "ACCEPTED"
+                    ? "Unfriend"
+                    : "Add Friend"}
+                </Text>
               </Pressable>
             </View>
             <Pressable
