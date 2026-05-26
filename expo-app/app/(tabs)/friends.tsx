@@ -94,7 +94,11 @@ export default function Friends() {
             <View style={styles.groupPictureContainer}>
               <Image
                 style={styles.groupPicture}
-                source={item?.otherUser?.profileImg}
+                source={
+                  item?.otherUser?.profileImg
+                    ? item?.otherUser?.profileImg
+                    : require("../../assets/img/user-default.jpg")
+                }
                 placeholder={"image"}
                 contentFit="cover"
                 transition={1000}

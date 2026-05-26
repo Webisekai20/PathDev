@@ -36,15 +36,34 @@ export default function CreateGroup() {
       return;
     }
     const token = await getToken();
+
+    const uploadedImage = await uploadImage({
+      imageUri: draftImage,
+      bucket: "pancit-canton-sns",
+      path: `user/${draftName}/groupImage.jpg`,
+    });
+
+    const uploadedBanner = await uploadImage({
+      imageUri: draftBanner,
+      bucket: "pancit-canton-sns",
+      path: `user/${draftName}/banner.jpg`,
+    });
+
+    if (!uploadedImage || !uploadedBanner) {
+      setError("Image upload failed");
+      return;
+    }
+
     await createGroup(
       {
         groupName: draftName,
         description: draftDescription,
-        groupImg: draftImage,
-        bannerImg: draftBanner,
+        groupImg: uploadedImage,
+        bannerImg: uploadedBanner,
       },
       token,
     );
+
     router.back();
   };
 

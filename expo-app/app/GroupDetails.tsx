@@ -112,7 +112,7 @@ export default function GroupDetails() {
     const uploaded = await uploadImage({
       imageUri: bannerUri,
       bucket: "pancit-canton-sns",
-      path: `group/${group.id}/banner.jpg`,
+      path: `group/${group.groupName}/banner.jpg`,
     });
 
     const bannerUrl = uploaded ?? undefined;
@@ -128,7 +128,7 @@ export default function GroupDetails() {
     const uploaded = await uploadImage({
       imageUri: groupImageUri,
       bucket: "pancit-canton-sns",
-      path: `group/${group?.id}/groupImage.jpg`,
+      path: `group/${group?.groupName}/groupImage.jpg`,
     });
 
     const groupImgURL = uploaded ?? undefined;
