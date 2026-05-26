@@ -11,7 +11,7 @@ import {
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
-import { router } from "expo-router";
+import { useRootNavigationState, router, useFocusEffect } from "expo-router";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import { getUser } from "../lib/user";
@@ -81,9 +81,6 @@ const PostForm = ({ profileImg }: { profileImg?: string }) => {
 };
 
 export default function Home() {
-  const { userId, isSignedIn, isLoaded, getToken } = useAuth({
-    treatPendingAsSignedOut: false,
-  });
   const [feed, setFeed] = useState<Array<any>>([]);
   const [showHeader, setShowHeader] = useState<boolean>(true);
 
@@ -91,6 +88,24 @@ export default function Home() {
   const fadeAnim = useAnimatedValue(-150);
 
   const dispatch = useDispatch();
+
+  const user = useSelector((state: any) => state.user.user);
+
+  const { userId, isSignedIn, isLoaded, getToken } = useAuth({
+    treatPendingAsSignedOut: false,
+  });
+  const rootState = useRootNavigationState();
+
+  useEffect(() => {
+    if (!rootState?.key) return;
+    if (!isLoaded) return;
+
+    if (!isSignedIn) {
+      requestAnimationFrame(() => {
+        router.replace("/sign-in");
+      });
+    }
+  }, [rootState?.key, isLoaded, isSignedIn]);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -100,8 +115,6 @@ export default function Home() {
     };
     if (userId) loadUser();
   }, [userId]);
-
-  const user = useSelector((state: any) => state.user.user);
 
   const fetchPosts = async () => {
     const token = await getToken();
@@ -115,9 +128,11 @@ export default function Home() {
     setFeed(sortedFeed);
   };
 
-  useEffect(() => {
-    fetchPosts();
-  }, [user, feed]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchPosts();
+    }, [user]),
+  );
 
   useEffect(() => {
     const fadeIn = () => {
@@ -174,12 +189,6 @@ export default function Home() {
       </View>
     );
   }
-
-  useEffect(() => {
-    if (!isSignedIn) {
-      router.replace("/sign-in");
-    }
-  }, [isSignedIn]);
 
   if (!isSignedIn) {
     return null;

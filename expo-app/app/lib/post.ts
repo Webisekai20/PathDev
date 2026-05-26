@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/clerk-expo";
-const api = process.env.NEXT_PUBLIC_API_URL!;
+const api = process.env.EXPO_PUBLIC_API_URL!;
 
 export async function getPosts(token: any) {
   // if (api === undefined) {

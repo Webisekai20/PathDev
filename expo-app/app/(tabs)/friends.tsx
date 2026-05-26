@@ -94,7 +94,11 @@ export default function Friends() {
             <View style={styles.groupPictureContainer}>
               <Image
                 style={styles.groupPicture}
-                source={item?.otherUser?.profileImg}
+                source={
+                  item?.otherUser?.profileImg
+                    ? item?.otherUser?.profileImg
+                    : require("../../assets/img/user-default.jpg")
+                }
                 placeholder={"image"}
                 contentFit="cover"
                 transition={1000}
@@ -158,22 +162,6 @@ export default function Friends() {
             >
               <Text style={styles.white}>Friend Request</Text>
             </Pressable>
-          </View>
-          <View
-            style={styles.filter}
-            // onChange={() => {}} use useEffect
-          >
-            <Icons
-              name="search"
-              size={20}
-              color="#6d6d6d"
-              style={styles.icon}
-            />
-            <TextInput
-              placeholder="Search"
-              placeholderTextColor={"white"}
-              style={styles.textinput}
-            ></TextInput>
           </View>
         </View>
       </View>

@@ -35,13 +35,11 @@ export default function Groups() {
     ? feed.filter((group) => group.isFollowed)
     : feed.filter((group) => !group.isFollowed);
 
-  // useEffect(() => {
-  //   fetchGroups();
-  // }, []);
-
-  useEffect(() => {
-    fetchGroups();
-  }, [user,feed]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchGroups();
+    }, [user,feed]),
+  );
 
   const handleFollow = async (id: number) => {
     const token = await getToken();
@@ -60,7 +58,11 @@ export default function Groups() {
             <View style={styles.groupPictureContainer}>
               <Image
                 style={styles.groupPicture}
-                source={item.groupImg}
+                source={
+                  item.groupImg
+                    ? item.groupImg
+                    : require("../../assets/img/user-default.jpg")
+                }
                 placeholder={"banner"}
                 contentFit="cover"
                 transition={1000}
@@ -100,6 +102,7 @@ export default function Groups() {
             <Pressable
               onPress={() => {
                 setShowJoined(true);
+                fetchGroups();
               }}
               style={showJoined === true ? styles.active : styles.btn}
             >
@@ -108,30 +111,12 @@ export default function Groups() {
             <Pressable
               onPress={() => {
                 setShowJoined(false);
+                fetchGroups();
               }}
               style={showJoined === false ? styles.active : styles.btn}
             >
               <Text style={styles.white}>Find Groups</Text>
             </Pressable>
-          </View>
-          <View
-            style={styles.filter}
-            // onChange={() => {}} use useEffect
-          >
-            <Icons
-              name="search"
-              size={20}
-              color="#6d6d6d"
-              style={styles.icon}
-            />
-            <TextInput
-              placeholder="Search"
-              placeholderTextColor={"white"}
-              style={styles.textinput}
-            ></TextInput>
-            {/* <Pressable style={styles.btn}>
-                        <Text>Search</Text>
-                    </Pressable> */}
           </View>
         </View>
       </View>
