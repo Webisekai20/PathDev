@@ -109,7 +109,7 @@ export default function GroupDetails() {
 
   const updateBanner = async (bannerUri: string) => {
     if (!group?.id) return;
-    const token = getToken();
+    const token = await getToken();
     const uploaded = await uploadImage({
       imageUri: bannerUri,
       bucket: "pancit-canton-sns",
@@ -125,7 +125,7 @@ export default function GroupDetails() {
 
   const updateGroupImage = async (groupImageUri: string) => {
     if (!group?.id) return;
-    const token = getToken();
+    const token = await getToken();
     const uploaded = await uploadImage({
       imageUri: groupImageUri,
       bucket: "pancit-canton-sns",
