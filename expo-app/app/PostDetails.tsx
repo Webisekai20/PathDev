@@ -390,7 +390,7 @@ export default function PostDetails() {
                           minute: "2-digit",
                         })}
                   </Text>
-                  {user?.id !== post?.authorId ? null : (
+                  {user?.id !== comment?.commenterId ? null : (
                     <Menu style={{ marginHorizontal: 15 }}>
                       <MenuTrigger
                         style={
@@ -430,16 +430,9 @@ export default function PostDetails() {
                       <MenuOptions optionsContainerStyle={styles.menuContainer}>
                         <MenuOption
                           style={styles.menuOption}
-                          // onSelect={() => setIsEditing(true)}
-                        >
-                          <Text style={{ color: "#fff" }}>Edit</Text>
-                        </MenuOption>
-                        <View style={styles.divider}></View>
-                        <MenuOption
-                          style={styles.menuOption}
                           onSelect={() => {
-                            // handleDelete();
-                            // alert("Deleted Post");
+                            deleteCommentHandler(comment?.id);
+                            alert("Deleted Post");
                           }}
                         >
                           <Text style={{ color: "#fff" }}>Delete</Text>
