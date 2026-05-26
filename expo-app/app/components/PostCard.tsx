@@ -63,6 +63,7 @@ export default function PostCard({
     // console.log(group);
 
   function goToUserDetails(id: string) {
+    console.log("to user");
     if (id === user.id) {
       router.push(`/profile`);
     } else {
@@ -75,6 +76,7 @@ export default function PostCard({
     // } else {
     //   router.push(`/UserDetails?data=${id}`);
     // }
+    console.log("to group");
     router.push(`/GroupDetails?data=${id}`)
   }
 
@@ -137,7 +139,7 @@ export default function PostCard({
             gap: 20,
           }
            ]}
-        onPress={post.groupId ? () => post.author && goToUserDetails(post.authorId): undefined}
+        onPress={() => post.author && goToUserDetails(post.authorId)}
         >
           <Pressable style={post.groupId ? ({ pressed: p }) => [p && styles.headerPressed,styles.avatarWrapper]: undefined}
           onPress={post.groupId ? () => post.author && goToUserDetails(post.authorId): undefined}
@@ -193,7 +195,7 @@ export default function PostCard({
                 onPress={post.groupId ? () => post.groupId && goToGroupDetails(post.groupId): undefined}
                 >
                   
-                  <Text style={{color: "#fff"}}>{group?.id ? group.groupName: ""}</Text>
+                  <Text style={{color: "#fff"}}>{group?.groupName ?? "Loading..."}</Text>
                 </Pressable>
               </View>
               
