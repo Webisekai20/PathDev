@@ -33,12 +33,12 @@ export default function Groups() {
 
   const displayedFeed = showJoined
     ? feed.filter((group) => group.isFollowed)
-    : feed;
+    : feed.filter((group) => !group.isFollowed);
 
   useFocusEffect(
     useCallback(() => {
       fetchGroups();
-    }, [user]),
+    }, [user,feed]),
   );
 
   const handleFollow = async (id: number) => {

@@ -211,8 +211,8 @@ export default function PostCard({
                 position: "absolute",
                 bottom: -15,
                 right: -10,
-                padding: 3,
-                paddingVertical: 5,
+                padding: 5,
+                paddingVertical: 8,
                 backgroundColor: "#1a1a1a",
                 borderRadius: 24,
               }:{
@@ -221,8 +221,8 @@ export default function PostCard({
                 position: "absolute",
                 bottom: -15,
                 left: 130,
-                padding: 3,
-                paddingVertical: 5,
+                padding: 5,
+                paddingVertical: 8,
                 backgroundColor: "#1a1a1a",
                 borderRadius: 24,
               }}

@@ -275,7 +275,7 @@ export default function UserProfile() {
               </View>
               <View style={styles.nameBlock}>
                 <Text style={styles.name}>
-                  {(user.fName || user.lName
+                  {(user?.fName || user?.lName
                     ? `${user.fName} ${user.lName}`.trim()
                     : (user?.userName ?? "Your Name")) || "Your Name"}
                 </Text>
@@ -300,9 +300,6 @@ export default function UserProfile() {
                         placeholderTextColor="#9ca3af"
                         style={[styles.input, styles.halfInput]}
                       > 
-                       {(user.fName
-                        ? `${user.fName}`.trim()
-                        : (user?.userName ?? "Your Name")) || "Your Name"}
                       </TextInput>
                       <TextInput
                         value={draftLastName}
@@ -311,9 +308,6 @@ export default function UserProfile() {
                         placeholderTextColor="#9ca3af"
                         style={[styles.input, styles.halfInput]}
                       >
-                        {( user.lName
-                        ? `${user.lName}`.trim()
-                        : (user?.userName ?? "Your Name")) || "Your Name"}
                       </TextInput>
                     </View>
                     <TextInput
@@ -323,7 +317,6 @@ export default function UserProfile() {
                       placeholderTextColor="#9ca3af"
                       style={styles.input}
                     >
-                      {(user.bio? user.bio: null)}
                     </TextInput>
                     <View style={styles.editActions}>
                       <Pressable

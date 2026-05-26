@@ -8,6 +8,7 @@ import {
   View,
   Alert,
   useAnimatedValue,
+  Keyboard,
 } from "react-native";
 import {
   Menu,
@@ -43,7 +44,7 @@ export default function GroupDetails() {
   const [isEditing, setIsEditing] = useState(false);
   const { getToken } = useAuth();
   const [feed, setFeed] = useState<Array<any>>([]);
-
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [draftGroupName, setDraftGroupName] = useState<any>();
   const [draftDescription, setDraftDescription] = useState<any>();
 
@@ -228,6 +229,21 @@ export default function GroupDetails() {
     router.back();
   };
 
+  useEffect(() => {
+      const hideSub = Keyboard.addListener("keyboardDidShow", () => [
+        setKeyboardVisible(true),
+        console.log("true"),
+      ]);
+      const showSub = Keyboard.addListener("keyboardDidHide", () =>
+        setKeyboardVisible(false),
+      );
+  
+      return () => {
+        showSub.remove();
+        hideSub.remove();
+      };
+    }, []);
+
   return (
     <View style={styles.container}>
       <Animated.FlatList
@@ -265,7 +281,7 @@ export default function GroupDetails() {
                 </Pressable>
               ) : null}
             </View>
-            <View style={styles.profileTop}>
+            <View style={[styles.profileTop]}>
               <View style={styles.avatarRow}>
                 <View style={styles.avatarRing}>
                   <Image
@@ -303,14 +319,7 @@ export default function GroupDetails() {
                 </View>
               </View>
               {isEditing ? (
-                <View style={styles.editBlock}>
-                  <TextInput
-                    value={draftDescription}
-                    onChangeText={setDraftDescription}
-                    placeholder="Add a description"
-                    placeholderTextColor="#9ca3af"
-                    style={styles.input}
-                  />
+                <View style={[styles.editBlock]}>
                   <View style={styles.nameInputsRow}>
                     <TextInput
                       value={draftGroupName}
@@ -320,6 +329,13 @@ export default function GroupDetails() {
                       style={[styles.input, styles.halfInput]}
                     />
                   </View>
+                  <TextInput
+                    value={draftDescription}
+                    onChangeText={setDraftDescription}
+                    placeholder="Add a description"
+                    placeholderTextColor="#9ca3af"
+                    style={styles.input}
+                  />
                   <View style={styles.editActions}>
                     <Pressable
                       style={[styles.smallBtn, styles.secondaryBtn]}
@@ -590,7 +606,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: "#111827",
+    color: "#ffffff",
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",

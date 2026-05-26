@@ -390,7 +390,7 @@ export default function PostDetails() {
                           minute: "2-digit",
                         })}
                   </Text>
-                  {user?.id !== comment?.commenterId ? null : (
+                  {user?.id !== post?.authorId ? null : (
                     <Menu style={{ marginHorizontal: 15 }}>
                       <MenuTrigger
                         style={
@@ -418,6 +418,7 @@ export default function PostDetails() {
                                 borderRadius: 24,
                               }
                         }
+                        disabled={true}
                       >
                         <IconsAlt2
                           name="dots-three-vertical"
@@ -438,7 +439,7 @@ export default function PostDetails() {
                           style={styles.menuOption}
                           onSelect={() => {
                             // handleDelete();
-                            alert("Deleted Post");
+                            // alert("Deleted Post");
                           }}
                         >
                           <Text style={{ color: "#fff" }}>Delete</Text>
