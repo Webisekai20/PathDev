@@ -42,6 +42,10 @@ export default function RootLayout() {
                 name="GroupDetails"
                 options={{ headerShown: false }}
               />
+               <Stack.Screen
+                name="CourseInfo"
+                options={{ headerShown: false }}
+              />
             </Stack>
           </SafeAreaView>
         </Provider>

@@ -200,6 +200,28 @@ export default function Header() {
                 }}
               />
             </View>
+            <Text style={drawer.sectionLabel}>CAREER</Text>
+            <View style={drawer.section}>
+              <DrawerItem
+                icon="plus-circle"
+                label="Career Check"
+                onPress={() => {
+                  // setMenuVisible(false);
+                  // router.push("../CreateGroup");
+                }}
+              />
+            </View>
+            <Text style={drawer.sectionLabel}>COURSES</Text>
+            <View style={drawer.section}>
+              <DrawerItem
+                icon="plus-circle"
+                label="More Info"
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push("../CourseInfo");
+                }}
+              />
+            </View>
           </Pressable>
         </Pressable>
       </Modal>
