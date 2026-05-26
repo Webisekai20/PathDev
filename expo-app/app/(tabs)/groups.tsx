@@ -114,25 +114,6 @@ export default function Groups() {
               <Text style={styles.white}>Find Groups</Text>
             </Pressable>
           </View>
-          <View
-            style={styles.filter}
-            // onChange={() => {}} use useEffect
-          >
-            <Icons
-              name="search"
-              size={20}
-              color="#6d6d6d"
-              style={styles.icon}
-            />
-            <TextInput
-              placeholder="Search"
-              placeholderTextColor={"white"}
-              style={styles.textinput}
-            ></TextInput>
-            {/* <Pressable style={styles.btn}>
-                        <Text>Search</Text>
-                    </Pressable> */}
-          </View>
         </View>
       </View>
       <View style={styles.mainSection}>

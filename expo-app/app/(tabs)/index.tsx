@@ -92,6 +92,14 @@ export default function Home() {
 
   const dispatch = useDispatch();
 
+  const user = useSelector((state: any) => state.user.user);
+
+  useEffect(() => {
+    if (!isSignedIn) {
+      router.replace("/sign-in");
+    }
+  }, [isSignedIn]);
+
   useEffect(() => {
     const loadUser = async () => {
       if (!userId) return;
@@ -100,8 +108,6 @@ export default function Home() {
     };
     if (userId) loadUser();
   }, [userId]);
-
-  const user = useSelector((state: any) => state.user.user);
 
   const fetchPosts = async () => {
     const token = await getToken();
@@ -174,12 +180,6 @@ export default function Home() {
       </View>
     );
   }
-
-  useEffect(() => {
-    if (!isSignedIn) {
-      router.replace("/sign-in");
-    }
-  }, [isSignedIn]);
 
   if (!isSignedIn) {
     return null;

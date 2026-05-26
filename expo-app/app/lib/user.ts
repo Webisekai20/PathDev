@@ -1,6 +1,6 @@
 import { setUser } from "../store/user";
 
-const api = process.env.NEXT_PUBLIC_API_URL!;
+const api = process.env.EXPO_PUBLIC_API_URL!;
 
 export type PatchUserRequest = {
   fName?: string;

@@ -16,20 +16,35 @@ export default function RootLayout() {
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <MenuProvider>
-      <Provider store={store}>
-        <SafeAreaView style={{ flex: 1 }}>
-          <Stack>
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="PostDetails" options={{ headerShown: false }} />
-            <Stack.Screen name="CreatePost" options={{ headerShown: false }} />
-            <Stack.Screen name="Settings" options={{ headerShown: false }} />
-            <Stack.Screen name="CreateGroup" options={{ headerShown: false }} />
-            <Stack.Screen name="UserDetails" options={{ headerShown: false }} />
-            <Stack.Screen name="GroupDetails" options={{ headerShown: false }} />
-          </Stack>
-        </SafeAreaView>
-      </Provider>
+        <Provider store={store}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <Stack>
+              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="PostDetails"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="CreatePost"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen name="Settings" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="CreateGroup"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="UserDetails"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="GroupDetails"
+                options={{ headerShown: false }}
+              />
+            </Stack>
+          </SafeAreaView>
+        </Provider>
       </MenuProvider>
     </ClerkProvider>
   );

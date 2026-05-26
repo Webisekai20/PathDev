@@ -159,22 +159,6 @@ export default function Friends() {
               <Text style={styles.white}>Friend Request</Text>
             </Pressable>
           </View>
-          <View
-            style={styles.filter}
-            // onChange={() => {}} use useEffect
-          >
-            <Icons
-              name="search"
-              size={20}
-              color="#6d6d6d"
-              style={styles.icon}
-            />
-            <TextInput
-              placeholder="Search"
-              placeholderTextColor={"white"}
-              style={styles.textinput}
-            ></TextInput>
-          </View>
         </View>
       </View>
       <View style={styles.mainSection}>
