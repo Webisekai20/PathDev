@@ -346,7 +346,7 @@ export default function PostDetails() {
                   placeholder="What's on your mind?"
                   placeholderTextColor={"white"}
                   value={comment}
-                  onChangeText={setComment}
+                  onChangeText={(text) => setComment(text)}
                 ></TextInput>
               </View>
             </View>

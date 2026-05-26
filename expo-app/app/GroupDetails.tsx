@@ -88,7 +88,7 @@ export default function GroupDetails() {
   const saveDetails = async () => {
     if (!group?.id) return;
 
-    const token = getToken();
+    const token = await getToken();
 
     const patch: PatchGroupRequest = {};
 
@@ -230,19 +230,19 @@ export default function GroupDetails() {
   };
 
   useEffect(() => {
-      const hideSub = Keyboard.addListener("keyboardDidShow", () => [
-        setKeyboardVisible(true),
-        console.log("true"),
-      ]);
-      const showSub = Keyboard.addListener("keyboardDidHide", () =>
-        setKeyboardVisible(false),
-      );
-  
-      return () => {
-        showSub.remove();
-        hideSub.remove();
-      };
-    }, []);
+    const hideSub = Keyboard.addListener("keyboardDidShow", () => [
+      setKeyboardVisible(true),
+      console.log("true"),
+    ]);
+    const showSub = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardVisible(false),
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -323,7 +323,7 @@ export default function GroupDetails() {
                   <View style={styles.nameInputsRow}>
                     <TextInput
                       value={draftGroupName}
-                      onChangeText={setDraftGroupName}
+                      onChangeText={(text) => setDraftGroupName(text)}
                       placeholder="Group name"
                       placeholderTextColor="#9ca3af"
                       style={[styles.input, styles.halfInput]}
@@ -331,7 +331,7 @@ export default function GroupDetails() {
                   </View>
                   <TextInput
                     value={draftDescription}
-                    onChangeText={setDraftDescription}
+                    onChangeText={(text) => setDraftDescription(text)}
                     placeholder="Add a description"
                     placeholderTextColor="#9ca3af"
                     style={styles.input}

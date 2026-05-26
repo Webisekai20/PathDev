@@ -295,29 +295,26 @@ export default function UserProfile() {
                     <View style={styles.nameInputsRow}>
                       <TextInput
                         value={draftFirstName}
-                        onChangeText={setDraftFirstName}
+                        onChangeText={(text) => setDraftFirstName(text)}
                         placeholder="First name"
                         placeholderTextColor="#9ca3af"
                         style={[styles.input, styles.halfInput]}
-                      > 
-                      </TextInput>
+                      ></TextInput>
                       <TextInput
                         value={draftLastName}
-                        onChangeText={setDraftLastName}
+                        onChangeText={(text) => setDraftLastName(text)}
                         placeholder="Last name"
                         placeholderTextColor="#9ca3af"
                         style={[styles.input, styles.halfInput]}
-                      >
-                      </TextInput>
+                      ></TextInput>
                     </View>
                     <TextInput
                       value={draftBio}
-                      onChangeText={setDraftBio}
+                      onChangeText={(text) => setDraftBio(text)}
                       placeholder="Add a bio (e.g. Student · Mobile Development)"
                       placeholderTextColor="#9ca3af"
                       style={styles.input}
-                    >
-                    </TextInput>
+                    ></TextInput>
                     <View style={styles.editActions}>
                       <Pressable
                         style={[styles.smallBtn, styles.secondaryBtn]}
