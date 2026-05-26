@@ -18,8 +18,12 @@ import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { getPost, likePost } from "./lib/post";
 import { getUser } from "./lib/user";
-import { getPostComments, postComment } from "./lib/comment";
-import { Feather as Icons, FontAwesome as IconsAlt, Entypo as IconsAlt2 } from "@expo/vector-icons";
+import { getPostComments, postComment, deleteComment } from "./lib/comment";
+import {
+  Feather as Icons,
+  FontAwesome as IconsAlt,
+  Entypo as IconsAlt2,
+} from "@expo/vector-icons";
 import { getFriend, sendFriendRequest, deleteFriend } from "./lib/friend";
 import { useAuth } from "@clerk/clerk-expo";
 import Comment from "./types/comment";
@@ -103,19 +107,19 @@ export default function PostDetails() {
     }
   };
 
+  const fetchComments = async () => {
+    const token = await getToken();
+    const comments = await getPostComments(post?.id, token);
+    // sort newest first
+    const sortedComments = comments.sort(
+      (a: Comment, b: Comment) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+    setComments(sortedComments);
+  };
+
   useFocusEffect(
     useCallback(() => {
-      const fetchComments = async () => {
-        const token = await getToken();
-        const comments = await getPostComments(post?.id, token);
-        // sort newest first
-        const sortedComments = comments.sort(
-          (a: Comment, b: Comment) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
-        setComments(sortedComments);
-      };
-
       fetchComments();
     }, [comments, post?.id]),
   );
@@ -138,6 +142,12 @@ export default function PostDetails() {
     } catch (err: any) {
       console.log(err);
     }
+  };
+
+  const deleteCommentHandler = async (id: number) => {
+    const token = getToken();
+    await deleteComment(id, token);
+    fetchComments();
   };
 
   async function handleLike() {
@@ -164,21 +174,25 @@ export default function PostDetails() {
     setLikeCount(post.likesCount);
   }, [post, user?.id]);
 
-   function goToUserDetails(id: string) {
-      console.log("to user");
-      if (id === user.id) {
-        router.push(`/profile`);
-      } else {
-        router.push(`/UserDetails?data=${id}`);
-      }
+  function goToUserDetails(id: string) {
+    console.log("to user");
+    if (id === user.id) {
+      router.push(`/profile`);
+    } else {
+      router.push(`/UserDetails?data=${id}`);
     }
+  }
 
   return (
     <ScrollView style={styles.container}>
       <View>
         <View style={styles.post}>
-          <Pressable style={({ pressed: p }) => [styles.authorHeader, p && styles.headerPressed]}
-          onPress={() => goToUserDetails(post?.authorId)}
+          <Pressable
+            style={({ pressed: p }) => [
+              styles.authorHeader,
+              p && styles.headerPressed,
+            ]}
+            onPress={() => goToUserDetails(post?.authorId)}
           >
             <View style={styles.avatarRow}>
               <View style={styles.avatarRing}>
@@ -209,18 +223,15 @@ export default function PostDetails() {
                     : ""}
                 </Text>
               </View>
-              <Pressable
-                style={styles.followBtn}
-                onPress={handleFriendAction}
-              >
+              <Pressable style={styles.followBtn} onPress={handleFriendAction}>
                 <Text style={styles.actionFollow}>
                   {friendship == null
                     ? "Add Friend"
                     : friendship?.status === "PENDING"
-                    ? "Cancel Friend Request"
-                    : friendship?.status === "ACCEPTED"
-                    ? "Unfriend"
-                    : "Add Friend"}
+                      ? "Cancel Friend Request"
+                      : friendship?.status === "ACCEPTED"
+                        ? "Unfriend"
+                        : "Add Friend"}
                 </Text>
               </Pressable>
             </View>
@@ -379,55 +390,62 @@ export default function PostDetails() {
                           minute: "2-digit",
                         })}
                   </Text>
-                  {user?.id !== post?.authorId ? null : (
-                            <Menu style={{marginHorizontal: 15,
-                            }}>
-                              <MenuTrigger
-                                style={post.groupId ?{
-                                  flex: 4,
-                                  zIndex: 50,
-                                  position: "absolute",
-                                  bottom: -15,
-                                  right: -10,
-                                  padding: 3,
-                                  paddingVertical: 5,
-                                  backgroundColor: "#1a1a1a",
-                                  borderRadius: 24,
-                                }:{
-                                  flex: 4,
-                                  zIndex: 50,
-                                  position: "absolute",
-                                  bottom: -15,
-                                  left: 130,
-                                  padding: 3,
-                                  paddingVertical: 5,
-                                  backgroundColor: "#1a1a1a",
-                                  borderRadius: 24,
-                                }}
-                              >
-                                <IconsAlt2 name="dots-three-vertical" color={"#fff"} size={16} />
-                              </MenuTrigger>
-                  
-                              <MenuOptions optionsContainerStyle={styles.menuContainer}>
-                                <MenuOption
-                                  style={styles.menuOption}
-                                  // onSelect={() => setIsEditing(true)}
-                                >
-                                  <Text style={{ color: "#fff" }}>Edit</Text>
-                                </MenuOption>
-                                <View style={styles.divider}></View>
-                                <MenuOption
-                                  style={styles.menuOption}
-                                  onSelect={() => {
-                                    // handleDelete();
-                                    alert("Deleted Post");
-                                  }}
-                                >
-                                  <Text style={{ color: "#fff" }}>Delete</Text>
-                                </MenuOption>
-                              </MenuOptions>
-                            </Menu>
-                          )}
+                  {user?.id !== comment?.commenterId ? null : (
+                    <Menu style={{ marginHorizontal: 15 }}>
+                      <MenuTrigger
+                        style={
+                          post.groupId
+                            ? {
+                                flex: 4,
+                                zIndex: 50,
+                                position: "absolute",
+                                bottom: -15,
+                                right: -10,
+                                padding: 3,
+                                paddingVertical: 5,
+                                backgroundColor: "#1a1a1a",
+                                borderRadius: 24,
+                              }
+                            : {
+                                flex: 4,
+                                zIndex: 50,
+                                position: "absolute",
+                                bottom: -15,
+                                left: 130,
+                                padding: 3,
+                                paddingVertical: 5,
+                                backgroundColor: "#1a1a1a",
+                                borderRadius: 24,
+                              }
+                        }
+                      >
+                        <IconsAlt2
+                          name="dots-three-vertical"
+                          color={"#fff"}
+                          size={16}
+                        />
+                      </MenuTrigger>
+
+                      <MenuOptions optionsContainerStyle={styles.menuContainer}>
+                        <MenuOption
+                          style={styles.menuOption}
+                          // onSelect={() => setIsEditing(true)}
+                        >
+                          <Text style={{ color: "#fff" }}>Edit</Text>
+                        </MenuOption>
+                        <View style={styles.divider}></View>
+                        <MenuOption
+                          style={styles.menuOption}
+                          onSelect={() => {
+                            // handleDelete();
+                            alert("Deleted Post");
+                          }}
+                        >
+                          <Text style={{ color: "#fff" }}>Delete</Text>
+                        </MenuOption>
+                      </MenuOptions>
+                    </Menu>
+                  )}
                 </View>
 
                 <Text style={commentStyles.commentContent}>
@@ -552,13 +570,13 @@ const styles = StyleSheet.create({
     width: "100%",
     minHeight: 320,
   },
-     // Divider
+  // Divider
   divider: {
     height: 1,
     backgroundColor: "#4b4b4b",
     marginHorizontal: 16,
   },
-   menuContainer: {
+  menuContainer: {
     borderRadius: 15,
     backgroundColor: "#202020",
     borderColor: "#474747",
@@ -610,7 +628,6 @@ const commentStyles = StyleSheet.create({
     color: "#fff",
     marginLeft: "auto",
   },
-  
 });
 
 const postAction = StyleSheet.create({

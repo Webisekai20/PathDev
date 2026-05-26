@@ -99,13 +99,39 @@ export async function getPostComments(id: string, token: any) {
   return res.json();
 }
 
-export async function patchUser(
+export async function deleteComment(id: number, token: any) {
+  try {
+    const res = await fetch(
+      `https://probable-guacamole-alpha.vercel.app/api/post/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error("Comment not found");
+      }
+      throw new Error("Failed to fetch comment");
+    }
+    const data = await res.json();
+
+    return data;
+  } catch (err) {
+    console.log("DELETE COMMENT ERROR:", err);
+    throw err;
+  }
+}
+
+export async function patchComment(
   request: {
     content: string;
-    author: string;
-    post: number;
   },
   id: string,
+  token: any,
 ) {
   // if (api === undefined) {
   //   throw new Error("API URL is not defined");
@@ -117,6 +143,7 @@ export async function patchUser(
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(request),
       },
