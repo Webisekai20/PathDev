@@ -155,7 +155,7 @@ export default function CreatePost() {
         <Text style={styles.headerTitle}>Create Post</Text>
         <Pressable
           style={
-            draftContent && draftImages.length === 0 && ispressed === false
+            draftContent && draftImages &&  ispressed === false
               ? styles.createPostBtn
               : styles.btnDeact
           }
@@ -186,7 +186,7 @@ export default function CreatePost() {
               <View style={styles.tagsContainer}>
                 {showTagCreator ? (
                   <Pressable
-                    style={[styles.tagPills, { backgroundColor: "#00b7ff4b" }]}
+                    style={[styles.tagPills, { backgroundColor: "#ffffff8b" }]}
                     onPress={() => {
                       if (showTagCreator === true) {
                         addTag();
@@ -216,7 +216,7 @@ export default function CreatePost() {
                   value={draftTag}
                   onChangeText={setDraftTag}
                   placeholder="Add tag"
-                  placeholderTextColor="#e2e2e2"
+                  placeholderTextColor="#7373737e"
                   style={styles.input}
                 ></TextInput>
                 <Pressable
@@ -226,7 +226,7 @@ export default function CreatePost() {
                     setDraftTag("");
                   }}
                 >
-                  <Text style={{ color: "#999" }}>Add</Text>
+                  <Text style={{ color: "#ffffff" }}>Add</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   tagPills: {
-    backgroundColor: "#ffffffa0",
+    backgroundColor: "#ffffffb8",
     alignSelf: "flex-start",
     paddingVertical: 4,
     paddingHorizontal: 12,
@@ -466,14 +466,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingRight: 24,
     paddingVertical: 10,
-    color: "#ffffff",
+    color: "#858585",
     fontWeight: "600",
     borderWidth: 1,
     borderColor: "#e5e7eb",
   },
   addTagBtn: {
     alignSelf: "flex-start",
-    backgroundColor: "#f3f4f6",
+    backgroundColor: "#152b58",
     borderTopRightRadius: 15,
     borderBottomRightRadius: 15,
     paddingHorizontal: 12,

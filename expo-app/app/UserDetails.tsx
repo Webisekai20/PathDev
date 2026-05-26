@@ -10,6 +10,8 @@ import { useAuth } from "@clerk/clerk-expo";
 import Post from "./types/post";
 import { getFriend, sendFriendRequest } from "./lib/friend";
 import { Feather as Icons } from "@expo/vector-icons";
+import Friends from "./(tabs)/friends";
+import Friend from "./types/friend"
 
 export default function UserDetails() {
   const { getToken } = useAuth();
@@ -37,10 +39,11 @@ export default function UserDetails() {
       const friend = await getFriend(member.id, token);
       setFriendShip(friend);
     };
-
+    // console.log(friendship? friendship: "no friend");
     fetchFriendShip();
-  }, [member]);
+  }, [friendship,member]);
 
+  
   useFocusEffect(
     useCallback(() => {
       const fetchPosts = async () => {
@@ -174,7 +177,24 @@ export default function UserDetails() {
                       Unfriend
                     </Text>
                   </Pressable>
-                ) : null}
+                ) : null 
+                // friendship == null ? (
+                //   <Pressable
+                //     style={({ pressed }) => [
+                //       styles.actionBtn,
+                //       styles.primaryBtn,
+                //       pressed && { backgroundColor: "#1c2a69" },
+                //     ]}
+                //     onPress={() => {
+                //       handleSendFriendRequest();
+                //     }}
+                //   >
+                //     <Text style={[styles.actionText, styles.primaryText]}>
+                //       Add Friend
+                //     </Text>
+                //   </Pressable>
+                // ) : null
+                }
               </View>
             </View>
           </View>

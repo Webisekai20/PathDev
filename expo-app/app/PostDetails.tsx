@@ -404,6 +404,7 @@ export default function PostDetails() {
                                   backgroundColor: "#1a1a1a",
                                   borderRadius: 24,
                                 }}
+                                disabled={true}
                               >
                                 <IconsAlt2 name="dots-three-vertical" color={"#fff"} size={16} />
                               </MenuTrigger>
@@ -420,7 +421,7 @@ export default function PostDetails() {
                                   style={styles.menuOption}
                                   onSelect={() => {
                                     // handleDelete();
-                                    alert("Deleted Post");
+                                    // alert("Deleted Post");
                                   }}
                                 >
                                   <Text style={{ color: "#fff" }}>Delete</Text>

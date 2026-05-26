@@ -33,15 +33,15 @@ export default function Groups() {
 
   const displayedFeed = showJoined
     ? feed.filter((group) => group.isFollowed)
-    : feed;
+    : feed.filter((group) => !group.isFollowed);
+
+  // useEffect(() => {
+  //   fetchGroups();
+  // }, []);
 
   useEffect(() => {
     fetchGroups();
-  }, []);
-
-  useEffect(() => {
-    fetchGroups();
-  }, [user]);
+  }, [user,feed]);
 
   const handleFollow = async (id: number) => {
     const token = await getToken();
