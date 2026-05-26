@@ -35,13 +35,11 @@ export default function Groups() {
     ? feed.filter((group) => group.isFollowed)
     : feed;
 
-  useEffect(() => {
-    fetchGroups();
-  }, []);
-  console.log(feed);
-  useEffect(() => {
-    fetchGroups();
-  }, [user]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchGroups();
+    }, [user]),
+  );
 
   const handleFollow = async (id: number) => {
     const token = await getToken();

@@ -11,7 +11,7 @@ import {
 import { Image } from "expo-image";
 import Header from "../components/Header";
 import PostCard from "../components/PostCard";
-import { useRootNavigationState, router } from "expo-router";
+import { useRootNavigationState, router, useFocusEffect } from "expo-router";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@clerk/clerk-expo";
 import { getUser } from "../lib/user";
@@ -128,9 +128,11 @@ export default function Home() {
     setFeed(sortedFeed);
   };
 
-  useEffect(() => {
-    fetchPosts();
-  }, [user, feed]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchPosts();
+    }, [user]),
+  );
 
   useEffect(() => {
     const fadeIn = () => {
